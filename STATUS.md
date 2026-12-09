@@ -1,0 +1,72 @@
+# STATUS
+
+Live record of milestones, real evidence, blockers and changed assumptions.
+Simulated-data research prototype; RUL is in operating cycles.
+
+## Milestones
+
+| Milestone | Status | Evidence | Notes |
+|---|---|---|---|
+| M0 Foundation | built, Docker unverified | `uv run pytest -q -m "not real_data"` (117 passed + 8 DAG-static/other), ruff, mypy on typed core; workflows `ci.yml`, `security.yml`, `release.yml`, `benchmark.yml` | CI has not run on GitHub (nothing pushed); Docker Desktop not started, so the image and Compose stack are NOT built or run |
+| M1 Data foundation | done | `data/manifests/prepare_*.json`, `split_*_seed42.json` | Four subsets parsed and validated |
+| M2 Task 1A tabular | FD001-FD004 validation done | `results/rul/rul-fd00{1,2,3,4}-tabular-*` | Frozen and scored once on the official test 2026-12-09 (`results/rul/FROZEN_FOR_TEST.json`, `test_summary_frozen.csv`) |
+| M3 Task 1B sequence | validation done for FD001-FD004 (Transformer beats LSTM on every subset; FD002 25.8, FD003 24.1, FD004 31.2 RMSE, vs XGBoost 27.7 / 30.6 / 33.6) | `results/rul/rul-fd001-sequence-*`, `results/rul/colab-sequence-gpu/` | FD002-FD004 trained on Colab T4, now local in `results/rul/rul-fd00{2,3,4}-sequence-*`. Official test (2026-12-09): Transformer best on FD002 (25.09) and FD004 (24.80); XGBoost best on FD001 (14.93) and FD003 (16.96); LSTM beats Transformer on FD003 (17.4 vs 19.4). Validation ranking only partly carried over (`docs/results.md`) |
+| M4/M5 Task 2 | FD001-FD004 done (2026-12-09) | `results/anomaly/anomaly-fd00*`, `docs/results.md`, `docs/images/anomaly_pseudo_labels.png` | Pseudo-labels did not help (hurt on FD003/FD004); `metrics.csv` also holds `official_test_terminal` rows; nothing was chosen from them |
+| M6 Task 3 XAI | code + synthetic e2e tests | `industrial-pulse explain` | Not yet run on the real FD001 runs |
+| M7/M8 Task 4 | code + tests; Grafana dashboard JSON, Locust file, trace generator written | `benchmarks/locustfile.py`, `infra/grafana/dashboards/overview.json` | Compose demo, Kafka/sync benchmark and failure scenarios NOT run (need Docker) |
+| M9/M10 Task 5 | code, Airflow DAGs (verified against Airflow 3.0.6 DagBag in a throwaway venv), tests | `configs/mlops/policies.yaml`, `tests/integration/test_retraining*.py` | A/B/C experiment run on real data 2026-12-09 (docs/retraining-results.md; a parity bug found and fixed first); DVC initialised 2026-12-09 (`data/raw.dvc`, `data/processed.dvc`, local cache only, no remote) |
+| M11 Release | workflows written | `.github/workflows/` | README, `docs/results.md` (evidence table), model card, data card written 2026-12-09; MIT LICENSE added 2026-12-09 with approval |
+
+## Data facts verified on the real archive
+
+- Archive: `CMAPSSData.zip`, MD5 `79a22f36e80606c69d0e9e4da5bb2b7a` (matches the published value),
+  SHA-256 `74bef434a34db25c7bf72e668ea4cd52afe5f2cf8e44367c55a82bfd91a5a34f`, 12,425,978 bytes,
+  from the NASA PCoE Zenodo record 15346912. Raw files are git-ignored.
+- **Changed assumption:** FD004 contains **249 train / 248 test** engines (RUL_FD004.txt has 248
+  rows). The archive readme and the spec list 248 / 249. The parser asserts the actual counts.
+- No cycle gaps, duplicates or non-finite values in any subset.
+- Near-constant sensors on train: FD001 `sensor_01, 05, 10, 16, 18, 19`; FD003 `sensor_01, 05, 16,
+  18, 19`; none in FD002/FD004 (six operating conditions).
+- Split `split-eb9be29b4747` (seed 42, 70/15/15 by engine, stratified by subset):
+  496 train / 106 validation / 107 holdout engines. Official TEST is locked.
+
+## Decisions
+
+- Python 3.12 (uv-managed), CPU PyTorch 2.8 wheel from the PyTorch CPU index; CUDA optional.
+- Validation endpoints: 5 seeded truncation cutoffs per complete validation engine (true RUL ≤ 200)
+  to mirror the truncated official test; validation metrics use raw labels.
+- Tree-model early stopping (XGBoost/LightGBM) uses the validation engines, the same set used for
+  Optuna selection. Official test is only scored by an explicit `evaluate rul --split test`.
+- Final models are fit on the training split only (no train+validation refit); holdout engines are
+  reserved for development checks.
+- Kaggle: user asked (2026-12-08) not to run Kaggle GPU notebooks now; Kaggle CPU allowed. Local CPU
+  has been sufficient so far.
+
+## Changed assumptions (with reasons)
+
+- **Task 5 normalisation (2026-12-08):** policy releases use per-regime normalisation (k=6),
+  chosen from Task 1 validation: FD002 RMSE 27.7 vs 32.7 (XGBoost), NASA 5.1k vs 12.2k. FD004 is
+  mixed (RMSE 33.6 vs 35.1 for regime, NASA 215k vs 56k for global). Not chosen from policy outcomes.
+- **Latency gate is relative:** candidate median latency <= 1.5x champion measured back to back,
+  plus a 1000 ms p95 ceiling. An absolute 100 ms gate failed spuriously under CPU contention.
+  Single-event `predict_history` costs ~50-120 ms here (pandas feature transform ~53 ms); an
+  optimised inference path may be needed for the streaming SLO.
+- **Airflow:** a DAG file is only discovered when its text contains both "airflow" and "dag"; the
+  repo-level `airflow/` folder shadows the real package as a namespace package, so the DagBag test
+  probes `airflow.models`.
+
+- **Task 2 pseudo-labeller selection criterion (2026-12-08):** the first development smoke run
+  (FD001, seed 42) selected k and the margin by validation *accuracy* of accepted pseudo-labels.
+  That picked k=2 for every label fraction, where the near-failure cluster stays unmapped, so all
+  accepted pseudo-labels were healthy (positive rate 0.0, accuracy 1.0). Switched to validation
+  **macro-F1 over both classes with abstentions counted as misses** (`pseudo.selection_metric`),
+  coverage floor 0.1. Decided from the validation audit before the final run; holdout/test scores
+  were not used for the choice. Smoke output kept in `logs/smoke_anomaly/` (git-ignored).
+- **Streaming history length:** predictions report the true number of cycles seen per engine
+  (`engines.n_readings`), not the length of the bounded feature buffer.
+
+## Blockers / pending user decisions
+
+- LICENSE: MIT added 2026-12-09 (approved by the user).
+- Google Drive connector (to read the Kaggle API key) failed to connect; not needed so far.
+- Git: first local commits made 2026-12-09 (approved); nothing pushed yet, no remote configured.
