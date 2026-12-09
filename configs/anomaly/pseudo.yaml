@@ -1,0 +1,37 @@
+# Task 2 / M4-M5: proxy near-failure detection with controlled label scarcity on FD001.
+name: anomaly-fd001
+subsets: [FD001]
+split_file: manifests/split_FD001-FD002-FD003-FD004_seed42.json
+label_fractions: [0.10, 0.25, 0.50]
+seeds: [42, 123, 2026]
+horizon: 30            # proxy label y = 1 when true RUL <= 30 cycles
+healthy_min_rul: 80    # healthy proxy for novelty fits (rows 31..80 excluded there)
+lead_window: 60        # alert evaluation window on complete holdout engines
+persistence: 3         # consecutive flagged cycles for a persistent alert
+max_val_fpr: 0.05      # threshold: max F1 on validation with FPR <= 5%
+n_bootstrap: 500
+normalization: {FD001: global, FD002: regime, FD003: global, FD004: regime}
+features:              # no cycle / age features in the primary experiment
+  windows: [10, 30]
+  stats: [mean, std, slope]
+  include_settings: false
+  include_cycle: false
+lstm_ae_window: 30
+novelty_models: [isolation_forest, one_class_svm, lof, kmeans_distance, dense_autoencoder, lstm_autoencoder]
+novelty_params:
+  dense_autoencoder: {epochs: 30}
+  lstm_autoencoder: {epochs: 15}
+classifier: {n_estimators: 300, learning_rate: 0.05, num_leaves: 31, subsample: 0.8, colsample_bytree: 0.8}
+pseudo:
+  pca_components: null
+  k_candidates: [2, 3, 5]
+  margin_candidates: [0.05, 0.1, 0.2, 0.3]
+  min_support: 5
+  min_engines: 2
+  min_purity: 0.8
+  min_val_coverage: 0.1
+  # macro-F1 over both classes with abstentions counted as misses (changed from accuracy
+  # after the development smoke run selected a degenerate healthy-only labeller; see STATUS.md)
+  selection_metric: macro_f1
+  weight_schemes: [0.3, 0.5, 0.7, confidence]
+  max_pseudo_mass_ratio: 3.0

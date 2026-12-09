@@ -1,0 +1,23 @@
+# Task 1 / M2: FD001 tabular baselines (R1, R2, R4 ablations share this run).
+name: rul-fd001-tabular
+kind: tabular
+subsets: [FD001]
+split_file: manifests/split_FD001-FD002-FD003-FD004_seed42.json
+seeds: [42, 123, 2026]
+n_jobs: 8
+tuning:
+  n_trials: 20
+endpoints: {per_engine: 5, max_rul: 200, seed: 42}
+variants:
+  - name: rolling_cap125
+    target_cap: 125
+    features: {normalization: global}
+    families: [mean, cycle_ridge, ridge, rf, xgb, lgbm]
+  - name: current_cap125          # R2: current values only
+    target_cap: 125
+    features: {normalization: global, include_rolling: false}
+    families: [ridge, lgbm]
+  - name: rolling_raw             # R4: raw training target
+    target_cap: null
+    features: {normalization: global}
+    families: [ridge, lgbm]

@@ -1,0 +1,13 @@
+# Task 1: within-subset benchmark on FD002 (six operating conditions) incl. R5 global vs regime.
+extends: subset_base.yaml
+name: rul-fd002-tabular
+subsets: [FD002]
+variants:
+  - name: global_cap125
+    target_cap: 125
+    features: {normalization: global}
+    families: [mean, xgb, lgbm]
+  - name: regime_cap125          # R5: per-operating-regime normalisation (K-Means on settings, k=6)
+    target_cap: 125
+    features: {normalization: regime, n_regimes: 6}
+    families: [xgb, lgbm]

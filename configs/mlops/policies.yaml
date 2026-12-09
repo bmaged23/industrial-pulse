@@ -1,0 +1,78 @@
+# Task 5 / M10: static (A) vs periodic (B) vs drift-triggered (C) full retraining.
+#
+# Stream design (all engines come from the locked engine-level split; nothing here touches the
+# official C-MAPSS test files):
+#   shifted: initial champion trained on 50 FD001 engines; 2 batches of the remaining FD001
+#            engines (no drift), then 11 batches of FD002 engines (operating-condition shift).
+#   control: same batch structure, FD002 only (no drift at any point).
+#   gate / evaluation cohorts = the split's validation / holdout engines of each domain.
+# Development streams (FD003 -> FD004, seed 7) are used ONLY to freeze drift / performance
+# thresholds; the frozen values are written to frozen_config.json before any policy runs.
+name: retraining-policies
+split_file: manifests/split_FD001-FD002-FD003-FD004_seed42.json
+streams: [shifted, control]
+seeds: [42, 123, 2026]
+policies: [A, B, C]
+periodic_every: 5            # policy B: due every 5 batches (if eligible)
+stream:
+  old_subset: FD001
+  new_subset: FD002
+  batch_size: 10
+  n_initial: 50
+  prefix_batches: 2
+  shifted_batches: 11
+  label_delay_batches: 1     # labels of a batch mature one batch later (run-to-failure delay)
+dev:
+  seed: 7
+  old_subset: FD003
+  new_subset: FD004
+  # (PSI threshold, share of monitored features) in preference order; the first grid point with
+  # zero false triggers on the no-drift dev stream and a detection within the allowed delay wins.
+  psi_grid: [[0.2, 0.2], [0.25, 0.2], [0.2, 0.3], [0.25, 0.3], [0.3, 0.3], [0.3, 0.5]]
+  ratio_grid: [1.25, 1.5, 2.0, 3.0]
+  max_detection_delay_batches: 1
+drift:                       # specification's proposal; dev stream may raise psi/share
+  psi_threshold: 0.2
+  feature_share: 0.2
+  consecutive: 2
+  min_rows: 300
+  min_engines: 5
+  bins: 10
+performance:                 # matured-label RMSE / the release's validation RMSE
+  ratio_limit: 1.5
+  consecutive: 2
+eligibility:
+  min_new_engines: 10        # newly labelled complete engines since the last attempt
+  cooldown_batches: 2
+gates:                       # specification's proposed defaults; never tuned on policy runs
+  min_new_improvement: 0.02
+  max_old_degradation: 0.05
+  max_nasa_regression: 0.10
+  max_recall_drop: 0.02
+  max_latency_ratio: 1.5
+  max_latency_ms: 1000.0
+  max_model_mb: 100.0
+  max_train_seconds: 900.0
+endpoints: {per_engine: 5, max_rul: 200, seed: 42}
+mlflow: {enabled: true}
+release:                     # identical for the initial champion and every candidate
+  # Normalisation = per-regime (k=6): chosen from the Task 1 validation ablation on FD002
+  # (results/rul/rul-fd002-tabular-*: validation RMSE 27.7 vs 32.7 for XGBoost, NASA score
+  # 5.1k vs 12.2k, mean of seeds 42/123/2026). FD004 is mixed: RMSE 33.6 vs 35.1 favours regime,
+  # NASA score 215k vs 56k favours global (regime predicts late more often). The policy streams use
+  # FD001 -> FD002, where regime wins on both. It was NOT chosen on any policy-run outcome.
+  # The initial FD001 champion sees a single operating condition, so for it the six regimes
+  # are noise clusters; a retrained candidate recovers the real FD002 conditions.
+  min_history: 5
+  rul:
+    train_baseline: true
+    target_cap: 125
+    features: {normalization: regime, n_regimes: 6}
+    params: {n_estimators: 300, learning_rate: 0.05, num_leaves: 31, deterministic: true, force_row_wise: true}
+  anomaly:
+    horizon: 30
+    warning_max_fpr: 0.05
+    critical_max_fpr: 0.01
+    features: {normalization: regime, n_regimes: 6, windows: [10, 30], stats: [mean, std, slope], include_settings: false}
+    params: {n_estimators: 300, learning_rate: 0.05, num_leaves: 31, deterministic: true, force_row_wise: true}
+  alert_policy: {version: alert-policy-v1, warning_rul: 50, critical_rul: 20, persistence: 3}

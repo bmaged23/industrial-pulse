@@ -1,0 +1,17 @@
+# Task 1 / M3: FD001 sequence models (R3 classical vs sequence). CPU by default.
+name: rul-fd001-sequence
+kind: sequence
+subsets: [FD001]
+split_file: manifests/split_FD001-FD002-FD003-FD004_seed42.json
+seeds: [42, 123, 2026]
+window: 30
+target_cap: 125
+features: {normalization: global}
+families: [lstm, transformer]
+n_threads: 6
+max_epochs: 40
+patience: 6
+tuning:
+  n_trials: 8        # reduced budget (CPU); tabular families use 20
+  max_epochs: 15
+endpoints: {per_engine: 5, max_rul: 200, seed: 42}

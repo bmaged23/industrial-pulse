@@ -1,0 +1,5 @@
+# Prepare all four subsets; split is stratified by subset (engine level).
+subsets: [FD001, FD002, FD003, FD004]
+split:
+  seed: 42
+  fractions: [0.70, 0.15, 0.15]

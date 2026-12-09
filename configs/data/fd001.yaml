@@ -1,0 +1,5 @@
+# Prepare FD001 only (milestone M1 starting point).
+subsets: [FD001]
+split:
+  seed: 42
+  fractions: [0.70, 0.15, 0.15]

@@ -1,0 +1,26 @@
+# Demo bootstrap release: an explicitly trained lightweight LightGBM baseline on FD001 (fixed
+# parameters, no tuning). Not a benchmark result; tuned Task 1 runs are packaged with
+# configs/mlops/release_champion.yaml.
+subsets: [FD001]
+split_file: manifests/split_FD001_seed42.json
+seed: 42
+min_history: 5
+rul:
+  train_baseline: true
+  target_cap: 125
+  features: {normalization: global}
+  params: {n_estimators: 300, learning_rate: 0.05, num_leaves: 31}
+anomaly:
+  horizon: 30
+  warning_max_fpr: 0.05
+  critical_max_fpr: 0.01
+  features: {normalization: global, windows: [10, 30], stats: [mean, std, slope], include_settings: false}
+  params: {n_estimators: 300, learning_rate: 0.05, num_leaves: 31}
+alert_policy:
+  version: alert-policy-v1
+  warning_rul: 50
+  critical_rul: 20
+  persistence: 3
+  recovery: 3
+  rul_hysteresis: 5
+  cooldown_cycles: 10

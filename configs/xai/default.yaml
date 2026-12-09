@@ -1,0 +1,33 @@
+# Task 3 / M6 explanations and sensor selection (FD001). Pass the frozen Task 1 runs on the CLI:
+#   industrial-pulse explain --config configs/xai/default.yaml --rul-run results/rul/<tabular> \
+#       --seq-run results/rul/<sequence>
+name: xai-fd001
+variant: rolling_cap125
+family: lgbm                 # tree model explained with TreeSHAP (fast interventional SHAP)
+sequence_family: lstm
+seed: 42
+background_size: 100         # training rows only
+explain_per_engine: 40       # validation rows per engine for global explanations
+permutation_repeats: 5
+pdp_features: 2
+pdp_grid: 15
+ice_rows: 50
+lime_seeds: [0, 1, 2, 3, 4]
+lime_samples: 3000
+ig_steps: 64
+sequence_endpoints_per_engine: 5
+occlusion_widths: [5, 10]
+n_threads: 8
+anomaly:
+  horizon: 30
+  healthy_min_rul: 80
+  features: {normalization: global, windows: [10, 30], stats: [mean, std, slope], include_settings: false}
+  params: {n_estimators: 300, learning_rate: 0.05, num_leaves: 31}
+selection:
+  cv_folds: 3
+  shap_rows_per_engine: 20
+  sizes: [15, 10, 5]         # sizes >= the number of kept sensors are skipped (FD001 keeps 15)
+  random_controls: 3
+  seeds: [42, 123, 2026]
+  tolerance: 0.02            # frozen before running: within 2% of the full-set validation RMSE
+sequence_healthy_min_rul: 80   # IG / occlusion reference windows (training engines only)

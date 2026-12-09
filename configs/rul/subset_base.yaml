@@ -1,0 +1,9 @@
+# Shared settings for within-subset tabular runs (FD002-FD004). Same split, endpoints and
+# tuning budget as FD001 (20 Optuna trials per tunable family).
+kind: tabular
+split_file: manifests/split_FD001-FD002-FD003-FD004_seed42.json
+seeds: [42, 123, 2026]
+n_jobs: 6
+tuning:
+  n_trials: 20
+endpoints: {per_engine: 5, max_rul: 200, seed: 42}

@@ -1,0 +1,9 @@
+# Task 1: within-subset benchmark on FD003 (one operating condition, two fault modes).
+extends: subset_base.yaml
+name: rul-fd003-tabular
+subsets: [FD003]
+variants:
+  - name: global_cap125
+    target_cap: 125
+    features: {normalization: global}
+    families: [mean, xgb, lgbm]

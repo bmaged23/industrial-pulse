@@ -1,0 +1,30 @@
+# Demo alert rules. Alertmanager is not part of the stack: these are evaluated and visible in the
+# Prometheus UI (/alerts) and in Grafana; routing them to a pager/chat is a documented gap.
+groups:
+  - name: industrial-pulse
+    rules:
+      - alert: ApiDown
+        expr: up{job="api"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "API target is down"}
+      - alert: WorkerDown
+        expr: up{job="worker"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "Streaming worker target is down"}
+      - alert: ApiErrorRatioHigh
+        expr: sum(rate(ip_http_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(ip_http_requests_total[5m])), 1e-9) > 0.05
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "More than 5% of API requests fail with 5xx"}
+      - alert: WorkerEventsDeadLettered
+        expr: increase(ip_worker_events_total{status=~"invalid|late"}[10m]) > 0
+        for: 0m
+        labels: {severity: warning}
+        annotations: {summary: "Invalid or late events were sent to the dead-letter topic"}
+      - alert: EventToDurableLatencyHigh
+        expr: histogram_quantile(0.95, sum by (le) (rate(ip_worker_event_to_durable_seconds_bucket[5m]))) > 2
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "p95 event-to-durable latency above 2 s"}
