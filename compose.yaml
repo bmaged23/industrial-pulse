@@ -1,0 +1,270 @@
+# IndustrialPulse local deployment (development / demo, not production).
+#   docker compose up --build -d                       # core demo
+#   docker compose --profile mlops --profile monitoring up -d
+#   docker compose run --rm replay --subset FD001 --engines 10
+# Only the API (8000) and dashboard (8501) are published, on 127.0.0.1.
+name: industrial-pulse
+
+x-app: &app
+  image: industrial-pulse:${IP_IMAGE_TAG:-local}
+  build:
+    context: .
+    target: runtime
+  env_file: [.env]
+  environment: &app-env
+    DATABASE_URL: postgresql+psycopg://${APP_DB_USER:-ip_app}:${APP_DB_PASSWORD}@postgres:5432/${APP_DB_NAME:-industrial_pulse}
+    KAFKA_BOOTSTRAP: kafka:9092
+    REDIS_URL: redis://redis:6379/0
+    RELEASES_DIR: /artifacts/releases
+    INDUSTRIAL_PULSE_DATA: /data
+  volumes:
+    - ip-data:/data
+    - ip-artifacts:/artifacts
+  networks: [backend]
+  restart: unless-stopped
+  deploy:
+    resources:
+      limits: {cpus: "2.0", memory: 2g}
+
+services:
+  postgres:
+    image: postgres:16.16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      APP_DB_NAME: ${APP_DB_NAME:-industrial_pulse}
+      APP_DB_USER: ${APP_DB_USER:-ip_app}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
+      MLFLOW_DB_PASSWORD: ${MLFLOW_DB_PASSWORD:?set MLFLOW_DB_PASSWORD in .env}
+      AIRFLOW_DB_PASSWORD: ${AIRFLOW_DB_PASSWORD:?set AIRFLOW_DB_PASSWORD in .env}
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ./infra/postgres/init-databases.sh:/docker-entrypoint-initdb.d/10-init-databases.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [backend]
+    restart: unless-stopped
+    deploy: {resources: {limits: {cpus: "1.0", memory: 1g}}}
+
+  kafka:
+    image: apache/kafka:4.4.0@sha256:833b867a9585a141da455dc2b57431c65cbccb27f11c91f694444cca9f777e0f
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_NUM_PARTITIONS: 6
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+      start_period: 20s
+    networks: [backend]
+    restart: unless-stopped
+    deploy: {resources: {limits: {cpus: "1.0", memory: 1g}}}
+
+  redis:
+    image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [backend]
+    restart: unless-stopped
+    deploy: {resources: {limits: {cpus: "0.5", memory: 300m}}}
+
+  # ---- one-shot initialisation (idempotent) -------------------------------------------------
+  migrate:
+    <<: *app
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  bootstrap:
+    <<: *app
+    # Downloads + verifies the NASA archive (needs internet), prepares FD001 and builds a release
+    # only if none is active. The demo release is an explicitly trained lightweight baseline.
+    command:
+      - sh
+      - -c
+      - >-
+        industrial-pulse data fetch &&
+        industrial-pulse data prepare --config configs/data/fd001.yaml &&
+        industrial-pulse release build --config configs/mlops/release_demo.yaml --if-missing
+    networks: [backend, egress]
+    restart: "no"
+    deploy: {resources: {limits: {cpus: "2.0", memory: 3g}}}
+
+  topics:
+    <<: *app
+    command: ["industrial-pulse", "stream", "init", "--partitions", "6"]
+    restart: "no"
+    depends_on:
+      kafka: {condition: service_healthy}
+
+  # ---- long-running services -----------------------------------------------------------------
+  api:
+    <<: *app
+    command: ["uvicorn", "industrial_pulse.api.app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
+    ports: ["127.0.0.1:${API_PORT:-8000}:8000"]
+    networks: [backend, edge]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      bootstrap: {condition: service_completed_successfully}
+      topics: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  worker:
+    <<: *app
+    command: ["industrial-pulse", "stream", "worker", "--group", "ip-worker"]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck: {disable: true}
+
+  outbox:
+    <<: *app
+    command: ["industrial-pulse", "stream", "outbox"]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck: {disable: true}
+    deploy: {resources: {limits: {cpus: "0.5", memory: 512m}}}
+
+  explainer:
+    <<: *app
+    command: ["industrial-pulse", "stream", "explain-worker"]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck: {disable: true}
+
+  dashboard:
+    <<: *app
+    command: ["streamlit", "run", "dashboard/app.py", "--server.port", "8501", "--server.address", "0.0.0.0", "--browser.gatherUsageStats", "false"]
+    environment:
+      API_URL: http://api:8000
+    ports: ["127.0.0.1:${DASHBOARD_PORT:-8501}:8501"]
+    networks: [backend, edge]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    deploy: {resources: {limits: {cpus: "1.0", memory: 1g}}}
+
+  # ---- tools (started explicitly with `docker compose run --rm replay ...`) ------------------
+  replay:
+    <<: *app
+    profiles: [tools]
+    entrypoint: ["industrial-pulse", "stream", "replay"]
+    command: ["--subset", "FD001", "--engines", "10"]
+    restart: "no"
+    depends_on:
+      topics: {condition: service_completed_successfully}
+
+  # ---- mlops profile (experiment tracking + retraining orchestration) --------------------------
+  # Not yet exercised end to end in this repo (Docker was unavailable while writing it); the
+  # retraining logic and DAGs are tested without containers. Pin image digests before relying on it.
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.1.4
+    profiles: [mlops]
+    command:
+      - sh
+      - -c
+      - >-
+        pip install --quiet psycopg2-binary &&
+        mlflow server --host 0.0.0.0 --port 5000
+        --backend-store-uri postgresql://mlflow:${MLFLOW_DB_PASSWORD}@postgres:5432/mlflow
+        --default-artifact-root /mlartifacts
+    volumes: [mlflow-artifacts:/mlartifacts]
+    networks: [backend]
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: unless-stopped
+    deploy: {resources: {limits: {cpus: "1.0", memory: 1g}}}
+
+  airflow:
+    profiles: [mlops]
+    build:
+      context: .
+      dockerfile: infra/airflow/Dockerfile
+    image: industrial-pulse-airflow:${IP_IMAGE_TAG:-local}
+    command: ["airflow", "standalone"]   # local demo only: api-server + scheduler + dag-processor
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD}@postgres:5432/airflow
+      IP_MLOPS_CONFIG: /app/configs/mlops/policies.yaml
+      IP_MLOPS_DIR: /data/mlops
+      INDUSTRIAL_PULSE_DATA: /data
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    volumes: [ip-data:/data, ip-artifacts:/artifacts]
+    ports: ["127.0.0.1:${AIRFLOW_PORT:-8080}:8080"]
+    networks: [backend, edge]
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: unless-stopped
+    deploy: {resources: {limits: {cpus: "2.0", memory: 3g}}}
+
+  # ---- monitoring profile -----------------------------------------------------------------------
+  prometheus:
+    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    profiles: [monitoring]
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/prometheus/rules.yml:/etc/prometheus/rules.yml:ro
+      - prom-data:/prometheus
+    networks: [backend]
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:12.4.16@sha256:982fa6bf18cc38280a30bf08c3b673486067d4805b25a9d4756688a689a993c7
+    profiles: [monitoring]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports: ["127.0.0.1:${GRAFANA_PORT:-3000}:3000"]
+    networks: [backend, edge]
+    depends_on: [prometheus]
+    restart: unless-stopped
+
+networks:
+  backend:
+    internal: true        # broker, databases and workers: no direct internet / host exposure
+  edge: {}                # published localhost ports
+  egress: {}              # bootstrap download only
+
+volumes:
+  pg-data:
+  kafka-data:
+  ip-data:
+  ip-artifacts:
+  prom-data:
+  grafana-data:
+  mlflow-artifacts:

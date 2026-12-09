@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Secrets
+.env
+*.env
+!.env.example
+
+# Data (raw NASA archive is never committed)
+data/raw/
+data/processed/
+data/manifest.json
+*.zip
+
+# Heavy artifacts (kept in DVC / registry)
+results/**/models/
+results/**/*.pkl
+results/**/*.pt
+mlruns/
+artifacts/
+.dvc/cache/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+logs/
+
+# Colab hand-off bundle (generated)
+colab/*.tar.gz
+
+# retraining experiment: tracking database, artifacts and per-run work dirs are regenerated
+results/retraining/*/mlflow.db
+results/retraining/*/mlflow_artifacts/
+results/retraining/*/work/
+
+# Drive-upload staging parts and bulky per-row result tables (regenerable; summaries stay tracked)
+colab/bundle_part_*
+results/**/*.parquet
