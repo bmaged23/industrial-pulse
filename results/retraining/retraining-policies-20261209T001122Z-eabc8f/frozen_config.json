@@ -1,0 +1,40 @@
+{
+  "frozen_at": "2026-12-09T00:12:13Z",
+  "drift": {
+    "psi_threshold": 0.2,
+    "feature_share": 0.2,
+    "consecutive": 2,
+    "min_rows": 300,
+    "min_engines": 5,
+    "bins": 10
+  },
+  "performance": {
+    "ratio_limit": 1.25,
+    "consecutive": 2
+  },
+  "status": {
+    "drift": "frozen_from_dev_grid",
+    "performance": "frozen_from_dev_grid"
+  },
+  "gates": {
+    "min_new_improvement": 0.02,
+    "max_old_degradation": 0.05,
+    "max_nasa_regression": 0.1,
+    "max_recall_drop": 0.02,
+    "max_latency_ratio": 1.5,
+    "max_latency_ms": 1000.0,
+    "max_model_mb": 100.0,
+    "max_train_seconds": 900.0
+  },
+  "eligibility": {
+    "min_new_engines": 10,
+    "cooldown_batches": 2
+  },
+  "periodic_every": 5,
+  "dev_stream_seed": 7,
+  "dev_subsets": [
+    "FD003",
+    "FD004"
+  ],
+  "sha256": "816ad252f39099ec9c15551488ea41421d5362714ff90509a06bc785afbbceb5"
+}

@@ -1,0 +1,4 @@
+variant,model,mae_mean,mae_std,rmse_mean,rmse_std,r2_mean,r2_std,nasa_score_mean,nasa_score_std
+global_cap125,xgb,23.13,0.413,30.551,0.365,0.646,0.008,1927.762,96.836
+global_cap125,lgbm,23.496,0.104,32.059,0.41,0.611,0.01,2425.507,281.0
+global_cap125,mean,44.25,0.0,51.446,0.0,-0.002,0.0,33753.594,0.0

@@ -1,0 +1,98 @@
+{
+ "frozen_at_utc": "2026-12-09T12:16:20Z",
+ "rule": "Models were selected and early-stopped on validation engines only (split-eb9be29b4747). No hyper-parameter, variant, seed or architecture is changed after this record. The official C-MAPSS test terminal endpoints are scored once per run directory by `industrial-pulse evaluate rul --split test`.",
+ "reported_models": {
+  "sequence": "Transformer and LSTM (window 30), all 3 seeds (42, 123, 2026)",
+  "tabular": "validation-best variant per subset: FD001 xgb rolling_cap125, FD002 xgb regime_cap125, FD003 xgb global_cap125, FD004 lgbm regime_cap125"
+ },
+ "runs": {
+  "FD001-sequence": {
+   "run_dir": "results/rul/rul-fd001-sequence-20261207T235307Z-233875",
+   "run_id": "rul-fd001-sequence-20261207T235307Z-233875",
+   "test_already_evaluated": false,
+   "run_json_sha256": "9e276362c4fd5fa63dd15943bd9ca018a7b14911e174f397a724aeb6a93f0305",
+   "model_files_sha256": {
+    "feature_pipeline.pkl": "db907d4764517b2df707d4961cb9d41fa44fb57f6127fb81bbde909fa68b3dfc",
+    "lstm_seed123.pt": "7e97aa3b8a0399d013a198fdd90f9812f790b7fbd612cb787e61c5269592ef49",
+    "lstm_seed2026.pt": "32bef0b6a0960caf5a83189567f5bfdaa1506ff65951d2383102c39581d1fa9e",
+    "lstm_seed42.pt": "6dd9f721f6e0cac97dc4b77f7f2579e191d8d0481eed39d0deb36a1c01392e85",
+    "transformer_seed123.pt": "0ba3255396b64b7bd5853d26a827662ed7bde3a85b544a8031e59c04c2e44018",
+    "transformer_seed2026.pt": "0fca39a173395036d262dbba26ddf2918af1ccac590c88012477bbbf6dc66403",
+    "transformer_seed42.pt": "4996539cb9685afff7aa5db361695181c0fd90edf9ffee1345cc8b38f6558860"
+   }
+  },
+  "FD001-tabular": {
+   "run_dir": "results/rul/rul-fd001-tabular-20261207T230135Z-97cc78",
+   "run_id": "rul-fd001-tabular-20261207T230135Z-97cc78",
+   "test_already_evaluated": true,
+   "run_json_sha256": "25e0d260e1e948d880e76bd27571457ceab17c0f685e0115b04e4b7b5f53cd45",
+   "model_files_sha256": {}
+  },
+  "FD002-sequence": {
+   "run_dir": "results/rul/rul-fd002-sequence-20261208T104632Z-6b9a7c",
+   "run_id": "rul-fd002-sequence-20261208T104632Z-6b9a7c",
+   "test_already_evaluated": false,
+   "run_json_sha256": "e3dfabce954fa46d177caa8b10f4a5a06d6c653d6d9bb6c853ea68ff84e16159",
+   "model_files_sha256": {
+    "feature_pipeline.pkl": "8f6e804c0a1da24af7263daa0c942c55af75d1e7052dcea198c33ec3cb1a5bf9",
+    "lstm_seed123.pt": "9a1f92aa8b7599010f80e16bd078d64523ef9e763cd565b86364030223df32da",
+    "lstm_seed2026.pt": "0ec1b8affff120e447d90c036ee5fff767118c572e3d5b7e1bc877b379584ca8",
+    "lstm_seed42.pt": "17084ba7be6fa2263eda5d13e665aac604702db54bba84f43956e7c533a56f32",
+    "transformer_seed123.pt": "e3b98ff7d22eab54475adfc797f57862bc6476606f85f82fe3ff3dcb7c1a4083",
+    "transformer_seed2026.pt": "d4f4154a5e76a9ccfdb952772658795a1b659fcfd924ccf27ef2853ffa4b58a6",
+    "transformer_seed42.pt": "5fe6247d01827ee49cfefeb090da43216e0f06964d1428fdd8eebb13ae745382"
+   }
+  },
+  "FD002-tabular": {
+   "run_dir": "results/rul/rul-fd002-tabular-20261207T235306Z-f6bf6a",
+   "run_id": "rul-fd002-tabular-20261207T235306Z-f6bf6a",
+   "test_already_evaluated": false,
+   "run_json_sha256": "576cca836f6262202f11e7485292d90b85a4330d655a4c9f8550606965c16b9d",
+   "model_files_sha256": {}
+  },
+  "FD003-sequence": {
+   "run_dir": "results/rul/rul-fd003-sequence-20261208T113502Z-dd5f14",
+   "run_id": "rul-fd003-sequence-20261208T113502Z-dd5f14",
+   "test_already_evaluated": false,
+   "run_json_sha256": "1221bbaf438d43a80050be57d220dd0ccf174932901c58693375c34ffacc91e7",
+   "model_files_sha256": {
+    "feature_pipeline.pkl": "e13194660d98783508e31b454539cb24fa89a886a80481916892ec7ba92c6883",
+    "lstm_seed123.pt": "bb07facc28ccf97750b561cbc1ce1eab1340752cfa2a92857a13ec44f65a1cb8",
+    "lstm_seed2026.pt": "995c17aa122952e9f00bb2e444a01fc6673435e524d5f3a3ab466403c543732b",
+    "lstm_seed42.pt": "8b1eedbd92ffa1fa5aee831023b9fa439da516eea844244bf557f135c3d5a508",
+    "transformer_seed123.pt": "2ec714a6224639cb80b219c61d14dda360fff46cf8ab1f11d39ff7a61e2371b1",
+    "transformer_seed2026.pt": "09251a090e3cc696d218c67c730f52f09ff4b6c2d5890425b7035702985e473e",
+    "transformer_seed42.pt": "cea529aadfd72b86ce21ff588b0bbf91ef397e813cc2fd27bee224c7b2b50264"
+   }
+  },
+  "FD003-tabular": {
+   "run_dir": "results/rul/rul-fd003-tabular-20261208T002529Z-f53439",
+   "run_id": "rul-fd003-tabular-20261208T002529Z-f53439",
+   "test_already_evaluated": false,
+   "run_json_sha256": "0680dd37fdd866aceea40cb3feaaae1956fe621e16d18baf714609e90583ed89",
+   "model_files_sha256": {}
+  },
+  "FD004-sequence": {
+   "run_dir": "results/rul/rul-fd004-sequence-20261208T110701Z-8dd9ad",
+   "run_id": "rul-fd004-sequence-20261208T110701Z-8dd9ad",
+   "test_already_evaluated": false,
+   "run_json_sha256": "37d546c6c14b75a9446a7f904266c64256cfba8c3c0a940a83eb0d2e490a5c0a",
+   "model_files_sha256": {
+    "feature_pipeline.pkl": "6eefb2ae66f0782293ad1e9ee5ccc8f24c94489987ecbb2652be24283a74ecb6",
+    "lstm_seed123.pt": "641cd48e135208e2d67d05bcc0d71d07b17d46232cc3ee1801d66a495c38d05f",
+    "lstm_seed2026.pt": "6366f3e3b4c4b522619dea1440302662b80e280b3c4ed6f8f9a9b52610c0826c",
+    "lstm_seed42.pt": "3e50c358319185507bb207922c69d815605ea172b5bf9b682f3b7445a6e9886a",
+    "transformer_seed123.pt": "c645eecd75cc3e9eb5241f8024b68475234a36b573a96e66d92e0049a691ea5e",
+    "transformer_seed2026.pt": "1d59c8bd7c8d77dc0717ac93f99560971350a3d763e140a929d90efc391e1837",
+    "transformer_seed42.pt": "56983520a46f17bff872283149f673b7e5dee8c95566ffe0b99c9ba57e0dfa49"
+   }
+  },
+  "FD004-tabular": {
+   "run_dir": "results/rul/rul-fd004-tabular-20261208T003327Z-cb0c2a",
+   "run_id": "rul-fd004-tabular-20261208T003327Z-cb0c2a",
+   "test_already_evaluated": false,
+   "run_json_sha256": "eba76331adeabfd558120224c03585453a2924a7871907bf6097cbe20d9f6e81",
+   "model_files_sha256": {}
+  }
+ }
+}

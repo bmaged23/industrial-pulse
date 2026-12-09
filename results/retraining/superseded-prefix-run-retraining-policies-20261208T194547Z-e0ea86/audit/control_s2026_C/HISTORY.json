@@ -1,0 +1,12 @@
+[
+  {
+    "release_id": "control-s2026-initial",
+    "previous": null,
+    "action": "load",
+    "at": "2026-12-08T20:16:37Z",
+    "detail": {
+      "policy": "C",
+      "role": "initial"
+    }
+  }
+]

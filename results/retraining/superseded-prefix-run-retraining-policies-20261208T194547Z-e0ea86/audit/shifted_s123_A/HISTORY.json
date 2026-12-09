@@ -1,0 +1,12 @@
+[
+  {
+    "release_id": "shifted-s123-initial",
+    "previous": null,
+    "action": "load",
+    "at": "2026-12-08T19:54:27Z",
+    "detail": {
+      "policy": "A",
+      "role": "initial"
+    }
+  }
+]

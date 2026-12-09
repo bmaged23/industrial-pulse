@@ -1,0 +1,162 @@
+{
+  "run_id": "rul-fd003-sequence-20261208T113502Z-dd5f14",
+  "created_at": "2026-12-08T11:48:52Z",
+  "git_sha": "uncommitted",
+  "config": {
+    "name": "rul-fd003-sequence",
+    "kind": "sequence",
+    "subsets": [
+      "FD003"
+    ],
+    "split_file": "manifests/split_FD001-FD002-FD003-FD004_seed42.json",
+    "seeds": [
+      42,
+      123,
+      2026
+    ],
+    "window": 30,
+    "target_cap": 125,
+    "features": {
+      "normalization": "global"
+    },
+    "families": [
+      "lstm",
+      "transformer"
+    ],
+    "n_threads": 4,
+    "device": "cuda",
+    "max_epochs": 40,
+    "patience": 6,
+    "tuning": {
+      "n_trials": 8,
+      "max_epochs": 15
+    },
+    "endpoints": {
+      "per_engine": 5,
+      "max_rul": 200,
+      "seed": 42
+    }
+  },
+  "config_hash": "d560f55be47fbfe07ae7da5ab2f1cefab8c1c05f52caa2bdceb617ed81b6b306",
+  "hardware": {
+    "python": "3.13.16",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "cpu_count": 2,
+    "torch_cuda_available": true,
+    "cuda_device": "Tesla T4"
+  },
+  "packages": {
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "xgboost": "3.0.5",
+    "lightgbm": "4.6.0",
+    "optuna": "5.1.0",
+    "torch": "2.14.1+cu130",
+    "shap": "0.54.1"
+  },
+  "split_id": "split-eb9be29b4747",
+  "n_validation_endpoints": 75,
+  "window": 30,
+  "channels": [
+    "sensor_02",
+    "sensor_03",
+    "sensor_04",
+    "sensor_06",
+    "sensor_07",
+    "sensor_08",
+    "sensor_09",
+    "sensor_10",
+    "sensor_11",
+    "sensor_12",
+    "sensor_13",
+    "sensor_14",
+    "sensor_15",
+    "sensor_17",
+    "sensor_20",
+    "sensor_21"
+  ],
+  "padding": "left zero-padding with validity mask; warm-up windows shorter than W allowed",
+  "feature_pipeline_sha256": "e13194660d98783508e31b454539cb24fa89a886a80481916892ec7ba92c6883",
+  "feature_schema_hash": "67b093f489f59b8f",
+  "families": {
+    "lstm": {
+      "params": {
+        "lr": 0.0008012737503998541,
+        "batch_size": 128,
+        "dropout": 0.13682099526511077,
+        "weight_decay": 0.0013826232179369874,
+        "hidden": 128,
+        "layers": 1
+      },
+      "optuna_trials": 8,
+      "seeds": {
+        "42": {
+          "checkpoint": "lstm_seed42.pt",
+          "sha256": "8b1eedbd92ffa1fa5aee831023b9fa439da516eea844244bf557f135c3d5a508",
+          "best_val_rmse": 29.401544251854745,
+          "best_epoch": 12,
+          "epochs_run": 19,
+          "train_seconds": 14.26
+        },
+        "123": {
+          "checkpoint": "lstm_seed123.pt",
+          "sha256": "bb07facc28ccf97750b561cbc1ce1eab1340752cfa2a92857a13ec44f65a1cb8",
+          "best_val_rmse": 31.284500866466345,
+          "best_epoch": 6,
+          "epochs_run": 13,
+          "train_seconds": 10.0
+        },
+        "2026": {
+          "checkpoint": "lstm_seed2026.pt",
+          "sha256": "995c17aa122952e9f00bb2e444a01fc6673435e524d5f3a3ab466403c543732b",
+          "best_val_rmse": 29.595153626557615,
+          "best_epoch": 16,
+          "epochs_run": 23,
+          "train_seconds": 16.97
+        }
+      }
+    },
+    "transformer": {
+      "params": {
+        "lr": 0.0001018959297939515,
+        "batch_size": 32,
+        "dropout": 0.2313811040057837,
+        "weight_decay": 1.9777828512462715e-06,
+        "d_model": 128,
+        "heads": 2,
+        "layers": 1
+      },
+      "optuna_trials": 8,
+      "seeds": {
+        "42": {
+          "checkpoint": "transformer_seed42.pt",
+          "sha256": "cea529aadfd72b86ce21ff588b0bbf91ef397e813cc2fd27bee224c7b2b50264",
+          "best_val_rmse": 23.557196495903483,
+          "best_epoch": 16,
+          "epochs_run": 23,
+          "train_seconds": 71.49
+        },
+        "123": {
+          "checkpoint": "transformer_seed123.pt",
+          "sha256": "2ec714a6224639cb80b219c61d14dda360fff46cf8ab1f11d39ff7a61e2371b1",
+          "best_val_rmse": 24.122276391765737,
+          "best_epoch": 23,
+          "epochs_run": 30,
+          "train_seconds": 93.83
+        },
+        "2026": {
+          "checkpoint": "transformer_seed2026.pt",
+          "sha256": "09251a090e3cc696d218c67c730f52f09ff4b6c2d5890425b7035702985e473e",
+          "best_val_rmse": 24.741896273259893,
+          "best_epoch": 13,
+          "epochs_run": 20,
+          "train_seconds": 63.19
+        }
+      }
+    }
+  },
+  "wall_seconds": 829.0,
+  "test_evaluated": true
+}

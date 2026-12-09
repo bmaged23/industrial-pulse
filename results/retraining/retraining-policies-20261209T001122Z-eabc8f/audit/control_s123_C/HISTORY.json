@@ -1,0 +1,12 @@
+[
+  {
+    "release_id": "control-s123-initial",
+    "previous": null,
+    "action": "load",
+    "at": "2026-12-09T00:29:45Z",
+    "detail": {
+      "policy": "C",
+      "role": "initial"
+    }
+  }
+]

@@ -1,0 +1,617 @@
+{
+  "models": [
+    {
+      "name": "industrial-pulse-control-s123-A",
+      "aliases": {
+        "champion": "1"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "run_id": "3b312898aaf242d9ba884491a9c826ae",
+          "release_id": "control-s123-initial",
+          "outcome": "initial",
+          "source": "runs:/3b312898aaf242d9ba884491a9c826ae/release"
+        }
+      ]
+    },
+    {
+      "name": "industrial-pulse-control-s123-B",
+      "aliases": {
+        "candidate": "3",
+        "champion": "2"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "run_id": "3b312898aaf242d9ba884491a9c826ae",
+          "release_id": "control-s123-initial",
+          "outcome": "initial",
+          "source": "runs:/3b312898aaf242d9ba884491a9c826ae/release"
+        },
+        {
+          "version": 2,
+          "run_id": "9b962c5904154eddae4fd5532059482f",
+          "release_id": "B-b04",
+          "outcome": "promoted",
+          "source": "runs:/9b962c5904154eddae4fd5532059482f/release"
+        },
+        {
+          "version": 3,
+          "run_id": "0ac542e5e0ed4d2fbd6119519f7ab1fe",
+          "release_id": "B-b09",
+          "outcome": "rejected",
+          "source": "runs:/0ac542e5e0ed4d2fbd6119519f7ab1fe/release"
+        }
+      ]
+    },
+    {
+      "name": "industrial-pulse-control-s123-C",
+      "aliases": {
+        "champion": "1"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "run_id": "3b312898aaf242d9ba884491a9c826ae",
+          "release_id": "control-s123-initial",
+          "outcome": "initial",
+          "source": "runs:/3b312898aaf242d9ba884491a9c826ae/release"
+        }
+      ]
+    },
+    {
+      "name": "industrial-pulse-control-s2026-A",
+      "aliases": {
+        "champion": "1"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "run_id": "d28f083182524115b16c9490dd8d4f57",
+          "release_id": "control-s2026-initial",
+          "outcome": "initial",
+          "source": "runs:/d28f083182524115b16c9490dd8d4f57/release"
+        }
+      ]
+    },
+    {
+      "name": "industrial-pulse-control-s2026-B",
+      "aliases": {
+        "candidate": "3",
+        "champion": "2"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "run_id": "d28f083182524115b16c9490dd8d4f57",
+          "release_id": "control-s2026-initial",
+          "outcome": "initial",
+          "source": "runs:/d28f083182524115b16c9490dd8d4f57/release"
+        },
+        {
+          "version": 2,
+          "run_id": "f371c9e709cf45c5a2179015719208ec",
+          "release_id": "B-b04",
+          "outcome": "promoted",
+          "source": "runs:/f371c9e709cf45c5a2179015719208ec/release"
+        },
+        {
+          "version": 3,
+          "run_id": "25f2bc7e8e1541a9ad7d9a125ba3f0ab",
+          "release_id": "B-b09",
+          "outcome": "rejected",
+          "source": "runs:/25f2bc7e8e1541a9ad7d9a125ba3f0ab/release"
+        }
+      ]
+    },
+    {
+      "name": "industrial-pulse-control-s2026-C",
+      "aliases": {
+        "champion": "1"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "run_id": "d28f083182524115b16c9490dd8d4f57",
+          "release_id": "control-s2026-initial",
+          "outcome": "initial",
+          "source": "runs:/d28f083182524115b16c9490dd8d4f57/release"
+        }
+      ]
+    },
+    {
+      "name": "industrial-pulse-control-s42-A",
+      "aliases": {
+        "champion": "1"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "run_id": "76f7cf2cf4724fcaba696477c0ed9856",
+          "release_id": "control-s42-initial",
+          "outcome": "initial",
+          "source": "runs:/76f7cf2cf4724fcaba696477c0ed9856/release"
+        }
+      ]
+    },
+    {
+      "name": "industrial-pulse-control-s42-B",
+      "aliases": {
+        "candidate": "3",
+        "champion": "3"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "run_id": "76f7cf2cf4724fcaba696477c0ed9856",
+          "release_id": "control-s42-initial",
+          "outcome": "initial",
+          "source": "runs:/76f7cf2cf4724fcaba696477c0ed9856/release"
+        },
+        {
+          "version": 2,
+          "run_id": "a7c158040cc944a4b51f999ae1a58566",
+          "release_id": "B-b04",
+          "outcome": "promoted",
+          "source": "runs:/a7c158040cc944a4b51f999ae1a58566/release"
+        },
+        {
+          "version": 3,
+          "run_id": "0374c37d5ff846468e43d44efa861f91",
+          "release_id": "B-b09",
+          "outcome": "promoted",
+          "source": "runs:/0374c37d5ff846468e43d44efa861f91/release"
+        }
+      ]
+    },
+    {
+      "name": "industrial-pulse-control-s42-C",
+      "aliases": {
+        "champion": "1"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "run_id": "76f7cf2cf4724fcaba696477c0ed9856",
+          "release_id": "control-s42-initial",
+          "outcome": "initial",
+          "source": "runs:/76f7cf2cf4724fcaba696477c0ed9856/release"
+        }
+      ]
+    },
+    {
+      "name": "industrial-pulse-shifted-s123-A",
+      "aliases": {
+        "champion": "1"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "run_id": "34cc3c344f714703a8e2a2bc7a181cc2",
+          "release_id": "shifted-s123-initial",
+          "outcome": "initial",
+          "source": "runs:/34cc3c344f714703a8e2a2bc7a181cc2/release"
+        }
+      ]
+    },
+    {
+      "name": "industrial-pulse-shifted-s123-B",
+      "aliases": {
+        "candidate": "3",
+        "champion": "2"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "run_id": "34cc3c344f714703a8e2a2bc7a181cc2",
+          "release_id": "shifted-s123-initial",
+          "outcome": "initial",
+          "source": "runs:/34cc3c344f714703a8e2a2bc7a181cc2/release"
+        },
+        {
+          "version": 2,
+          "run_id": "de0928d5071f4dc2b768d54795790b1e",
+          "release_id": "B-b04",
+          "outcome": "promoted",
+          "source": "runs:/de0928d5071f4dc2b768d54795790b1e/release"
+        },
+        {
+          "version": 3,
+          "run_id": "021e4097f0c34f138aa953a8badba398",
+          "release_id": "B-b09",
+          "outcome": "rejected",
+          "source": "runs:/021e4097f0c34f138aa953a8badba398/release"
+        }
+      ]
+    },
+    {
+      "name": "industrial-pulse-shifted-s123-C",
+      "aliases": {
+        "candidate": "7",
+        "champion": "7"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "run_id": "34cc3c344f714703a8e2a2bc7a181cc2",
+          "release_id": "shifted-s123-initial",
+          "outcome": "initial",
+          "source": "runs:/34cc3c344f714703a8e2a2bc7a181cc2/release"
+        },
+        {
+          "version": 2,
+          "run_id": "1143326916d249e7a072452688de5312",
+          "release_id": "C-b01",
+          "outcome": "rejected",
+          "source": "runs:/1143326916d249e7a072452688de5312/release"
+        },
+        {
+          "version": 3,
+          "run_id": "cfe9798371624890b0d882a3bea4e648",
+          "release_id": "C-b03",
+          "outcome": "promoted",
+          "source": "runs:/cfe9798371624890b0d882a3bea4e648/release"
+        },
+        {
+          "version": 4,
+          "run_id": "f9d31a9653ab45f599c600f1cdf28e27",
+          "release_id": "C-b05",
+          "outcome": "rejected",
+          "source": "runs:/f9d31a9653ab45f599c600f1cdf28e27/release"
+        },
+        {
+          "version": 5,
+          "run_id": "bd414014cdcf48618631e29236f543a9",
+          "release_id": "C-b07",
+          "outcome": "promoted",
+          "source": "runs:/bd414014cdcf48618631e29236f543a9/release"
+        },
+        {
+          "version": 6,
+          "run_id": "3a8e5590dab94b769f1b5cc611625541",
+          "release_id": "C-b09",
+          "outcome": "rejected",
+          "source": "runs:/3a8e5590dab94b769f1b5cc611625541/release"
+        },
+        {
+          "version": 7,
+          "run_id": "ff7e6a40ca2b4f89b755af8bef906424",
+          "release_id": "C-b11",
+          "outcome": "promoted",
+          "source": "runs:/ff7e6a40ca2b4f89b755af8bef906424/release"
+        }
+      ]
+    },
+    {
+      "name": "industrial-pulse-shifted-s2026-A",
+      "aliases": {
+        "champion": "1"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "run_id": "e94db89b49ff44bbbb8b1cd528bba661",
+          "release_id": "shifted-s2026-initial",
+          "outcome": "initial",
+          "source": "runs:/e94db89b49ff44bbbb8b1cd528bba661/release"
+        }
+      ]
+    },
+    {
+      "name": "industrial-pulse-shifted-s2026-B",
+      "aliases": {
+        "candidate": "3",
+        "champion": "3"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "run_id": "e94db89b49ff44bbbb8b1cd528bba661",
+          "release_id": "shifted-s2026-initial",
+          "outcome": "initial",
+          "source": "runs:/e94db89b49ff44bbbb8b1cd528bba661/release"
+        },
+        {
+          "version": 2,
+          "run_id": "bca2675d29094f4e85936053858c9fb0",
+          "release_id": "B-b04",
+          "outcome": "promoted",
+          "source": "runs:/bca2675d29094f4e85936053858c9fb0/release"
+        },
+        {
+          "version": 3,
+          "run_id": "7d4be26ba0a44f469d89c1aaca5cb59b",
+          "release_id": "B-b09",
+          "outcome": "promoted",
+          "source": "runs:/7d4be26ba0a44f469d89c1aaca5cb59b/release"
+        }
+      ]
+    },
+    {
+      "name": "industrial-pulse-shifted-s2026-C",
+      "aliases": {
+        "candidate": "6",
+        "champion": "5"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "run_id": "e94db89b49ff44bbbb8b1cd528bba661",
+          "release_id": "shifted-s2026-initial",
+          "outcome": "initial",
+          "source": "runs:/e94db89b49ff44bbbb8b1cd528bba661/release"
+        },
+        {
+          "version": 2,
+          "run_id": "f16c320b571341988fc646f40102d2a7",
+          "release_id": "C-b03",
+          "outcome": "rejected",
+          "source": "runs:/f16c320b571341988fc646f40102d2a7/release"
+        },
+        {
+          "version": 3,
+          "run_id": "05437e31e4b44bf3ab73d718dbe99695",
+          "release_id": "C-b05",
+          "outcome": "promoted",
+          "source": "runs:/05437e31e4b44bf3ab73d718dbe99695/release"
+        },
+        {
+          "version": 4,
+          "run_id": "41034bd6591343c89634cb479142a7a7",
+          "release_id": "C-b07",
+          "outcome": "rejected",
+          "source": "runs:/41034bd6591343c89634cb479142a7a7/release"
+        },
+        {
+          "version": 5,
+          "run_id": "38753f66969d40a4b5b9264a94b7940b",
+          "release_id": "C-b09",
+          "outcome": "promoted",
+          "source": "runs:/38753f66969d40a4b5b9264a94b7940b/release"
+        },
+        {
+          "version": 6,
+          "run_id": "d67dd051ee13412ab6c6ba84320b4163",
+          "release_id": "C-b11",
+          "outcome": "rejected",
+          "source": "runs:/d67dd051ee13412ab6c6ba84320b4163/release"
+        }
+      ]
+    },
+    {
+      "name": "industrial-pulse-shifted-s42-A",
+      "aliases": {
+        "champion": "1"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "run_id": "1edbc30314b84cd891577be5c4b971c1",
+          "release_id": "shifted-s42-initial",
+          "outcome": "initial",
+          "source": "runs:/1edbc30314b84cd891577be5c4b971c1/release"
+        }
+      ]
+    },
+    {
+      "name": "industrial-pulse-shifted-s42-B",
+      "aliases": {
+        "candidate": "3",
+        "champion": "3"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "run_id": "1edbc30314b84cd891577be5c4b971c1",
+          "release_id": "shifted-s42-initial",
+          "outcome": "initial",
+          "source": "runs:/1edbc30314b84cd891577be5c4b971c1/release"
+        },
+        {
+          "version": 2,
+          "run_id": "f5ad56cc58d84600a3b88e021fb7e0a5",
+          "release_id": "B-b04",
+          "outcome": "promoted",
+          "source": "runs:/f5ad56cc58d84600a3b88e021fb7e0a5/release"
+        },
+        {
+          "version": 3,
+          "run_id": "ebc37560dd904ca183495d45d414925e",
+          "release_id": "B-b09",
+          "outcome": "promoted",
+          "source": "runs:/ebc37560dd904ca183495d45d414925e/release"
+        }
+      ]
+    },
+    {
+      "name": "industrial-pulse-shifted-s42-C",
+      "aliases": {
+        "candidate": "6",
+        "champion": "5"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "run_id": "1edbc30314b84cd891577be5c4b971c1",
+          "release_id": "shifted-s42-initial",
+          "outcome": "initial",
+          "source": "runs:/1edbc30314b84cd891577be5c4b971c1/release"
+        },
+        {
+          "version": 2,
+          "run_id": "b693b95771224e4b9632ae8e57f65e73",
+          "release_id": "C-b03",
+          "outcome": "promoted",
+          "source": "runs:/b693b95771224e4b9632ae8e57f65e73/release"
+        },
+        {
+          "version": 3,
+          "run_id": "0b13e98f23b44c52a952bafe8a0a5a37",
+          "release_id": "C-b05",
+          "outcome": "promoted",
+          "source": "runs:/0b13e98f23b44c52a952bafe8a0a5a37/release"
+        },
+        {
+          "version": 4,
+          "run_id": "03980d12b579410abb1d4b31286da474",
+          "release_id": "C-b07",
+          "outcome": "promoted",
+          "source": "runs:/03980d12b579410abb1d4b31286da474/release"
+        },
+        {
+          "version": 5,
+          "run_id": "700f2b90aa694583b8dfa2ab5483b19d",
+          "release_id": "C-b09",
+          "outcome": "promoted",
+          "source": "runs:/700f2b90aa694583b8dfa2ab5483b19d/release"
+        },
+        {
+          "version": 6,
+          "run_id": "d65517c97db444a19d01e4c3f1db8b62",
+          "release_id": "C-b11",
+          "outcome": "rejected",
+          "source": "runs:/d65517c97db444a19d01e4c3f1db8b62/release"
+        }
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "candidate": "shifted-s42-initial",
+      "run_id": "1edbc30314b84cd891577be5c4b971c1"
+    },
+    {
+      "candidate": "B-b04",
+      "run_id": "f5ad56cc58d84600a3b88e021fb7e0a5"
+    },
+    {
+      "candidate": "B-b09",
+      "run_id": "ebc37560dd904ca183495d45d414925e"
+    },
+    {
+      "candidate": "C-b03",
+      "run_id": "b693b95771224e4b9632ae8e57f65e73"
+    },
+    {
+      "candidate": "C-b05",
+      "run_id": "0b13e98f23b44c52a952bafe8a0a5a37"
+    },
+    {
+      "candidate": "C-b07",
+      "run_id": "03980d12b579410abb1d4b31286da474"
+    },
+    {
+      "candidate": "C-b09",
+      "run_id": "700f2b90aa694583b8dfa2ab5483b19d"
+    },
+    {
+      "candidate": "C-b11",
+      "run_id": "d65517c97db444a19d01e4c3f1db8b62"
+    },
+    {
+      "candidate": "shifted-s123-initial",
+      "run_id": "34cc3c344f714703a8e2a2bc7a181cc2"
+    },
+    {
+      "candidate": "B-b04",
+      "run_id": "de0928d5071f4dc2b768d54795790b1e"
+    },
+    {
+      "candidate": "B-b09",
+      "run_id": "021e4097f0c34f138aa953a8badba398"
+    },
+    {
+      "candidate": "C-b01",
+      "run_id": "1143326916d249e7a072452688de5312"
+    },
+    {
+      "candidate": "C-b03",
+      "run_id": "cfe9798371624890b0d882a3bea4e648"
+    },
+    {
+      "candidate": "C-b05",
+      "run_id": "f9d31a9653ab45f599c600f1cdf28e27"
+    },
+    {
+      "candidate": "C-b07",
+      "run_id": "bd414014cdcf48618631e29236f543a9"
+    },
+    {
+      "candidate": "C-b09",
+      "run_id": "3a8e5590dab94b769f1b5cc611625541"
+    },
+    {
+      "candidate": "C-b11",
+      "run_id": "ff7e6a40ca2b4f89b755af8bef906424"
+    },
+    {
+      "candidate": "shifted-s2026-initial",
+      "run_id": "e94db89b49ff44bbbb8b1cd528bba661"
+    },
+    {
+      "candidate": "B-b04",
+      "run_id": "bca2675d29094f4e85936053858c9fb0"
+    },
+    {
+      "candidate": "B-b09",
+      "run_id": "7d4be26ba0a44f469d89c1aaca5cb59b"
+    },
+    {
+      "candidate": "C-b03",
+      "run_id": "f16c320b571341988fc646f40102d2a7"
+    },
+    {
+      "candidate": "C-b05",
+      "run_id": "05437e31e4b44bf3ab73d718dbe99695"
+    },
+    {
+      "candidate": "C-b07",
+      "run_id": "41034bd6591343c89634cb479142a7a7"
+    },
+    {
+      "candidate": "C-b09",
+      "run_id": "38753f66969d40a4b5b9264a94b7940b"
+    },
+    {
+      "candidate": "C-b11",
+      "run_id": "d67dd051ee13412ab6c6ba84320b4163"
+    },
+    {
+      "candidate": "control-s42-initial",
+      "run_id": "76f7cf2cf4724fcaba696477c0ed9856"
+    },
+    {
+      "candidate": "B-b04",
+      "run_id": "a7c158040cc944a4b51f999ae1a58566"
+    },
+    {
+      "candidate": "B-b09",
+      "run_id": "0374c37d5ff846468e43d44efa861f91"
+    },
+    {
+      "candidate": "control-s123-initial",
+      "run_id": "3b312898aaf242d9ba884491a9c826ae"
+    },
+    {
+      "candidate": "B-b04",
+      "run_id": "9b962c5904154eddae4fd5532059482f"
+    },
+    {
+      "candidate": "B-b09",
+      "run_id": "0ac542e5e0ed4d2fbd6119519f7ab1fe"
+    },
+    {
+      "candidate": "control-s2026-initial",
+      "run_id": "d28f083182524115b16c9490dd8d4f57"
+    },
+    {
+      "candidate": "B-b04",
+      "run_id": "f371c9e709cf45c5a2179015719208ec"
+    },
+    {
+      "candidate": "B-b09",
+      "run_id": "25f2bc7e8e1541a9ad7d9a125ba3f0ab"
+    }
+  ]
+}

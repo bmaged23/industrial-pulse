@@ -1,0 +1,92 @@
+{
+  "release_id": "control-s7-initial",
+  "created_at": "2026-12-09T00:12:06Z",
+  "git_sha": "uncommitted",
+  "dependency_lock_sha256": null,
+  "subsets": [
+    "FD004"
+  ],
+  "split_id": "split-eb9be29b4747",
+  "seed": 7,
+  "min_history": 5,
+  "rul": {
+    "kind": "lightweight_baseline_trained_at_build",
+    "family": "lgbm",
+    "params": {
+      "n_estimators": 300,
+      "learning_rate": 0.05,
+      "num_leaves": 31,
+      "deterministic": true,
+      "force_row_wise": true
+    },
+    "target_cap": 125,
+    "version": "control-s7-initial:rul",
+    "feature_schema_hash": "626dd12e4e5a3fe8",
+    "validation": {
+      "n": 185,
+      "mae": 24.226947343929645,
+      "rmse": 33.99608860277499,
+      "r2": 0.613852236213543,
+      "nasa_score": 100353.22921702781,
+      "nasa_score_per_engine": 542.4498876596098
+    },
+    "output": "RUL in cycles, clipped >= 0"
+  },
+  "anomaly": {
+    "version": "control-s7-initial:anomaly",
+    "family": "lgbm_classifier",
+    "label": "proxy y=1 if RUL <= 30 cycles",
+    "score_type": "classifier_score_uncalibrated",
+    "feature_schema_hash": "b703c10771ad96a4",
+    "thresholds": {
+      "warning": 0.11201776303062844,
+      "critical": 0.80628079737329
+    },
+    "validation": {
+      "auroc": 0.9948025159585148,
+      "average_precision": 0.9663377615121042
+    }
+  },
+  "explain_background_version": "control-s7-initial:bg200",
+  "alert_policy": {
+    "version": "alert-policy-v1",
+    "warning_rul": 50,
+    "critical_rul": 20,
+    "persistence": 3
+  },
+  "lineage": {
+    "role": "initial_champion",
+    "stream": "control",
+    "stream_seed": 7,
+    "policy": "-",
+    "batch": null,
+    "n_train_engines": 50,
+    "train_engines_sha256": "c20c30bcb7fbd4aa4e7f9c893581e151371f619cb7efefc83655b16aa8e6c58f"
+  },
+  "artifacts": {
+    "rul_pipeline": {
+      "file": "rul_pipeline.pkl",
+      "sha256": "a7fad0d71d1ed789aafd539bf230d5a28d926bae42c6d647ba79449ca47a55ae"
+    },
+    "rul_model": {
+      "file": "rul_model.pkl",
+      "sha256": "2658b7793943b385e6e117edc2a375eb06e57890853fe137106a531e1aea15d6"
+    },
+    "anomaly_pipeline": {
+      "file": "anomaly_pipeline.pkl",
+      "sha256": "299d2b97d31bd4a9965c68515219cd1be411bb0bc1b3cf7e16edf99f8ede4fcf"
+    },
+    "anomaly_scaler": {
+      "file": "anomaly_scaler.pkl",
+      "sha256": "a4bc74fe343468f9267ab3e435320e33ae1a2d3b727f945d2eb0e34a90874dc3"
+    },
+    "anomaly_model": {
+      "file": "anomaly_model.pkl",
+      "sha256": "20ece8425b41718afb8a8a35088eecb90785725d7a893a31a2d0b4c96701562e"
+    },
+    "explain_background": {
+      "file": "explain_background.pkl",
+      "sha256": "6e3a10ff6b32a14869db4be5cf66527751d2fc21e52c1773f2998e97b7fbfc4c"
+    }
+  }
+}

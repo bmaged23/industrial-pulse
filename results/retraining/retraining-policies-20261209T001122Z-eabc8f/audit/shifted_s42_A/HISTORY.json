@@ -1,0 +1,12 @@
+[
+  {
+    "release_id": "shifted-s42-initial",
+    "previous": null,
+    "action": "load",
+    "at": "2026-12-09T00:12:41Z",
+    "detail": {
+      "policy": "A",
+      "role": "initial"
+    }
+  }
+]

@@ -1,0 +1,3 @@
+variant,model,mae_mean,mae_std,rmse_mean,rmse_std,r2_mean,r2_std,nasa_score_mean,nasa_score_std
+seq_w30,transformer,17.72,0.305,24.14,0.593,0.779,0.011,961.422,115.668
+seq_w30,lstm,22.742,0.905,30.094,1.036,0.657,0.024,1933.229,344.253

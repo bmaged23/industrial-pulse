@@ -1,0 +1,13 @@
+subset,model,rmse_mean,rmse_sd,mae_mean,nasa_per_engine,n_seeds
+FD001,seq lstm,16.85,1.0,12.22,8.04,3
+FD001,seq transformer,16.99,0.77,12.52,7.68,3
+FD001,tab xgb rolling,14.93,,11.41,3.56,1
+FD002,seq lstm,25.88,0.31,17.86,24.26,3
+FD002,seq transformer,25.09,0.15,17.08,24.68,3
+FD002,tab xgb regime,26.39,,17.22,29.81,1
+FD003,seq lstm,17.38,0.35,12.78,9.49,3
+FD003,seq transformer,19.35,0.28,13.54,20.36,3
+FD003,tab xgb global,16.96,,12.77,6.57,1
+FD004,seq lstm,25.98,0.05,18.72,17.64,3
+FD004,seq transformer,24.8,0.35,18.49,23.04,3
+FD004,tab lgbm regime,26.73,,18.93,19.06,1

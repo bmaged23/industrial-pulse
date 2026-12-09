@@ -1,0 +1,84 @@
+[
+  {
+    "release_id": "shifted-s123-initial",
+    "previous": null,
+    "action": "load",
+    "at": "2026-12-09T00:18:34Z",
+    "detail": {
+      "policy": "C",
+      "role": "initial"
+    }
+  },
+  {
+    "release_id": "C-b03",
+    "previous": "shifted-s123-initial",
+    "action": "promote",
+    "at": "2026-12-09T00:19:24Z",
+    "detail": {
+      "policy": "C",
+      "batch": 3,
+      "reason": "drift",
+      "gates": {
+        "new_domain_rmse_gain": 0.3960563253719821,
+        "old_domain_rmse_loss": -0.013521634744041796,
+        "nasa_rel_change_old": -0.16648596586807599,
+        "nasa_rel_change_new": -0.8612246709118101,
+        "recall_drop_old": -0.021505376344086002,
+        "recall_drop_new": -0.8842018196856907,
+        "resource_latency_p95_ms": 196.93115799987027,
+        "resource_latency_median_ms": 154.0155949999189,
+        "resource_champion_latency_median_ms": 189.0656799998851,
+        "resource_model_mb": 2.548064,
+        "resource_train_seconds": 18.128945271000248
+      }
+    }
+  },
+  {
+    "release_id": "C-b07",
+    "previous": "C-b03",
+    "action": "promote",
+    "at": "2026-12-09T00:20:29Z",
+    "detail": {
+      "policy": "C",
+      "batch": 7,
+      "reason": "drift",
+      "gates": {
+        "new_domain_rmse_gain": 0.03614279029618502,
+        "old_domain_rmse_loss": -0.005992638910277369,
+        "nasa_rel_change_old": -0.018817138920802987,
+        "nasa_rel_change_new": -0.44659329357107685,
+        "recall_drop_old": -0.02580645161290318,
+        "recall_drop_new": 0.002481389578163795,
+        "resource_latency_p95_ms": 202.54740499985928,
+        "resource_latency_median_ms": 150.17589400008546,
+        "resource_champion_latency_median_ms": 151.13618949999363,
+        "resource_model_mb": 2.61789,
+        "resource_train_seconds": 24.097863583000162
+      }
+    }
+  },
+  {
+    "release_id": "C-b11",
+    "previous": "C-b07",
+    "action": "promote",
+    "at": "2026-12-09T00:21:44Z",
+    "detail": {
+      "policy": "C",
+      "batch": 11,
+      "reason": "drift",
+      "gates": {
+        "new_domain_rmse_gain": 0.023436089200278887,
+        "old_domain_rmse_loss": -0.019562966871552248,
+        "nasa_rel_change_old": -0.07281340111919457,
+        "nasa_rel_change_new": -0.04910502840504135,
+        "recall_drop_old": 0.006451612903225712,
+        "recall_drop_new": -0.01902398676592232,
+        "resource_latency_p95_ms": 200.57264804986517,
+        "resource_latency_median_ms": 150.67603900001814,
+        "resource_champion_latency_median_ms": 148.7167944999328,
+        "resource_model_mb": 2.682786,
+        "resource_train_seconds": 29.07171664200041
+      }
+    }
+  }
+]

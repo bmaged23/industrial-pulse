@@ -1,0 +1,166 @@
+{
+  "run_id": "rul-fd002-tabular-20261207T235306Z-f6bf6a",
+  "created_at": "2026-12-08T00:25:23Z",
+  "git_sha": "uncommitted",
+  "config": {
+    "kind": "tabular",
+    "split_file": "manifests/split_FD001-FD002-FD003-FD004_seed42.json",
+    "seeds": [
+      42,
+      123,
+      2026
+    ],
+    "n_jobs": 6,
+    "tuning": {
+      "n_trials": 20
+    },
+    "endpoints": {
+      "per_engine": 5,
+      "max_rul": 200,
+      "seed": 42
+    },
+    "name": "rul-fd002-tabular",
+    "subsets": [
+      "FD002"
+    ],
+    "variants": [
+      {
+        "name": "global_cap125",
+        "target_cap": 125,
+        "features": {
+          "normalization": "global"
+        },
+        "families": [
+          "mean",
+          "xgb",
+          "lgbm"
+        ]
+      },
+      {
+        "name": "regime_cap125",
+        "target_cap": 125,
+        "features": {
+          "normalization": "regime",
+          "n_regimes": 6
+        },
+        "families": [
+          "xgb",
+          "lgbm"
+        ]
+      }
+    ]
+  },
+  "config_hash": "fce83a1cd4a3103013cd8ac9d3ca7689a1a603f3d288741ae732569ebfec8000",
+  "hardware": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "processor": "x86_64",
+    "cpu_count": 12,
+    "torch_cuda_available": false
+  },
+  "packages": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.7.2",
+    "xgboost": "3.0.5",
+    "lightgbm": "4.6.0",
+    "optuna": "4.9.0",
+    "torch": "2.8.0+cpu",
+    "shap": "0.49.1"
+  },
+  "data_manifest_sha256": "50ce375e398df9212c7ae29e9ff37cbe71c2ccce900ce53c1c1bec3c8bf2b3a0",
+  "split_id": "split-eb9be29b4747",
+  "n_validation_endpoints": 195,
+  "variants": {
+    "global_cap125": {
+      "feature_pipeline_sha256": "ef74cf0a1c34fc01a26e169f583691ef9bf34147885794aef26871695a1f07db",
+      "feature_schema_hash": "433099388fc94e0f",
+      "dropped_sensors": [],
+      "regime_diagnostics": {},
+      "best_params": {
+        "mean": {},
+        "xgb": {
+          "max_depth": 5,
+          "learning_rate": 0.17254716573280354,
+          "n_estimators": 500,
+          "subsample": 0.8394633936788146,
+          "colsample_bytree": 0.4936111842654619,
+          "min_child_weight": 1.5957084694148351
+        },
+        "lgbm": {
+          "num_leaves": 16,
+          "learning_rate": 0.15242391728466367,
+          "n_estimators": 200,
+          "subsample": 0.8650089137415928,
+          "colsample_bytree": 0.5870266456536466,
+          "min_child_samples": 23
+        }
+      },
+      "target_cap": 125,
+      "model_sha256": {
+        "mean": "d73ca3c47dae71707d4f9b6bc72394a14d6e3e85fdde626c49207c5e0830bb66",
+        "xgb": "80a95c58233747a5a043c101d83a8de62eebce6749a1573ce6377e5f31fb7e98",
+        "lgbm": "addcd2875d35d613888b2df97d0ab8514223a869fbe4c7c860076e13a8009069"
+      }
+    },
+    "regime_cap125": {
+      "feature_pipeline_sha256": "94ca9f466b2eb6b336df9202ce9ca64cb366d3c990019af764529aa2eaaee57e",
+      "feature_schema_hash": "626dd12e4e5a3fe8",
+      "dropped_sensors": [
+        "sensor_18"
+      ],
+      "regime_diagnostics": {
+        "n_regimes": 6,
+        "inertia": 0.16516716963563655,
+        "rows_per_regime": [
+          9495,
+          5738,
+          5672,
+          5728,
+          5736,
+          5695
+        ],
+        "supported_regimes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "distance_p95": 0.004205448792634095,
+        "distance_p99": 0.004791416588035655
+      },
+      "best_params": {
+        "xgb": {
+          "max_depth": 5,
+          "learning_rate": 0.023927528765580644,
+          "n_estimators": 400,
+          "subsample": 0.6557975442608167,
+          "colsample_bytree": 0.5752867891211308,
+          "min_child_weight": 2.9967309097101573
+        },
+        "lgbm": {
+          "num_leaves": 29,
+          "learning_rate": 0.03673757945485905,
+          "n_estimators": 450,
+          "subsample": 0.7873709162556344,
+          "colsample_bytree": 0.689509302355662,
+          "min_child_samples": 39
+        }
+      },
+      "target_cap": 125,
+      "model_sha256": {
+        "xgb": "3221726bf2797a7b522f2e9f3d0c4cc60d14555c5a69a384d92f69a02d56b770",
+        "lgbm": "885bf1be4e5de2f2e45e72de6bd8f25c885c9c7b15243d4e750dc1af447258ed"
+      }
+    }
+  },
+  "champion": {
+    "variant": "regime_cap125",
+    "model": "xgb"
+  },
+  "champion_beats_mean_baseline": true,
+  "wall_seconds": 1937.3,
+  "test_evaluated": true
+}

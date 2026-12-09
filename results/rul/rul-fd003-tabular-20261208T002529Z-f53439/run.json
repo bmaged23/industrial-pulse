@@ -1,0 +1,108 @@
+{
+  "run_id": "rul-fd003-tabular-20261208T002529Z-f53439",
+  "created_at": "2026-12-08T00:33:21Z",
+  "git_sha": "uncommitted",
+  "config": {
+    "kind": "tabular",
+    "split_file": "manifests/split_FD001-FD002-FD003-FD004_seed42.json",
+    "seeds": [
+      42,
+      123,
+      2026
+    ],
+    "n_jobs": 6,
+    "tuning": {
+      "n_trials": 20
+    },
+    "endpoints": {
+      "per_engine": 5,
+      "max_rul": 200,
+      "seed": 42
+    },
+    "name": "rul-fd003-tabular",
+    "subsets": [
+      "FD003"
+    ],
+    "variants": [
+      {
+        "name": "global_cap125",
+        "target_cap": 125,
+        "features": {
+          "normalization": "global"
+        },
+        "families": [
+          "mean",
+          "xgb",
+          "lgbm"
+        ]
+      }
+    ]
+  },
+  "config_hash": "5602cf28277cb91ff62f17b06c2f354249be26ef166098ae77930cab8b8a8a2b",
+  "hardware": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "processor": "x86_64",
+    "cpu_count": 12,
+    "torch_cuda_available": false
+  },
+  "packages": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.7.2",
+    "xgboost": "3.0.5",
+    "lightgbm": "4.6.0",
+    "optuna": "4.9.0",
+    "torch": "2.8.0+cpu",
+    "shap": "0.49.1"
+  },
+  "data_manifest_sha256": "50ce375e398df9212c7ae29e9ff37cbe71c2ccce900ce53c1c1bec3c8bf2b3a0",
+  "split_id": "split-eb9be29b4747",
+  "n_validation_endpoints": 75,
+  "variants": {
+    "global_cap125": {
+      "feature_pipeline_sha256": "3f3fb6ab1ea8bd0ca7bef5ac4a400ab61a38e2663ce5140648efe6fe5b28a51f",
+      "feature_schema_hash": "67b093f489f59b8f",
+      "dropped_sensors": [
+        "sensor_01",
+        "sensor_05",
+        "sensor_16",
+        "sensor_18",
+        "sensor_19"
+      ],
+      "regime_diagnostics": {},
+      "best_params": {
+        "mean": {},
+        "xgb": {
+          "max_depth": 3,
+          "learning_rate": 0.1073515985791708,
+          "n_estimators": 350,
+          "subsample": 0.9547274872078725,
+          "colsample_bytree": 0.4041925130771432,
+          "min_child_weight": 7.578974384315102
+        },
+        "lgbm": {
+          "num_leaves": 17,
+          "learning_rate": 0.06037087424254954,
+          "n_estimators": 400,
+          "subsample": 0.7518416973680894,
+          "colsample_bytree": 0.4075822084060385,
+          "min_child_samples": 85
+        }
+      },
+      "target_cap": 125,
+      "model_sha256": {
+        "mean": "24e720767fde6aa9b554c79d6d98565add02778d8a347da69c411b8dc465f85f",
+        "xgb": "5f1f478953850c093f6ad9a4059d6aab09352ec0d27b17951afa78f76a306385",
+        "lgbm": "33f024200c8464132764a628f8f7c29d353e5fcede6002addc2488e09ac7025f"
+      }
+    }
+  },
+  "champion": {
+    "variant": "global_cap125",
+    "model": "xgb"
+  },
+  "champion_beats_mean_baseline": true,
+  "wall_seconds": 472.0,
+  "test_evaluated": true
+}

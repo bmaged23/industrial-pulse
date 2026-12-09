@@ -1,0 +1,11 @@
+kind,psi_threshold,feature_share,control_false_trigger_batches,shifted_pre_onset_triggers,shifted_first_trigger,shifted_detection_delay,acceptable,ratio_limit
+drift,0.2,0.2,0,0,3.0,1.0,True,
+drift,0.25,0.2,0,0,3.0,1.0,True,
+drift,0.2,0.3,0,0,3.0,1.0,True,
+drift,0.25,0.3,0,0,3.0,1.0,True,
+drift,0.3,0.3,0,0,3.0,1.0,True,
+drift,0.3,0.5,0,0,3.0,1.0,True,
+performance,,,0,0,4.0,2.0,True,1.25
+performance,,,0,0,9.0,7.0,True,1.5
+performance,,,0,0,,,False,2.0
+performance,,,0,0,,,False,3.0

@@ -1,0 +1,210 @@
+{
+  "run_id": "rul-fd001-tabular-20261207T230135Z-97cc78",
+  "created_at": "2026-12-07T23:51:54Z",
+  "git_sha": "uncommitted",
+  "config": {
+    "name": "rul-fd001-tabular",
+    "kind": "tabular",
+    "subsets": [
+      "FD001"
+    ],
+    "split_file": "manifests/split_FD001-FD002-FD003-FD004_seed42.json",
+    "seeds": [
+      42,
+      123,
+      2026
+    ],
+    "n_jobs": 8,
+    "tuning": {
+      "n_trials": 20
+    },
+    "endpoints": {
+      "per_engine": 5,
+      "max_rul": 200,
+      "seed": 42
+    },
+    "variants": [
+      {
+        "name": "rolling_cap125",
+        "target_cap": 125,
+        "features": {
+          "normalization": "global"
+        },
+        "families": [
+          "mean",
+          "cycle_ridge",
+          "ridge",
+          "rf",
+          "xgb",
+          "lgbm"
+        ]
+      },
+      {
+        "name": "current_cap125",
+        "target_cap": 125,
+        "features": {
+          "normalization": "global",
+          "include_rolling": false
+        },
+        "families": [
+          "ridge",
+          "lgbm"
+        ]
+      },
+      {
+        "name": "rolling_raw",
+        "target_cap": null,
+        "features": {
+          "normalization": "global"
+        },
+        "families": [
+          "ridge",
+          "lgbm"
+        ]
+      }
+    ]
+  },
+  "config_hash": "a51d992f9d0a29edc577a14dbc83755c987e45f76c811c85d9d1ae1e58a3e63b",
+  "hardware": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "processor": "x86_64",
+    "cpu_count": 12,
+    "torch_cuda_available": false
+  },
+  "packages": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.7.2",
+    "xgboost": "3.0.5",
+    "lightgbm": "4.6.0",
+    "optuna": "4.9.0",
+    "torch": "2.8.0+cpu",
+    "shap": "0.49.1"
+  },
+  "data_manifest_sha256": "50ce375e398df9212c7ae29e9ff37cbe71c2ccce900ce53c1c1bec3c8bf2b3a0",
+  "split_id": "split-eb9be29b4747",
+  "n_validation_endpoints": 75,
+  "variants": {
+    "rolling_cap125": {
+      "feature_pipeline_sha256": "db907d4764517b2df707d4961cb9d41fa44fb57f6127fb81bbde909fa68b3dfc",
+      "feature_schema_hash": "4cc74662d6c77a77",
+      "dropped_sensors": [
+        "sensor_01",
+        "sensor_05",
+        "sensor_10",
+        "sensor_16",
+        "sensor_18",
+        "sensor_19"
+      ],
+      "regime_diagnostics": {},
+      "best_params": {
+        "mean": {},
+        "cycle_ridge": {},
+        "ridge": {
+          "alpha": 0.1
+        },
+        "rf": {
+          "n_estimators": 350,
+          "max_depth": null,
+          "min_samples_leaf": 2,
+          "max_features": 0.5
+        },
+        "xgb": {
+          "max_depth": 5,
+          "learning_rate": 0.17254716573280354,
+          "n_estimators": 500,
+          "subsample": 0.8394633936788146,
+          "colsample_bytree": 0.4936111842654619,
+          "min_child_weight": 1.5957084694148351
+        },
+        "lgbm": {
+          "num_leaves": 51,
+          "learning_rate": 0.1037898068626402,
+          "n_estimators": 250,
+          "subsample": 0.9301454949185772,
+          "colsample_bytree": 0.6892568647985077,
+          "min_child_samples": 6
+        }
+      },
+      "target_cap": 125,
+      "model_sha256": {
+        "mean": "7a1c366122e1e1a77e207f9604aa28913b4f9188923a0d9e13b5ec2f9f6bdca3",
+        "cycle_ridge": "99459ba776cbc0dd60cbeac070b1152b62222b290d843625eb4771750d4d074e",
+        "ridge": "65a6c081859250100df7215ba828ee687d3ffed4802cbdcbcb2d29d03f00c154",
+        "rf": "be40e81166cc52507323c843c55f8b7ef01edc48fbbd2f437cb840ed449a2cca",
+        "xgb": "00ffc69a8a0911b93c72a670342668692641b18aa993ec01a9bcc89326aaf668",
+        "lgbm": "dc381cf5bf7c2b1b5a993fd4494daef38ecafacbc38579a87883dd1fde9f8bb9"
+      }
+    },
+    "current_cap125": {
+      "feature_pipeline_sha256": "8537632d44aa50d783e7957d5741688a235ca375e062d2f00f3c05f11c7f9939",
+      "feature_schema_hash": "f313e8556d2d89b6",
+      "dropped_sensors": [
+        "sensor_01",
+        "sensor_05",
+        "sensor_10",
+        "sensor_16",
+        "sensor_18",
+        "sensor_19"
+      ],
+      "regime_diagnostics": {},
+      "best_params": {
+        "ridge": {
+          "alpha": 10.0
+        },
+        "lgbm": {
+          "num_leaves": 50,
+          "learning_rate": 0.060051422545499986,
+          "n_estimators": 300,
+          "subsample": 0.9991384023580409,
+          "colsample_bytree": 0.6812231313327053,
+          "min_child_samples": 13
+        }
+      },
+      "target_cap": 125,
+      "model_sha256": {
+        "ridge": "1d0fd03d70e78e8869b33f4d4e0319529d4a7b652275f3a14b4a730e024ac062",
+        "lgbm": "3916ff2c218e3ebf04beabb4d568b1b31faba8d992acb54c18736f4cd6c827f8"
+      }
+    },
+    "rolling_raw": {
+      "feature_pipeline_sha256": "db907d4764517b2df707d4961cb9d41fa44fb57f6127fb81bbde909fa68b3dfc",
+      "feature_schema_hash": "4cc74662d6c77a77",
+      "dropped_sensors": [
+        "sensor_01",
+        "sensor_05",
+        "sensor_10",
+        "sensor_16",
+        "sensor_18",
+        "sensor_19"
+      ],
+      "regime_diagnostics": {},
+      "best_params": {
+        "ridge": {
+          "alpha": 10.0
+        },
+        "lgbm": {
+          "num_leaves": 50,
+          "learning_rate": 0.12255878814084362,
+          "n_estimators": 150,
+          "subsample": 0.8612721119579173,
+          "colsample_bytree": 0.8666269621041647,
+          "min_child_samples": 8
+        }
+      },
+      "target_cap": null,
+      "model_sha256": {
+        "ridge": "3d55c1942e6b2964cab2ad3d60cbf67f72c6928dee35b0e3bb3262caf044e786",
+        "lgbm": "51a3bea8249d70ea7206c84985584b536d1aed5bc9d9d46e5716692fc3fe0096"
+      }
+    }
+  },
+  "champion": {
+    "variant": "rolling_cap125",
+    "model": "xgb"
+  },
+  "champion_beats_mean_baseline": true,
+  "wall_seconds": 3018.5,
+  "test_evaluated": true
+}

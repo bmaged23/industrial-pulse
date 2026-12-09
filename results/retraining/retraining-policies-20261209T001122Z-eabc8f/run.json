@@ -1,0 +1,182 @@
+{
+  "run_id": "retraining-policies-20261209T001122Z-eabc8f",
+  "config": {
+    "name": "retraining-policies",
+    "split_file": "manifests/split_FD001-FD002-FD003-FD004_seed42.json",
+    "streams": [
+      "shifted",
+      "control"
+    ],
+    "seeds": [
+      42,
+      123,
+      2026
+    ],
+    "policies": [
+      "A",
+      "B",
+      "C"
+    ],
+    "periodic_every": 5,
+    "stream": {
+      "old_subset": "FD001",
+      "new_subset": "FD002",
+      "batch_size": 10,
+      "n_initial": 50,
+      "prefix_batches": 2,
+      "shifted_batches": 11,
+      "label_delay_batches": 1
+    },
+    "dev": {
+      "seed": 7,
+      "old_subset": "FD003",
+      "new_subset": "FD004",
+      "psi_grid": [
+        [
+          0.2,
+          0.2
+        ],
+        [
+          0.25,
+          0.2
+        ],
+        [
+          0.2,
+          0.3
+        ],
+        [
+          0.25,
+          0.3
+        ],
+        [
+          0.3,
+          0.3
+        ],
+        [
+          0.3,
+          0.5
+        ]
+      ],
+      "ratio_grid": [
+        1.25,
+        1.5,
+        2.0,
+        3.0
+      ],
+      "max_detection_delay_batches": 1
+    },
+    "drift": {
+      "psi_threshold": 0.2,
+      "feature_share": 0.2,
+      "consecutive": 2,
+      "min_rows": 300,
+      "min_engines": 5,
+      "bins": 10
+    },
+    "performance": {
+      "ratio_limit": 1.5,
+      "consecutive": 2
+    },
+    "eligibility": {
+      "min_new_engines": 10,
+      "cooldown_batches": 2
+    },
+    "gates": {
+      "min_new_improvement": 0.02,
+      "max_old_degradation": 0.05,
+      "max_nasa_regression": 0.1,
+      "max_recall_drop": 0.02,
+      "max_latency_ratio": 1.5,
+      "max_latency_ms": 1000.0,
+      "max_model_mb": 100.0,
+      "max_train_seconds": 900.0
+    },
+    "endpoints": {
+      "per_engine": 5,
+      "max_rul": 200,
+      "seed": 42
+    },
+    "mlflow": {
+      "enabled": true
+    },
+    "release": {
+      "min_history": 5,
+      "rul": {
+        "train_baseline": true,
+        "target_cap": 125,
+        "features": {
+          "normalization": "regime",
+          "n_regimes": 6
+        },
+        "params": {
+          "n_estimators": 300,
+          "learning_rate": 0.05,
+          "num_leaves": 31,
+          "deterministic": true,
+          "force_row_wise": true
+        }
+      },
+      "anomaly": {
+        "horizon": 30,
+        "warning_max_fpr": 0.05,
+        "critical_max_fpr": 0.01,
+        "features": {
+          "normalization": "regime",
+          "n_regimes": 6,
+          "windows": [
+            10,
+            30
+          ],
+          "stats": [
+            "mean",
+            "std",
+            "slope"
+          ],
+          "include_settings": false
+        },
+        "params": {
+          "n_estimators": 300,
+          "learning_rate": 0.05,
+          "num_leaves": 31,
+          "deterministic": true,
+          "force_row_wise": true
+        }
+      },
+      "alert_policy": {
+        "version": "alert-policy-v1",
+        "warning_rul": 50,
+        "critical_rul": 20,
+        "persistence": 3
+      }
+    }
+  },
+  "frozen_config_sha256": "816ad252f39099ec9c15551488ea41421d5362714ff90509a06bc785afbbceb5",
+  "frozen_status": {
+    "drift": "frozen_from_dev_grid",
+    "performance": "frozen_from_dev_grid"
+  },
+  "split_id": "split-eb9be29b4747",
+  "git_sha": "uncommitted",
+  "versions": {
+    "numpy": "2.1.3",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.6.1",
+    "xgboost": "3.0.5",
+    "lightgbm": "4.6.0",
+    "optuna": "5.1.0",
+    "torch": "2.11.0+cpu",
+    "shap": "0.49.1"
+  },
+  "hardware": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "cpu_count": 4,
+    "torch_cuda_available": false
+  },
+  "wall_seconds": 1215.2269109159997,
+  "mlflow_runs": 34,
+  "mlflow_registered_models": 18,
+  "official_test_used": false,
+  "notes": "Gates, eligibility and policy parameters were fixed before policy runs; decisions use matured labels and validation cohorts only."
+}
