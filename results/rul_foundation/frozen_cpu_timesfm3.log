@@ -1,0 +1,121 @@
+[{"stream_name":"stdout","time":6.486633837,"data":"bundle check: foundation_rul.py present = True\n"}
+,{"stream_name":"stdout","time":6.491499296,"data":"[2026-12-09 13:32:17] ===== STAGE: environment =====\n"}
+,{"stream_name":"stdout","time":6.491547298,"data":"[2026-12-09 13:32:17] cpus 4 python 3.13.18\n"}
+,{"stream_name":"stdout","time":6.491849594,"data":"[2026-12-09 13:32:17] $ free -g | head -2; python -c 'import torch;print(torch.__version__, torch.get_num_threads())'\n"}
+,{"stream_name":"stdout","time":6.522587912,"data":"[2026-12-09 13:32:17] |                total        used        free      shared  buff/cache   available\n"}
+,{"stream_name":"stdout","time":6.524539736,"data":"[2026-12-09 13:32:17] | Mem:              31           0          26           0           4          30\n"}
+,{"stream_name":"stdout","time":6.538975404,"data":"[2026-12-09 13:32:17] MONITOR cpu 0% ram 0.5/31.3 GiB | gpu n/a\n"}
+,{"stream_name":"stdout","time":12.054724975,"data":"[2026-12-09 13:32:22] | 2.11.0+cpu 2\n"}
+,{"stream_name":"stdout","time":12.443418482,"data":"[2026-12-09 13:32:23] exit code 0 after 6s: free -g | head -2; python -c 'import torch;print(torch.__version__, torch.get_num_threads(\n"}
+,{"stream_name":"stdout","time":12.443653559,"data":"[2026-12-09 13:32:23] ===== STAGE: install dependencies =====\n"}
+,{"stream_name":"stdout","time":12.443680287,"data":"[2026-12-09 13:32:23] $ pip install -q typer pydantic pyarrow pyyaml psutil scikit-learn 'timesfm\u003e=3,\u003c4'\n"}
+,{"stream_name":"stdout","time":16.561897747,"data":"[2026-12-09 13:32:27] exit code 0 after 4s: pip install -q typer pydantic pyarrow pyyaml psutil scikit-learn 'timesfm\u003e=3,\u003c4'\n"}
+,{"stream_name":"stdout","time":16.561934882,"data":"[2026-12-09 13:32:27] $ pip list 2\u003e/dev/null | grep -i -E '^(torch|transformers|chronos|timesfm|timestral|scikit-learn) '\n"}
+,{"stream_name":"stdout","time":18.495496206,"data":"[2026-12-09 13:32:29] | scikit-learn                          1.6.1\n"}
+,{"stream_name":"stdout","time":18.49553553,"data":"[2026-12-09 13:32:29] | timesfm                               3.0.2\n"}
+,{"stream_name":"stdout","time":18.495541173,"data":"[2026-12-09 13:32:29] | torch                                 2.11.0+cpu\n"}
+,{"stream_name":"stdout","time":18.495546505,"data":"[2026-12-09 13:32:29] | transformers                          5.20.2\n"}
+,{"stream_name":"stdout","time":18.496776634,"data":"[2026-12-09 13:32:29] exit code 0 after 2s: pip list 2\u003e/dev/null | grep -i -E '^(torch|transformers|chronos|timesfm|timestral|scikit-l\n"}
+,{"stream_name":"stdout","time":18.496964542,"data":"[2026-12-09 13:32:29] ===== STAGE: smoke test: 8 windows (shapes, speed) =====\n"}
+,{"stream_name":"stdout","time":18.496980679,"data":"[2026-12-09 13:32:29] $ python scripts/foundation_rul.py --subsets FD001 --models timesfm3 --limit 8 --out /kaggle/working/out/smoke\n"}
+,{"stream_name":"stdout","time":25.041033683,"data":"[2026-12-09 13:32:35] | [2026-12-09 13:32:35] run: {'subsets': ['FD001'], 'models': ['timesfm3'], 'stride': 5, 'max_train': 2500, 'limit': 8, 'time_budget_min': 120.0, 'data_root': '/kaggle/working/ip/data', 'out': '/kaggle/working/out/smoke'}; torch 2.11.0+cpu, threads 2\n"}
+,{"stream_name":"stdout","time":25.547616404,"data":"[2026-12-09 13:32:36] | [2026-12-09 13:32:36] FD001: channels 15, train windows 14407 -\u003e 2500 used, validation endpoints 75\n"}
+,{"stream_name":"stdout","time":25.552691762,"data":"[2026-12-09 13:32:36] | [2026-12-09 13:32:36] FD001 timesfm3: embedding 8 train + 8 validation windows\n"}
+,{"stream_name":"stdout","time":26.705854414,"data":"[2026-12-09 13:32:37] | Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":39.858096762,"data":"[2026-12-09 13:32:50] | [2026-12-09 13:32:50]   timesfm3 embedding shape per window (15, 1280) (patch 32)\n"}
+,{"stream_name":"stdout","time":39.858153293,"data":"[2026-12-09 13:32:50] | [2026-12-09 13:32:50]   timesfm3: 4/8 windows, elapsed 1s, eta 1s\n"}
+,{"stream_name":"stdout","time":40.702158451,"data":"[2026-12-09 13:32:51] | [2026-12-09 13:32:51] FD001 timesfm3: validation embedding took 15s; training embedding estimated 0.3 min\n"}
+,{"stream_name":"stdout","time":44.413063047,"data":"[2026-12-09 13:32:55] | [2026-12-09 13:32:55]   timesfm3 embedding shape per window (15, 1280) (patch 32)\n"}
+,{"stream_name":"stdout","time":44.413100822,"data":"[2026-12-09 13:32:55] | [2026-12-09 13:32:55]   timesfm3: 4/8 windows, elapsed 1s, eta 1s\n"}
+,{"stream_name":"stdout","time":45.396998817,"data":"[2026-12-09 13:32:56] | [2026-12-09 13:32:56] RESULT FD001 timesfm3: val RMSE 68.312 MAE 60.000 NASA/engine 34271.1 (alpha 1, 19200 features, 20s)\n"}
+,{"stream_name":"stdout","time":45.397167766,"data":"[2026-12-09 13:32:56] | [2026-12-09 13:32:56] done; results in /kaggle/working/out/smoke/foundation_rul_validation.jsonl\n"}
+,{"stream_name":"stdout","time":46.166375676,"data":"[2026-12-09 13:32:56] exit code 0 after 28s: python scripts/foundation_rul.py --subsets FD001 --models timesfm3 --limit 8 --out /kaggle\n"}
+,{"stream_name":"stdout","time":46.166420552,"data":"[2026-12-09 13:32:56] ===== STAGE: full run: raw baseline + timesfm3 on FD001 and FD002 =====\n"}
+,{"stream_name":"stdout","time":46.166427508,"data":"[2026-12-09 13:32:56] $ python scripts/foundation_rul.py --subsets FD001 FD002 --models raw timesfm3 --out /kaggle/working/out\n"}
+,{"stream_name":"stdout","time":49.266533321,"data":"[2026-12-09 13:32:59] | [2026-12-09 13:32:59] run: {'subsets': ['FD001', 'FD002'], 'models': ['raw', 'timesfm3'], 'stride': 5, 'max_train': 2500, 'limit': 0, 'time_budget_min': 120.0, 'data_root': '/kaggle/working/ip/data', 'out': '/kaggle/working/out'}; torch 2.11.0+cpu, threads 2\n"}
+,{"stream_name":"stdout","time":49.48076999,"data":"[2026-12-09 13:33:00] | [2026-12-09 13:33:00] FD001: channels 15, train windows 14407 -\u003e 2500 used, validation endpoints 75\n"}
+,{"stream_name":"stdout","time":50.100769379,"data":"[2026-12-09 13:33:00] | [2026-12-09 13:33:00] RESULT FD001 raw: val RMSE 30.077 MAE 22.063 NASA/engine 48.1 (alpha 1000, 450 features, 1s)\n"}
+,{"stream_name":"stdout","time":50.100979603,"data":"[2026-12-09 13:33:00] | [2026-12-09 13:33:00] FD001 timesfm3: embedding 2500 train + 75 validation windows\n"}
+,{"stream_name":"stdout","time":50.568101296,"data":"[2026-12-09 13:33:01] | Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":54.708359371,"data":"[2026-12-09 13:33:05] | [2026-12-09 13:33:05]   timesfm3 embedding shape per window (15, 1280) (patch 32)\n"}
+,{"stream_name":"stdout","time":54.708657365,"data":"[2026-12-09 13:33:05] | [2026-12-09 13:33:05]   timesfm3: 4/75 windows, elapsed 1s, eta 15s\n"}
+,{"stream_name":"stdout","time":66.540596442,"data":"[2026-12-09 13:33:17] MONITOR cpu 30% ram 2.0/31.3 GiB | gpu n/a\n"}
+,{"stream_name":"stdout","time":70.231352125,"data":"[2026-12-09 13:33:20] | [2026-12-09 13:33:20] FD001 timesfm3: validation embedding took 20s; training embedding estimated 11.2 min\n"}
+,{"stream_name":"stdout","time":73.687618643,"data":"[2026-12-09 13:33:24] | [2026-12-09 13:33:24]   timesfm3 embedding shape per window (15, 1280) (patch 32)\n"}
+,{"stream_name":"stdout","time":73.688094033,"data":"[2026-12-09 13:33:24] | [2026-12-09 13:33:24]   timesfm3: 4/2500 windows, elapsed 1s, eta 535s\n"}
+,{"stream_name":"stdout","time":116.513328567,"data":"[2026-12-09 13:34:07] | [2026-12-09 13:34:07]   timesfm3: 204/2500 windows, elapsed 44s, eta 492s\n"}
+,{"stream_name":"stdout","time":126.542106364,"data":"[2026-12-09 13:34:17] MONITOR cpu 50% ram 2.0/31.3 GiB | gpu n/a\n"}
+,{"stream_name":"stdout","time":158.687642119,"data":"[2026-12-09 13:34:49] | [2026-12-09 13:34:49]   timesfm3: 404/2500 windows, elapsed 86s, eta 445s\n"}
+,{"stream_name":"stdout","time":186.543850993,"data":"[2026-12-09 13:35:17] MONITOR cpu 51% ram 2.0/31.3 GiB | gpu n/a\n"}
+,{"stream_name":"stdout","time":201.534055544,"data":"[2026-12-09 13:35:32] | [2026-12-09 13:35:32]   timesfm3: 604/2500 windows, elapsed 129s, eta 404s\n"}
+,{"stream_name":"stdout","time":244.54626822,"data":"[2026-12-09 13:36:15] | [2026-12-09 13:36:15]   timesfm3: 804/2500 windows, elapsed 172s, eta 362s\n"}
+,{"stream_name":"stdout","time":246.54544044,"data":"[2026-12-09 13:36:17] MONITOR cpu 51% ram 2.0/31.3 GiB | gpu n/a\n"}
+,{"stream_name":"stdout","time":287.596596466,"data":"[2026-12-09 13:36:58] | [2026-12-09 13:36:58]   timesfm3: 1004/2500 windows, elapsed 215s, eta 320s\n"}
+,{"stream_name":"stdout","time":306.546875177,"data":"[2026-12-09 13:37:17] MONITOR cpu 51% ram 2.1/31.3 GiB | gpu n/a\n"}
+,{"stream_name":"stdout","time":330.564736068,"data":"[2026-12-09 13:37:41] | [2026-12-09 13:37:41]   timesfm3: 1204/2500 windows, elapsed 258s, eta 277s\n"}
+,{"stream_name":"stdout","time":366.548334013,"data":"[2026-12-09 13:38:17] MONITOR cpu 51% ram 2.1/31.3 GiB | gpu n/a\n"}
+,{"stream_name":"stdout","time":373.258381896,"data":"[2026-12-09 13:38:23] | [2026-12-09 13:38:23]   timesfm3: 1404/2500 windows, elapsed 300s, eta 235s\n"}
+,{"stream_name":"stdout","time":415.761782236,"data":"[2026-12-09 13:39:06] | [2026-12-09 13:39:06]   timesfm3: 1604/2500 windows, elapsed 343s, eta 192s\n"}
+,{"stream_name":"stdout","time":426.549891889,"data":"[2026-12-09 13:39:17] MONITOR cpu 51% ram 2.1/31.3 GiB | gpu n/a\n"}
+,{"stream_name":"stdout","time":458.37299267,"data":"[2026-12-09 13:39:49] | [2026-12-09 13:39:49]   timesfm3: 1804/2500 windows, elapsed 386s, eta 149s\n"}
+,{"stream_name":"stdout","time":486.551275174,"data":"[2026-12-09 13:40:17] MONITOR cpu 51% ram 2.1/31.3 GiB | gpu n/a\n"}
+,{"stream_name":"stdout","time":500.637317306,"data":"[2026-12-09 13:40:31] | [2026-12-09 13:40:31]   timesfm3: 2004/2500 windows, elapsed 428s, eta 106s\n"}
+,{"stream_name":"stdout","time":543.068756393,"data":"[2026-12-09 13:41:13] | [2026-12-09 13:41:13]   timesfm3: 2204/2500 windows, elapsed 470s, eta 63s\n"}
+,{"stream_name":"stdout","time":546.55281092,"data":"[2026-12-09 13:41:17] MONITOR cpu 51% ram 2.1/31.3 GiB | gpu n/a\n"}
+,{"stream_name":"stdout","time":585.509433857,"data":"[2026-12-09 13:41:56] | [2026-12-09 13:41:56]   timesfm3: 2404/2500 windows, elapsed 513s, eta 20s\n"}
+,{"stream_name":"stdout","time":606.554146162,"data":"[2026-12-09 13:42:17] MONITOR cpu 51% ram 2.1/31.3 GiB | gpu n/a\n"}
+,{"stream_name":"stdout","time":628.240686829,"data":"[2026-12-09 13:42:38] | [2026-12-09 13:42:38] RESULT FD001 timesfm3: val RMSE 27.658 MAE 20.006 NASA/engine 31.3 (alpha 10000, 19200 features, 578s)\n"}
+,{"stream_name":"stdout","time":629.175185294,"data":"[2026-12-09 13:42:39] | [2026-12-09 13:42:39] FD002: channels 20, train windows 38064 -\u003e 2500 used, validation endpoints 195\n"}
+,{"stream_name":"stdout","time":629.909603732,"data":"[2026-12-09 13:42:40] | [2026-12-09 13:42:40] RESULT FD002 raw: val RMSE 32.196 MAE 23.944 NASA/engine 75.8 (alpha 1000, 600 features, 1s)\n"}
+,{"stream_name":"stdout","time":629.909637589,"data":"[2026-12-09 13:42:40] | [2026-12-09 13:42:40] FD002 timesfm3: embedding 2500 train + 195 validation windows\n"}
+,{"stream_name":"stdout","time":633.34055028,"data":"[2026-12-09 13:42:44] | [2026-12-09 13:42:44]   timesfm3 embedding shape per window (20, 1280) (patch 32)\n"}
+,{"stream_name":"stdout","time":633.340612955,"data":"[2026-12-09 13:42:44] | [2026-12-09 13:42:44]   timesfm3: 4/195 windows, elapsed 1s, eta 45s\n"}
+,{"stream_name":"stdout","time":666.555631792,"data":"[2026-12-09 13:43:17] MONITOR cpu 53% ram 2.2/31.3 GiB | gpu n/a\n"}
+,{"stream_name":"stdout","time":677.724369716,"data":"[2026-12-09 13:43:28] | [2026-12-09 13:43:28] FD002 timesfm3: validation embedding took 48s; training embedding estimated 10.2 min\n"}
+,{"stream_name":"stdout","time":681.321140546,"data":"[2026-12-09 13:43:31] | [2026-12-09 13:43:31]   timesfm3 embedding shape per window (20, 1280) (patch 32)\n"}
+,{"stream_name":"stdout","time":681.321446024,"data":"[2026-12-09 13:43:31] | [2026-12-09 13:43:31]   timesfm3: 4/2500 windows, elapsed 1s, eta 611s\n"}
+,{"stream_name":"stdout","time":726.557238479,"data":"[2026-12-09 13:44:17] MONITOR cpu 50% ram 2.3/31.3 GiB | gpu n/a\n"}
+,{"stream_name":"stdout","time":727.620961925,"data":"[2026-12-09 13:44:18] | [2026-12-09 13:44:18]   timesfm3: 204/2500 windows, elapsed 47s, eta 532s\n"}
+,{"stream_name":"stdout","time":774.187223261,"data":"[2026-12-09 13:45:04] | [2026-12-09 13:45:04]   timesfm3: 404/2500 windows, elapsed 94s, eta 487s\n"}
+,{"stream_name":"stdout","time":786.558798707,"data":"[2026-12-09 13:45:17] MONITOR cpu 51% ram 2.3/31.3 GiB | gpu n/a\n"}
+,{"stream_name":"stdout","time":820.793059888,"data":"[2026-12-09 13:45:51] | [2026-12-09 13:45:51]   timesfm3: 604/2500 windows, elapsed 140s, eta 441s\n"}
+,{"stream_name":"stdout","time":846.560353533,"data":"[2026-12-09 13:46:17] MONITOR cpu 51% ram 2.3/31.3 GiB | gpu n/a\n"}
+,{"stream_name":"stdout","time":867.170152311,"data":"[2026-12-09 13:46:37] | [2026-12-09 13:46:37]   timesfm3: 804/2500 windows, elapsed 187s, eta 394s\n"}
+,{"stream_name":"stdout","time":906.564222738,"data":"[2026-12-09 13:47:17] MONITOR cpu 51% ram 2.3/31.3 GiB | gpu n/a\n"}
+,{"stream_name":"stdout","time":913.487121974,"data":"[2026-12-09 13:47:24] | [2026-12-09 13:47:24]   timesfm3: 1004/2500 windows, elapsed 233s, eta 347s\n"}
+,{"stream_name":"stdout","time":959.667149047,"data":"[2026-12-09 13:48:10] | [2026-12-09 13:48:10]   timesfm3: 1204/2500 windows, elapsed 279s, eta 301s\n"}
+,{"stream_name":"stdout","time":966.5656409,"data":"[2026-12-09 13:48:17] MONITOR cpu 51% ram 2.3/31.3 GiB | gpu n/a\n"}
+,{"stream_name":"stdout","time":1005.76671186,"data":"[2026-12-09 13:48:56] | [2026-12-09 13:48:56]   timesfm3: 1404/2500 windows, elapsed 325s, eta 254s\n"}
+,{"stream_name":"stdout","time":1026.567084801,"data":"[2026-12-09 13:49:17] MONITOR cpu 51% ram 2.4/31.3 GiB | gpu n/a\n"}
+,{"stream_name":"stdout","time":1051.861968433,"data":"[2026-12-09 13:49:42] | [2026-12-09 13:49:42]   timesfm3: 1604/2500 windows, elapsed 372s, eta 208s\n"}
+,{"stream_name":"stdout","time":1086.568652154,"data":"[2026-12-09 13:50:17] MONITOR cpu 51% ram 2.4/31.3 GiB | gpu n/a\n"}
+,{"stream_name":"stdout","time":1097.762502655,"data":"[2026-12-09 13:50:28] | [2026-12-09 13:50:28]   timesfm3: 1804/2500 windows, elapsed 417s, eta 161s\n"}
+,{"stream_name":"stdout","time":1143.865606838,"data":"[2026-12-09 13:51:14] | [2026-12-09 13:51:14]   timesfm3: 2004/2500 windows, elapsed 464s, eta 115s\n"}
+,{"stream_name":"stdout","time":1146.570140618,"data":"[2026-12-09 13:51:17] MONITOR cpu 51% ram 2.4/31.3 GiB | gpu n/a\n"}
+,{"stream_name":"stdout","time":1190.005732864,"data":"[2026-12-09 13:52:00] | [2026-12-09 13:52:00]   timesfm3: 2204/2500 windows, elapsed 510s, eta 68s\n"}
+,{"stream_name":"stdout","time":1206.571593532,"data":"[2026-12-09 13:52:17] MONITOR cpu 51% ram 2.4/31.3 GiB | gpu n/a\n"}
+,{"stream_name":"stdout","time":1236.150392344,"data":"[2026-12-09 13:52:46] | [2026-12-09 13:52:46]   timesfm3: 2404/2500 windows, elapsed 556s, eta 22s\n"}
+,{"stream_name":"stdout","time":1266.572952255,"data":"[2026-12-09 13:53:17] MONITOR cpu 47% ram 2.3/31.3 GiB | gpu n/a\n"}
+,{"stream_name":"stdout","time":1288.227692774,"data":"[2026-12-09 13:53:38] | [2026-12-09 13:53:38] RESULT FD002 timesfm3: val RMSE 30.590 MAE 22.453 NASA/engine 70.8 (alpha 10000, 25600 features, 658s)\n"}
+,{"stream_name":"stdout","time":1288.227848535,"data":"[2026-12-09 13:53:38] | [2026-12-09 13:53:38] done; results in /kaggle/working/out/foundation_rul_validation.jsonl\n"}
+,{"stream_name":"stdout","time":1289.066841796,"data":"[2026-12-09 13:53:39] exit code 0 after 1243s: python scripts/foundation_rul.py --subsets FD001 FD002 --models raw timesfm3 --out /kaggle\n"}
+,{"stream_name":"stdout","time":1289.066881716,"data":"[2026-12-09 13:53:39] ===== STAGE: collect outputs =====\n"}
+,{"stream_name":"stdout","time":1289.0941716,"data":"[2026-12-09 13:53:39] $ ls -la /kaggle/working/out; cat /kaggle/working/out/foundation_rul_validation.jsonl\n"}
+,{"stream_name":"stdout","time":1289.112160128,"data":"[2026-12-09 13:53:39] | total 12\n"}
+,{"stream_name":"stdout","time":1289.112193086,"data":"[2026-12-09 13:53:39] | drwxr-xr-x 2 root root 4096 Dec  9 13:53 .\n"}
+,{"stream_name":"stdout","time":1289.112199671,"data":"[2026-12-09 13:53:39] | drwxr-xr-x 4 root root 4096 Dec  9 13:32 ..\n"}
+,{"stream_name":"stdout","time":1289.112205086,"data":"[2026-12-09 13:53:39] | -rw-r--r-- 1 root root 1089 Dec  9 13:53 foundation_rul_validation.jsonl\n"}
+,{"stream_name":"stdout","time":1289.117240603,"data":"[2026-12-09 13:53:39] | {\"subset\": \"FD001\", \"model\": \"raw\", \"head\": \"ridge(alpha=1000)\", \"n_train\": 2500, \"n_val\": 75, \"n_features\": 450, \"embed_seconds\": 0.0, \"status\": \"ok\", \"n\": 75, \"mae\": 22.0627, \"rmse\": 30.0766, \"r2\": 0.6436, \"nasa_score\": 3604.7393, \"nasa_score_per_engine\": 48.0632}\n"}
+,{"stream_name":"stdout","time":1289.117269827,"data":"[2026-12-09 13:53:39] | {\"subset\": \"FD001\", \"model\": \"timesfm3\", \"head\": \"ridge(alpha=10000)\", \"n_train\": 2500, \"n_val\": 75, \"n_features\": 19200, \"embed_seconds\": 567.6, \"status\": \"ok\", \"n\": 75, \"mae\": 20.006, \"rmse\": 27.6581, \"r2\": 0.6986, \"nasa_score\": 2347.1836, \"nasa_score_per_engine\": 31.2958}\n"}
+,{"stream_name":"stdout","time":1289.117279442,"data":"[2026-12-09 13:53:39] | {\"subset\": \"FD002\", \"model\": \"raw\", \"head\": \"ridge(alpha=1000)\", \"n_train\": 2500, \"n_val\": 195, \"n_features\": 600, \"embed_seconds\": 0.0, \"status\": \"ok\", \"n\": 195, \"mae\": 23.9435, \"rmse\": 32.1963, \"r2\": 0.6, \"nasa_score\": 14782.1934, \"nasa_score_per_engine\": 75.8061}\n"}
+,{"stream_name":"stdout","time":1289.117287501,"data":"[2026-12-09 13:53:39] | {\"subset\": \"FD002\", \"model\": \"timesfm3\", \"head\": \"ridge(alpha=10000)\", \"n_train\": 2500, \"n_val\": 195, \"n_features\": 25600, \"embed_seconds\": 644.9, \"status\": \"ok\", \"n\": 195, \"mae\": 22.4529, \"rmse\": 30.5897, \"r2\": 0.639, \"nasa_score\": 13814.6699, \"nasa_score_per_engine\": 70.8445}\n"}
+,{"stream_name":"stdout","time":1289.117515573,"data":"[2026-12-09 13:53:39] exit code 0 after 0s: ls -la /kaggle/working/out; cat /kaggle/working/out/foundation_rul_validation.jsonl\n"}
+,{"stream_name":"stdout","time":1289.123953372,"data":"[2026-12-09 13:53:39] exit code: 0\n"}
+,{"stream_name":"stdout","time":1289.123976957,"data":"[2026-12-09 13:53:39] ===== STAGE: done =====\n"}
+,{"stream_name":"stderr","time":1292.200212642,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1292.200250704,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1292.559353375,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1292.55939649,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1293.588546943,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1294.941758508,"data":"[NbConvertApp] Writing 284629 bytes to __results__.html\n"}
+]

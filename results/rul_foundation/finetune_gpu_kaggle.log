@@ -1,0 +1,591 @@
+[{"stream_name":"stdout","time":7.032053976,"data":"[2026-12-09 14:48:37] ===== STAGE: environment =====\n"}
+,{"stream_name":"stdout","time":7.032125501,"data":"[2026-12-09 14:48:37] $ nvidia-smi -L; free -g | head -2\n"}
+,{"stream_name":"stdout","time":7.068831643,"data":"[2026-12-09 14:48:37] | GPU 0: Tesla T4 (UUID: GPU-b03ed705-3425-b4f8-7389-484e3b902b0a)\n"}
+,{"stream_name":"stdout","time":7.068857424,"data":"[2026-12-09 14:48:37] | GPU 1: Tesla T4 (UUID: GPU-4e777289-4636-425c-467e-2830358dfc48)\n"}
+,{"stream_name":"stdout","time":7.101916071,"data":"[2026-12-09 14:48:37] |                total        used        free      shared  buff/cache   available\n"}
+,{"stream_name":"stdout","time":7.101940249,"data":"[2026-12-09 14:48:37] | Mem:              31           1          25           0           4          30\n"}
+,{"stream_name":"stdout","time":7.103390874,"data":"[2026-12-09 14:48:37] exit code 0 after 0s: nvidia-smi -L; free -g | head -2\n"}
+,{"stream_name":"stdout","time":7.103663433,"data":"[2026-12-09 14:48:37] ===== STAGE: install dependencies =====\n"}
+,{"stream_name":"stdout","time":7.10367769,"data":"[2026-12-09 14:48:37] $ pip uninstall -y -q torchao\n"}
+,{"stream_name":"stdout","time":7.114169125,"data":"[2026-12-09 14:48:37] MONITOR cpu 0% ram 0.7/31.3 GiB | gpu util/mem_used/mem_total/temp = 0, 0, 15360, 57\n"}
+,{"stream_name":"stdout","time":7.114184406,"data":"0, 0, 15360, 53\n"}
+,{"stream_name":"stdout","time":8.533639339,"data":"[2026-12-09 14:48:38] exit code 0 after 1s: pip uninstall -y -q torchao\n"}
+,{"stream_name":"stdout","time":8.533676373,"data":"[2026-12-09 14:48:38] $ pip install -q typer pydantic pyarrow pyyaml psutil scikit-learn 'peft\u003e=0.15,\u003c1' 'chronos-forecasting\u003e=2.3,\u003c3' 'timesfm\u003e=3,\u003c4' git+https://github.com/mistralai/timestral.git\n"}
+,{"stream_name":"stdout","time":17.705000104,"data":"[2026-12-09 14:48:48] exit code 0 after 9s: pip install -q typer pydantic pyarrow pyyaml psutil scikit-learn 'peft\u003e=0.15,\u003c1' 'chronos-\n"}
+,{"stream_name":"stdout","time":17.705036052,"data":"[2026-12-09 14:48:48] $ pip uninstall -y -q torchao; pip list 2\u003e/dev/null | grep -i -E '^(torch|transformers|peft|chronos|timesfm|timestral) '\n"}
+,{"stream_name":"stdout","time":18.097088989,"data":"[2026-12-09 14:48:48] | WARNING: Skipping torchao as it is not installed.\n"}
+,{"stream_name":"stdout","time":19.96350587,"data":"[2026-12-09 14:48:50] | peft                                  0.21.2\n"}
+,{"stream_name":"stdout","time":19.963533091,"data":"[2026-12-09 14:48:50] | timesfm                               3.0.2\n"}
+,{"stream_name":"stdout","time":19.963537472,"data":"[2026-12-09 14:48:50] | timestral                             1.0.0\n"}
+,{"stream_name":"stdout","time":19.963541415999998,"data":"[2026-12-09 14:48:50] | torch                                 2.11.0+cu130\n"}
+,{"stream_name":"stdout","time":19.963545278,"data":"[2026-12-09 14:48:50] | transformers                          5.20.2\n"}
+,{"stream_name":"stdout","time":19.963982082,"data":"[2026-12-09 14:48:50] exit code 0 after 2s: pip uninstall -y -q torchao; pip list 2\u003e/dev/null | grep -i -E '^(torch|transformers|peft|\n"}
+,{"stream_name":"stdout","time":19.964147948,"data":"[2026-12-09 14:48:50] ===== STAGE: smoke test: 32 windows, 1 epoch, every model x mode =====\n"}
+,{"stream_name":"stdout","time":19.964159679,"data":"[2026-12-09 14:48:50] $ python scripts/foundation_rul_ft.py --subsets FD001 --limit 32 --max-minutes 3 --out /kaggle/working/out/smoke\n"}
+,{"stream_name":"stdout","time":31.597100925,"data":"[2026-12-09 14:49:02] | [2026-12-09 14:49:02] run: {'subsets': ['FD001'], 'models': ['chronos2', 'timestral', 'timesfm3'], 'modes': ['lora', 'full'], 'stride': 5, 'max_train': 2000, 'batch': 16, 'epochs': 1, 'patience': 2, 'rank': 4, 'lr_lora': 0.0001, 'lr_full': 1e-05, 'lr_head': 0.001, 'max_minutes': 3.0, 'limit': 32, 'data_root': '/kaggle/working/ip/data', 'out': '/kaggle/working/out/smoke'}; device cuda (Tesla T4)\n"}
+,{"stream_name":"stdout","time":31.996386333,"data":"[2026-12-09 14:49:02] | [2026-12-09 14:49:02] FD001: channels 15, train windows 14407 -\u003e 2000 used, validation endpoints 75\n"}
+,{"stream_name":"stdout","time":53.52229045,"data":"[2026-12-09 14:49:23] | Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":58.651886868,"data":"[2026-12-09 14:49:29] | \n"}
+,{"stream_name":"stdout","time":58.752254564,"data":"[2026-12-09 14:49:29] | Loading weights:   0%|          | 0/170 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":58.790787305,"data":"[2026-12-09 14:49:29] | Loading weights:  72%|███████▏  | 122/170 [00:00\u003c00:00, 1218.87it/s]\n"}
+,{"stream_name":"stdout","time":58.790815005,"data":"[2026-12-09 14:49:29] | Loading weights: 100%|██████████| 170/170 [00:00\u003c00:00, 1224.86it/s]\n"}
+,{"stream_name":"stdout","time":61.96471924,"data":"[2026-12-09 14:49:32] | [2026-12-09 14:49:32] FD001 chronos2 lora: embedding per window (15, 768)\n"}
+,{"stream_name":"stdout","time":61.996356564,"data":"[2026-12-09 14:49:32] | [2026-12-09 14:49:32] FD001 chronos2 lora: trainable backbone parameters 1,022,976, head 2,972,673\n"}
+,{"stream_name":"stdout","time":63.319930191,"data":"[2026-12-09 14:49:33] | [2026-12-09 14:49:33] FD001 chronos2 lora epoch 1: train loss 0.9771 val RMSE 1907.107 MAE 1903.390 (1s)\n"}
+,{"stream_name":"stdout","time":63.358176365,"data":"[2026-12-09 14:49:33] | [2026-12-09 14:49:33] RESULT FD001 chronos2 lora: val RMSE 1907.107 MAE 1903.390 NASA/engine 125572799121050677978088253542069199375855967253101360947453815470037071847644188377088000.0 (0.5 min, 1 epochs)\n"}
+,{"stream_name":"stdout","time":63.645670238,"data":"[2026-12-09 14:49:34] | \n"}
+,{"stream_name":"stdout","time":63.747005211,"data":"[2026-12-09 14:49:34] | Loading weights:   0%|          | 0/170 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":63.786294915,"data":"[2026-12-09 14:49:34] | Loading weights:  71%|███████   | 120/170 [00:00\u003c00:00, 1186.96it/s]\n"}
+,{"stream_name":"stdout","time":63.786332974,"data":"[2026-12-09 14:49:34] | Loading weights: 100%|██████████| 170/170 [00:00\u003c00:00, 1209.32it/s]\n"}
+,{"stream_name":"stdout","time":63.840956034,"data":"[2026-12-09 14:49:34] | [2026-12-09 14:49:34] FD001 chronos2 full: embedding per window (15, 768)\n"}
+,{"stream_name":"stdout","time":63.862130635,"data":"[2026-12-09 14:49:34] | [2026-12-09 14:49:34] FD001 chronos2 full: trainable backbone parameters 119,477,664, head 2,972,673\n"}
+,{"stream_name":"stdout","time":64.63082936,"data":"[2026-12-09 14:49:35] | [2026-12-09 14:49:35] FD001 chronos2 full epoch 1: train loss 1.0450 val RMSE 2534.727 MAE 2529.555 (1s)\n"}
+,{"stream_name":"stdout","time":65.079795426,"data":"[2026-12-09 14:49:35] | [2026-12-09 14:49:35] RESULT FD001 chronos2 full: val RMSE 2534.727 MAE 2529.555 NASA/engine 24795877243871173986556700674574334783073059046805167721090585245518469042809075232647387303030988028844319104677638569984.0 (0.0 min, 1 epochs)\n"}
+,{"stream_name":"stdout","time":65.265130173,"data":"[2026-12-09 14:49:35] | \n"}
+,{"stream_name":"stdout","time":65.376764062,"data":"[2026-12-09 14:49:35] | Fetching 2 files:   0%|          | 0/2 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":67.160791013,"data":"[2026-12-09 14:49:37] MONITOR cpu 15% ram 2.4/31.3 GiB | gpu util/mem_used/mem_total/temp = 0, 175, 15360, 58\n"}
+,{"stream_name":"stdout","time":67.160836207,"data":"0, 3, 15360, 50\n"}
+,{"stream_name":"stdout","time":70.635104044,"data":"[2026-12-09 14:49:41] | Fetching 2 files:  50%|█████     | 1/2 [00:00\u003c00:00,  8.96it/s]\n"}
+,{"stream_name":"stdout","time":70.635473005,"data":"[2026-12-09 14:49:41] | Fetching 2 files: 100%|██████████| 2/2 [00:05\u003c00:00,  3.14s/it]\n"}
+,{"stream_name":"stdout","time":70.635488127,"data":"[2026-12-09 14:49:41] | Fetching 2 files: 100%|██████████| 2/2 [00:05\u003c00:00,  2.69s/it]\n"}
+,{"stream_name":"stdout","time":72.98092883,"data":"[2026-12-09 14:49:43] | [2026-12-09 14:49:43] FD001 timestral lora: embedding per window (15, 768)\n"}
+,{"stream_name":"stdout","time":73.004554489,"data":"[2026-12-09 14:49:43] | [2026-12-09 14:49:43] FD001 timestral lora: trainable backbone parameters 1,541,888, head 2,972,673\n"}
+,{"stream_name":"stdout","time":74.043704721,"data":"[2026-12-09 14:49:44] | [2026-12-09 14:49:44] FD001 timestral lora epoch 1: train loss 0.4855 val RMSE 696.911 MAE 689.650 (1s)\n"}
+,{"stream_name":"stdout","time":74.066050825,"data":"[2026-12-09 14:49:44] | [2026-12-09 14:49:44] RESULT FD001 timestral lora: val RMSE 696.911 MAE 689.649 NASA/engine 3292553590581471803734346378690691072.0 (0.1 min, 1 epochs)\n"}
+,{"stream_name":"stdout","time":74.186915331,"data":"[2026-12-09 14:49:44] | \n"}
+,{"stream_name":"stdout","time":74.188872843,"data":"[2026-12-09 14:49:44] | Fetching 2 files:   0%|          | 0/2 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":74.188889282,"data":"[2026-12-09 14:49:44] | Fetching 2 files: 100%|██████████| 2/2 [00:00\u003c00:00, 1010.07it/s]\n"}
+,{"stream_name":"stdout","time":75.73402607,"data":"[2026-12-09 14:49:46] | [2026-12-09 14:49:46] FD001 timestral full: embedding per window (15, 768)\n"}
+,{"stream_name":"stdout","time":75.754559311,"data":"[2026-12-09 14:49:46] | [2026-12-09 14:49:46] FD001 timestral full: trainable backbone parameters 209,312,256, head 2,972,673\n"}
+,{"stream_name":"stdout","time":76.742798071,"data":"[2026-12-09 14:49:47] | [2026-12-09 14:49:47] FD001 timestral full epoch 1: train loss 0.4793 val RMSE 778.824 MAE 773.545 (1s)\n"}
+,{"stream_name":"stdout","time":77.102803129,"data":"[2026-12-09 14:49:47] | [2026-12-09 14:49:47] RESULT FD001 timestral full: val RMSE 778.824 MAE 773.545 NASA/engine 2193445750740966407601381109634214920192.0 (0.0 min, 1 epochs)\n"}
+,{"stream_name":"stdout","time":88.869754861,"data":"[2026-12-09 14:49:59] | [2026-12-09 14:49:59] FD001 timesfm3 lora: embedding per window (15, 1280)\n"}
+,{"stream_name":"stdout","time":88.905437068,"data":"[2026-12-09 14:49:59] | [2026-12-09 14:49:59] FD001 timesfm3 lora: trainable backbone parameters 2,077,440, head 4,954,113\n"}
+,{"stream_name":"stdout","time":89.818149027,"data":"[2026-12-09 14:50:00] | [2026-12-09 14:50:00] FD001 timesfm3 lora epoch 1: train loss 0.6730 val RMSE 1263.403 MAE 1239.069 (1s)\n"}
+,{"stream_name":"stdout","time":89.851143252,"data":"[2026-12-09 14:50:00] | [2026-12-09 14:50:00] RESULT FD001 timesfm3 lora: val RMSE 1263.403 MAE 1239.069 NASA/engine 303277441282644353808868568549655453690838476768617814959858431033344.0 (0.2 min, 1 epochs)\n"}
+,{"stream_name":"stdout","time":93.078459453,"data":"[2026-12-09 14:50:03] | [2026-12-09 14:50:03] FD001 timesfm3 full: embedding per window (15, 1280)\n"}
+,{"stream_name":"stdout","time":93.078516494,"data":"[2026-12-09 14:50:03] | [2026-12-09 14:50:03] FD001 timesfm3 full: trainable backbone parameters 330,710,976, head 4,954,113\n"}
+,{"stream_name":"stdout","time":94.109291042,"data":"[2026-12-09 14:50:04] | [2026-12-09 14:50:04] FD001 timesfm3 full epoch 1: train loss 0.6195 val RMSE 1638.503 MAE 1611.676 (1s)\n"}
+,{"stream_name":"stdout","time":94.628127955,"data":"[2026-12-09 14:50:05] | [2026-12-09 14:50:05] RESULT FD001 timesfm3 full: val RMSE 1638.503 MAE 1611.676 NASA/engine 6404737711574414090913014718941443965855085111801099077852215336287522229299297130643456.0 (0.1 min, 1 epochs)\n"}
+,{"stream_name":"stdout","time":94.715806511,"data":"[2026-12-09 14:50:05] | [2026-12-09 14:50:05] done; results in /kaggle/working/out/smoke/foundation_rul_ft_validation.jsonl\n"}
+,{"stream_name":"stdout","time":99.775262101,"data":"[2026-12-09 14:50:10] exit code 0 after 80s: python scripts/foundation_rul_ft.py --subsets FD001 --limit 32 --max-minutes 3 --out /kagg\n"}
+,{"stream_name":"stdout","time":99.775300093,"data":"[2026-12-09 14:50:10] $ cat /kaggle/working/out/smoke/foundation_rul_ft_validation.jsonl | cut -c1-220\n"}
+,{"stream_name":"stdout","time":99.7796036,"data":"[2026-12-09 14:50:10] | {\"subset\": \"FD001\", \"model\": \"chronos2\", \"mode\": \"lora\", \"head\": \"mlp\", \"n_train\": 32, \"n_val\": 32, \"trainable_backbone_params\": 1022976, \"epochs_run\": 1, \"minutes\": 0.5, \"status\": \"ok\", \"n\": 32, \"mae\": 1903.3897, \"rmse\"\n"}
+,{"stream_name":"stdout","time":99.779626817,"data":"[2026-12-09 14:50:10] | {\"subset\": \"FD001\", \"model\": \"chronos2\", \"mode\": \"full\", \"head\": \"mlp\", \"n_train\": 32, \"n_val\": 32, \"trainable_backbone_params\": 119477664, \"epochs_run\": 1, \"minutes\": 0.0, \"status\": \"ok\", \"n\": 32, \"mae\": 2529.5545, \"rms\n"}
+,{"stream_name":"stdout","time":99.779632959,"data":"[2026-12-09 14:50:10] | {\"subset\": \"FD001\", \"model\": \"timestral\", \"mode\": \"lora\", \"head\": \"mlp\", \"n_train\": 32, \"n_val\": 32, \"trainable_backbone_params\": 1541888, \"epochs_run\": 1, \"minutes\": 0.1, \"status\": \"ok\", \"n\": 32, \"mae\": 689.6495, \"rmse\"\n"}
+,{"stream_name":"stdout","time":99.779643692,"data":"[2026-12-09 14:50:10] | {\"subset\": \"FD001\", \"model\": \"timestral\", \"mode\": \"full\", \"head\": \"mlp\", \"n_train\": 32, \"n_val\": 32, \"trainable_backbone_params\": 209312256, \"epochs_run\": 1, \"minutes\": 0.0, \"status\": \"ok\", \"n\": 32, \"mae\": 773.5453, \"rms\n"}
+,{"stream_name":"stdout","time":99.779647361,"data":"[2026-12-09 14:50:10] | {\"subset\": \"FD001\", \"model\": \"timesfm3\", \"mode\": \"lora\", \"head\": \"mlp\", \"n_train\": 32, \"n_val\": 32, \"trainable_backbone_params\": 2077440, \"epochs_run\": 1, \"minutes\": 0.2, \"status\": \"ok\", \"n\": 32, \"mae\": 1239.0686, \"rmse\"\n"}
+,{"stream_name":"stdout","time":99.779717331,"data":"[2026-12-09 14:50:10] | {\"subset\": \"FD001\", \"model\": \"timesfm3\", \"mode\": \"full\", \"head\": \"mlp\", \"n_train\": 32, \"n_val\": 32, \"trainable_backbone_params\": 330710976, \"epochs_run\": 1, \"minutes\": 0.1, \"status\": \"ok\", \"n\": 32, \"mae\": 1611.6756, \"rms\n"}
+,{"stream_name":"stdout","time":99.779863338,"data":"[2026-12-09 14:50:10] exit code 0 after 0s: cat /kaggle/working/out/smoke/foundation_rul_ft_validation.jsonl | cut -c1-220\n"}
+,{"stream_name":"stdout","time":99.780023337,"data":"[2026-12-09 14:50:10] ===== STAGE: real runs: FD001 + FD002, lora + full =====\n"}
+,{"stream_name":"stdout","time":99.780030776,"data":"[2026-12-09 14:50:10] $ python scripts/foundation_rul_ft.py --subsets FD001 FD002 --out /kaggle/working/out\n"}
+,{"stream_name":"stdout","time":102.70643892,"data":"[2026-12-09 14:50:13] | [2026-12-09 14:50:13] run: {'subsets': ['FD001', 'FD002'], 'models': ['chronos2', 'timestral', 'timesfm3'], 'modes': ['lora', 'full'], 'stride': 5, 'max_train': 2000, 'batch': 16, 'epochs': 4, 'patience': 2, 'rank': 4, 'lr_lora': 0.0001, 'lr_full': 1e-05, 'lr_head': 0.001, 'max_minutes': 10.0, 'limit': 0, 'data_root': '/kaggle/working/ip/data', 'out': '/kaggle/working/out'}; device cuda (Tesla T4)\n"}
+,{"stream_name":"stdout","time":102.875158326,"data":"[2026-12-09 14:50:13] | [2026-12-09 14:50:13] FD001: channels 15, train windows 14407 -\u003e 2000 used, validation endpoints 75\n"}
+,{"stream_name":"stdout","time":108.200179692,"data":"[2026-12-09 14:50:18] | Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":108.586117165,"data":"[2026-12-09 14:50:19] | \n"}
+,{"stream_name":"stdout","time":108.68817174,"data":"[2026-12-09 14:50:19] | Loading weights:   0%|          | 0/170 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":108.721426587,"data":"[2026-12-09 14:50:19] | Loading weights:  76%|███████▌  | 129/170 [00:00\u003c00:00, 1269.64it/s]\n"}
+,{"stream_name":"stdout","time":108.72145505,"data":"[2026-12-09 14:50:19] | Loading weights: 100%|██████████| 170/170 [00:00\u003c00:00, 1259.80it/s]\n"}
+,{"stream_name":"stdout","time":109.560799024,"data":"[2026-12-09 14:50:20] | [2026-12-09 14:50:20] FD001 chronos2 lora: embedding per window (15, 768)\n"}
+,{"stream_name":"stdout","time":109.588428845,"data":"[2026-12-09 14:50:20] | [2026-12-09 14:50:20] FD001 chronos2 lora: trainable backbone parameters 1,022,976, head 2,972,673\n"}
+,{"stream_name":"stdout","time":114.917530001,"data":"[2026-12-09 14:50:25] | [2026-12-09 14:50:25]   FD001 chronos2 lora epoch 1 step 20/125 loss 0.3467 elapsed 5s eta 28s\n"}
+,{"stream_name":"stdout","time":120.084960644,"data":"[2026-12-09 14:50:30] | [2026-12-09 14:50:30]   FD001 chronos2 lora epoch 1 step 40/125 loss 0.0559 elapsed 10s eta 22s\n"}
+,{"stream_name":"stdout","time":125.341283231,"data":"[2026-12-09 14:50:35] | [2026-12-09 14:50:35]   FD001 chronos2 lora epoch 1 step 60/125 loss 0.0335 elapsed 16s eta 17s\n"}
+,{"stream_name":"stdout","time":127.204885647,"data":"[2026-12-09 14:50:37] MONITOR cpu 24% ram 1.9/31.3 GiB | gpu util/mem_used/mem_total/temp = 99, 2281, 15360, 72\n"}
+,{"stream_name":"stdout","time":127.204921215,"data":"0, 3, 15360, 48\n"}
+,{"stream_name":"stdout","time":130.6568749,"data":"[2026-12-09 14:50:41] | [2026-12-09 14:50:41]   FD001 chronos2 lora epoch 1 step 80/125 loss 0.0205 elapsed 21s eta 12s\n"}
+,{"stream_name":"stdout","time":136.089492396,"data":"[2026-12-09 14:50:46] | [2026-12-09 14:50:46]   FD001 chronos2 lora epoch 1 step 100/125 loss 0.0125 elapsed 27s eta 7s\n"}
+,{"stream_name":"stdout","time":141.592000941,"data":"[2026-12-09 14:50:52] | [2026-12-09 14:50:52]   FD001 chronos2 lora epoch 1 step 120/125 loss 0.0152 elapsed 32s eta 1s\n"}
+,{"stream_name":"stdout","time":143.547314798,"data":"[2026-12-09 14:50:54] | [2026-12-09 14:50:54] FD001 chronos2 lora epoch 1: train loss 0.0780 val RMSE 32.805 MAE 25.630 (34s)\n"}
+,{"stream_name":"stdout","time":149.214638482,"data":"[2026-12-09 14:50:59] | [2026-12-09 14:50:59]   FD001 chronos2 lora epoch 2 step 20/125 loss 0.0119 elapsed 6s eta 30s\n"}
+,{"stream_name":"stdout","time":154.918236845,"data":"[2026-12-09 14:51:05] | [2026-12-09 14:51:05]   FD001 chronos2 lora epoch 2 step 40/125 loss 0.0090 elapsed 11s eta 24s\n"}
+,{"stream_name":"stdout","time":160.766494994,"data":"[2026-12-09 14:51:11] | [2026-12-09 14:51:11]   FD001 chronos2 lora epoch 2 step 60/125 loss 0.0075 elapsed 17s eta 19s\n"}
+,{"stream_name":"stdout","time":166.673012111,"data":"[2026-12-09 14:51:17] | [2026-12-09 14:51:17]   FD001 chronos2 lora epoch 2 step 80/125 loss 0.0077 elapsed 23s eta 13s\n"}
+,{"stream_name":"stdout","time":172.579881804,"data":"[2026-12-09 14:51:23] | [2026-12-09 14:51:23]   FD001 chronos2 lora epoch 2 step 100/125 loss 0.0081 elapsed 29s eta 7s\n"}
+,{"stream_name":"stdout","time":178.35953721,"data":"[2026-12-09 14:51:28] | [2026-12-09 14:51:28]   FD001 chronos2 lora epoch 2 step 120/125 loss 0.0082 elapsed 35s eta 1s\n"}
+,{"stream_name":"stdout","time":180.356125308,"data":"[2026-12-09 14:51:30] | [2026-12-09 14:51:30] FD001 chronos2 lora epoch 2: train loss 0.0086 val RMSE 26.222 MAE 18.613 (37s)\n"}
+,{"stream_name":"stdout","time":186.057532854,"data":"[2026-12-09 14:51:36] | [2026-12-09 14:51:36]   FD001 chronos2 lora epoch 3 step 20/125 loss 0.0057 elapsed 6s eta 30s\n"}
+,{"stream_name":"stdout","time":187.251120097,"data":"[2026-12-09 14:51:37] MONITOR cpu 26% ram 1.9/31.3 GiB | gpu util/mem_used/mem_total/temp = 99, 2281, 15360, 78\n"}
+,{"stream_name":"stdout","time":187.251170043,"data":"0, 3, 15360, 43\n"}
+,{"stream_name":"stdout","time":191.703225178,"data":"[2026-12-09 14:51:42] | [2026-12-09 14:51:42]   FD001 chronos2 lora epoch 3 step 40/125 loss 0.0064 elapsed 11s eta 24s\n"}
+,{"stream_name":"stdout","time":197.304281687,"data":"[2026-12-09 14:51:47] | [2026-12-09 14:51:47]   FD001 chronos2 lora epoch 3 step 60/125 loss 0.0062 elapsed 17s eta 18s\n"}
+,{"stream_name":"stdout","time":202.865085304,"data":"[2026-12-09 14:51:53] | [2026-12-09 14:51:53]   FD001 chronos2 lora epoch 3 step 80/125 loss 0.0063 elapsed 22s eta 13s\n"}
+,{"stream_name":"stdout","time":208.387808327,"data":"[2026-12-09 14:51:58] | [2026-12-09 14:51:58]   FD001 chronos2 lora epoch 3 step 100/125 loss 0.0067 elapsed 28s eta 7s\n"}
+,{"stream_name":"stdout","time":213.897325994,"data":"[2026-12-09 14:52:04] | [2026-12-09 14:52:04]   FD001 chronos2 lora epoch 3 step 120/125 loss 0.0052 elapsed 34s eta 1s\n"}
+,{"stream_name":"stdout","time":215.837543287,"data":"[2026-12-09 14:52:06] | [2026-12-09 14:52:06] FD001 chronos2 lora epoch 3: train loss 0.0061 val RMSE 26.036 MAE 18.837 (35s)\n"}
+,{"stream_name":"stdout","time":221.38297178,"data":"[2026-12-09 14:52:11] | [2026-12-09 14:52:11]   FD001 chronos2 lora epoch 4 step 20/125 loss 0.0061 elapsed 6s eta 29s\n"}
+,{"stream_name":"stdout","time":226.920396571,"data":"[2026-12-09 14:52:17] | [2026-12-09 14:52:17]   FD001 chronos2 lora epoch 4 step 40/125 loss 0.0063 elapsed 11s eta 24s\n"}
+,{"stream_name":"stdout","time":232.510366883,"data":"[2026-12-09 14:52:22] | [2026-12-09 14:52:22]   FD001 chronos2 lora epoch 4 step 60/125 loss 0.0064 elapsed 17s eta 18s\n"}
+,{"stream_name":"stdout","time":238.119260082,"data":"[2026-12-09 14:52:28] | [2026-12-09 14:52:28]   FD001 chronos2 lora epoch 4 step 80/125 loss 0.0061 elapsed 22s eta 13s\n"}
+,{"stream_name":"stdout","time":243.778161255,"data":"[2026-12-09 14:52:34] | [2026-12-09 14:52:34]   FD001 chronos2 lora epoch 4 step 100/125 loss 0.0069 elapsed 28s eta 7s\n"}
+,{"stream_name":"stdout","time":247.294376345,"data":"[2026-12-09 14:52:37] MONITOR cpu 26% ram 1.9/31.3 GiB | gpu util/mem_used/mem_total/temp = 99, 2281, 15360, 77\n"}
+,{"stream_name":"stdout","time":247.294417051,"data":"0, 3, 15360, 40\n"}
+,{"stream_name":"stdout","time":249.448185178,"data":"[2026-12-09 14:52:39] | [2026-12-09 14:52:39]   FD001 chronos2 lora epoch 4 step 120/125 loss 0.0053 elapsed 34s eta 1s\n"}
+,{"stream_name":"stdout","time":251.436864508,"data":"[2026-12-09 14:52:41] | [2026-12-09 14:52:41] FD001 chronos2 lora epoch 4: train loss 0.0062 val RMSE 24.746 MAE 21.272 (36s)\n"}
+,{"stream_name":"stdout","time":251.463251488,"data":"[2026-12-09 14:52:41] | [2026-12-09 14:52:41] RESULT FD001 chronos2 lora: val RMSE 24.746 MAE 21.272 NASA/engine 13.5 (2.5 min, 4 epochs)\n"}
+,{"stream_name":"stdout","time":251.747857457,"data":"[2026-12-09 14:52:42] | \n"}
+,{"stream_name":"stdout","time":251.848263361,"data":"[2026-12-09 14:52:42] | Loading weights:   0%|          | 0/170 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":251.883923781,"data":"[2026-12-09 14:52:42] | Loading weights:  74%|███████▍  | 126/170 [00:00\u003c00:00, 1258.52it/s]\n"}
+,{"stream_name":"stdout","time":251.883947764,"data":"[2026-12-09 14:52:42] | Loading weights: 100%|██████████| 170/170 [00:00\u003c00:00, 1249.93it/s]\n"}
+,{"stream_name":"stdout","time":251.932225665,"data":"[2026-12-09 14:52:42] | [2026-12-09 14:52:42] FD001 chronos2 full: embedding per window (15, 768)\n"}
+,{"stream_name":"stdout","time":251.950443951,"data":"[2026-12-09 14:52:42] | [2026-12-09 14:52:42] FD001 chronos2 full: trainable backbone parameters 119,477,664, head 2,972,673\n"}
+,{"stream_name":"stdout","time":258.808585552,"data":"[2026-12-09 14:52:49] | [2026-12-09 14:52:49]   FD001 chronos2 full epoch 1 step 20/125 loss 0.3777 elapsed 7s eta 36s\n"}
+,{"stream_name":"stdout","time":265.695743084,"data":"[2026-12-09 14:52:56] | [2026-12-09 14:52:56]   FD001 chronos2 full epoch 1 step 40/125 loss 0.0570 elapsed 14s eta 29s\n"}
+,{"stream_name":"stdout","time":272.564735903,"data":"[2026-12-09 14:53:03] | [2026-12-09 14:53:03]   FD001 chronos2 full epoch 1 step 60/125 loss 0.0207 elapsed 21s eta 22s\n"}
+,{"stream_name":"stdout","time":279.42076036,"data":"[2026-12-09 14:53:09] | [2026-12-09 14:53:09]   FD001 chronos2 full epoch 1 step 80/125 loss 0.0129 elapsed 27s eta 15s\n"}
+,{"stream_name":"stdout","time":286.271326574,"data":"[2026-12-09 14:53:16] | [2026-12-09 14:53:16]   FD001 chronos2 full epoch 1 step 100/125 loss 0.0083 elapsed 34s eta 9s\n"}
+,{"stream_name":"stdout","time":293.0993817,"data":"[2026-12-09 14:53:23] | [2026-12-09 14:53:23]   FD001 chronos2 full epoch 1 step 120/125 loss 0.0080 elapsed 41s eta 2s\n"}
+,{"stream_name":"stdout","time":295.301424791,"data":"[2026-12-09 14:53:25] | [2026-12-09 14:53:25] FD001 chronos2 full epoch 1: train loss 0.0778 val RMSE 23.368 MAE 17.599 (43s)\n"}
+,{"stream_name":"stdout","time":302.489274252,"data":"[2026-12-09 14:53:32] | [2026-12-09 14:53:32]   FD001 chronos2 full epoch 2 step 20/125 loss 0.0069 elapsed 7s eta 36s\n"}
+,{"stream_name":"stdout","time":307.34051506,"data":"[2026-12-09 14:53:37] MONITOR cpu 26% ram 2.4/31.3 GiB | gpu util/mem_used/mem_total/temp = 100, 3579, 15360, 77\n"}
+,{"stream_name":"stdout","time":307.340563431,"data":"0, 3, 15360, 38\n"}
+,{"stream_name":"stdout","time":309.295573576,"data":"[2026-12-09 14:53:39] | [2026-12-09 14:53:39]   FD001 chronos2 full epoch 2 step 40/125 loss 0.0070 elapsed 14s eta 29s\n"}
+,{"stream_name":"stdout","time":316.110578829,"data":"[2026-12-09 14:53:46] | [2026-12-09 14:53:46]   FD001 chronos2 full epoch 2 step 60/125 loss 0.0057 elapsed 20s eta 22s\n"}
+,{"stream_name":"stdout","time":322.913832568,"data":"[2026-12-09 14:53:53] | [2026-12-09 14:53:53]   FD001 chronos2 full epoch 2 step 80/125 loss 0.0052 elapsed 27s eta 15s\n"}
+,{"stream_name":"stdout","time":329.701350087,"data":"[2026-12-09 14:54:00] | [2026-12-09 14:54:00]   FD001 chronos2 full epoch 2 step 100/125 loss 0.0061 elapsed 34s eta 9s\n"}
+,{"stream_name":"stdout","time":336.489755941,"data":"[2026-12-09 14:54:06] | [2026-12-09 14:54:06]   FD001 chronos2 full epoch 2 step 120/125 loss 0.0051 elapsed 41s eta 2s\n"}
+,{"stream_name":"stdout","time":338.683770251,"data":"[2026-12-09 14:54:09] | [2026-12-09 14:54:09] FD001 chronos2 full epoch 2: train loss 0.0059 val RMSE 24.780 MAE 17.690 (43s)\n"}
+,{"stream_name":"stdout","time":345.485012245,"data":"[2026-12-09 14:54:15] | [2026-12-09 14:54:15]   FD001 chronos2 full epoch 3 step 20/125 loss 0.0049 elapsed 7s eta 36s\n"}
+,{"stream_name":"stdout","time":352.278848431,"data":"[2026-12-09 14:54:22] | [2026-12-09 14:54:22]   FD001 chronos2 full epoch 3 step 40/125 loss 0.0049 elapsed 14s eta 29s\n"}
+,{"stream_name":"stdout","time":359.059889001,"data":"[2026-12-09 14:54:29] | [2026-12-09 14:54:29]   FD001 chronos2 full epoch 3 step 60/125 loss 0.0045 elapsed 20s eta 22s\n"}
+,{"stream_name":"stdout","time":365.831388664,"data":"[2026-12-09 14:54:36] | [2026-12-09 14:54:36]   FD001 chronos2 full epoch 3 step 80/125 loss 0.0054 elapsed 27s eta 15s\n"}
+,{"stream_name":"stdout","time":367.386494855,"data":"[2026-12-09 14:54:37] MONITOR cpu 26% ram 2.4/31.3 GiB | gpu util/mem_used/mem_total/temp = 99, 3579, 15360, 77\n"}
+,{"stream_name":"stdout","time":367.386530711,"data":"0, 3, 15360, 37\n"}
+,{"stream_name":"stdout","time":372.60381811,"data":"[2026-12-09 14:54:43] | [2026-12-09 14:54:43]   FD001 chronos2 full epoch 3 step 100/125 loss 0.0067 elapsed 34s eta 8s\n"}
+,{"stream_name":"stdout","time":379.381539816,"data":"[2026-12-09 14:54:49] | [2026-12-09 14:54:49]   FD001 chronos2 full epoch 3 step 120/125 loss 0.0052 elapsed 41s eta 2s\n"}
+,{"stream_name":"stdout","time":381.576097533,"data":"[2026-12-09 14:54:52] | [2026-12-09 14:54:52] FD001 chronos2 full epoch 3: train loss 0.0053 val RMSE 23.764 MAE 17.962 (43s)\n"}
+,{"stream_name":"stdout","time":381.576147446,"data":"[2026-12-09 14:54:52] | [2026-12-09 14:54:52]   early stop after epoch 3\n"}
+,{"stream_name":"stdout","time":381.587048656,"data":"[2026-12-09 14:54:52] | [2026-12-09 14:54:52] RESULT FD001 chronos2 full: val RMSE 23.368 MAE 17.599 NASA/engine 12.8 (2.2 min, 3 epochs)\n"}
+,{"stream_name":"stdout","time":381.827506957,"data":"[2026-12-09 14:54:52] | \n"}
+,{"stream_name":"stdout","time":381.829591151,"data":"[2026-12-09 14:54:52] | Fetching 2 files:   0%|          | 0/2 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":381.829608373,"data":"[2026-12-09 14:54:52] | Fetching 2 files: 100%|██████████| 2/2 [00:00\u003c00:00, 940.22it/s]\n"}
+,{"stream_name":"stdout","time":383.944463231,"data":"[2026-12-09 14:54:54] | [2026-12-09 14:54:54] FD001 timestral lora: embedding per window (15, 768)\n"}
+,{"stream_name":"stdout","time":383.96823547,"data":"[2026-12-09 14:54:54] | [2026-12-09 14:54:54] FD001 timestral lora: trainable backbone parameters 1,541,888, head 2,972,673\n"}
+,{"stream_name":"stdout","time":391.137603835,"data":"[2026-12-09 14:55:01] | [2026-12-09 14:55:01]   FD001 timestral lora epoch 1 step 20/125 loss 0.2046 elapsed 7s eta 38s\n"}
+,{"stream_name":"stdout","time":398.276813968,"data":"[2026-12-09 14:55:08] | [2026-12-09 14:55:08]   FD001 timestral lora epoch 1 step 40/125 loss 0.0480 elapsed 14s eta 30s\n"}
+,{"stream_name":"stdout","time":405.426818765,"data":"[2026-12-09 14:55:15] | [2026-12-09 14:55:15]   FD001 timestral lora epoch 1 step 60/125 loss 0.0249 elapsed 21s eta 23s\n"}
+,{"stream_name":"stdout","time":412.609113237,"data":"[2026-12-09 14:55:23] | [2026-12-09 14:55:23]   FD001 timestral lora epoch 1 step 80/125 loss 0.0210 elapsed 29s eta 16s\n"}
+,{"stream_name":"stdout","time":419.777194504,"data":"[2026-12-09 14:55:30] | [2026-12-09 14:55:30]   FD001 timestral lora epoch 1 step 100/125 loss 0.0156 elapsed 36s eta 9s\n"}
+,{"stream_name":"stdout","time":426.952746683,"data":"[2026-12-09 14:55:37] | [2026-12-09 14:55:37]   FD001 timestral lora epoch 1 step 120/125 loss 0.0145 elapsed 43s eta 2s\n"}
+,{"stream_name":"stdout","time":427.430452675,"data":"[2026-12-09 14:55:37] MONITOR cpu 26% ram 2.7/31.3 GiB | gpu util/mem_used/mem_total/temp = 98, 2131, 15360, 77\n"}
+,{"stream_name":"stdout","time":427.430488842,"data":"0, 3, 15360, 36\n"}
+,{"stream_name":"stdout","time":429.425061842,"data":"[2026-12-09 14:55:39] | [2026-12-09 14:55:39] FD001 timestral lora epoch 1: train loss 0.0529 val RMSE 33.602 MAE 24.420 (45s)\n"}
+,{"stream_name":"stdout","time":436.59542065,"data":"[2026-12-09 14:55:47] | [2026-12-09 14:55:47]   FD001 timestral lora epoch 2 step 20/125 loss 0.0104 elapsed 7s eta 38s\n"}
+,{"stream_name":"stdout","time":443.730754249,"data":"[2026-12-09 14:55:54] | [2026-12-09 14:55:54]   FD001 timestral lora epoch 2 step 40/125 loss 0.0105 elapsed 14s eta 30s\n"}
+,{"stream_name":"stdout","time":450.859335158,"data":"[2026-12-09 14:56:01] | [2026-12-09 14:56:01]   FD001 timestral lora epoch 2 step 60/125 loss 0.0090 elapsed 21s eta 23s\n"}
+,{"stream_name":"stdout","time":457.99482605,"data":"[2026-12-09 14:56:08] | [2026-12-09 14:56:08]   FD001 timestral lora epoch 2 step 80/125 loss 0.0083 elapsed 29s eta 16s\n"}
+,{"stream_name":"stdout","time":465.112672885,"data":"[2026-12-09 14:56:15] | [2026-12-09 14:56:15]   FD001 timestral lora epoch 2 step 100/125 loss 0.0072 elapsed 36s eta 9s\n"}
+,{"stream_name":"stdout","time":472.241542298,"data":"[2026-12-09 14:56:22] | [2026-12-09 14:56:22]   FD001 timestral lora epoch 2 step 120/125 loss 0.0074 elapsed 43s eta 2s\n"}
+,{"stream_name":"stdout","time":474.706402755,"data":"[2026-12-09 14:56:25] | [2026-12-09 14:56:25] FD001 timestral lora epoch 2: train loss 0.0087 val RMSE 27.332 MAE 19.939 (45s)\n"}
+,{"stream_name":"stdout","time":481.854753538,"data":"[2026-12-09 14:56:32] | [2026-12-09 14:56:32]   FD001 timestral lora epoch 3 step 20/125 loss 0.0070 elapsed 7s eta 37s\n"}
+,{"stream_name":"stdout","time":487.473142674,"data":"[2026-12-09 14:56:37] MONITOR cpu 26% ram 2.7/31.3 GiB | gpu util/mem_used/mem_total/temp = 95, 2131, 15360, 77\n"}
+,{"stream_name":"stdout","time":487.47318904,"data":"0, 3, 15360, 36\n"}
+,{"stream_name":"stdout","time":488.978126036,"data":"[2026-12-09 14:56:39] | [2026-12-09 14:56:39]   FD001 timestral lora epoch 3 step 40/125 loss 0.0087 elapsed 14s eta 30s\n"}
+,{"stream_name":"stdout","time":496.097636307,"data":"[2026-12-09 14:56:46] | [2026-12-09 14:56:46]   FD001 timestral lora epoch 3 step 60/125 loss 0.0090 elapsed 21s eta 23s\n"}
+,{"stream_name":"stdout","time":503.220954379,"data":"[2026-12-09 14:56:53] | [2026-12-09 14:56:53]   FD001 timestral lora epoch 3 step 80/125 loss 0.0068 elapsed 28s eta 16s\n"}
+,{"stream_name":"stdout","time":510.321499465,"data":"[2026-12-09 14:57:00] | [2026-12-09 14:57:00]   FD001 timestral lora epoch 3 step 100/125 loss 0.0100 elapsed 36s eta 9s\n"}
+,{"stream_name":"stdout","time":517.439234605,"data":"[2026-12-09 14:57:07] | [2026-12-09 14:57:07]   FD001 timestral lora epoch 3 step 120/125 loss 0.0072 elapsed 43s eta 2s\n"}
+,{"stream_name":"stdout","time":519.89992165,"data":"[2026-12-09 14:57:10] | [2026-12-09 14:57:10] FD001 timestral lora epoch 3: train loss 0.0081 val RMSE 25.983 MAE 18.947 (45s)\n"}
+,{"stream_name":"stdout","time":527.022615851,"data":"[2026-12-09 14:57:17] | [2026-12-09 14:57:17]   FD001 timestral lora epoch 4 step 20/125 loss 0.0049 elapsed 7s eta 37s\n"}
+,{"stream_name":"stdout","time":534.127738545,"data":"[2026-12-09 14:57:24] | [2026-12-09 14:57:24]   FD001 timestral lora epoch 4 step 40/125 loss 0.0045 elapsed 14s eta 30s\n"}
+,{"stream_name":"stdout","time":541.2306244,"data":"[2026-12-09 14:57:31] | [2026-12-09 14:57:31]   FD001 timestral lora epoch 4 step 60/125 loss 0.0061 elapsed 21s eta 23s\n"}
+,{"stream_name":"stdout","time":547.515484573,"data":"[2026-12-09 14:57:37] MONITOR cpu 26% ram 2.7/31.3 GiB | gpu util/mem_used/mem_total/temp = 98, 2131, 15360, 77\n"}
+,{"stream_name":"stdout","time":547.515525679,"data":"0, 3, 15360, 35\n"}
+,{"stream_name":"stdout","time":548.346495064,"data":"[2026-12-09 14:57:38] | [2026-12-09 14:57:38]   FD001 timestral lora epoch 4 step 80/125 loss 0.0060 elapsed 28s eta 16s\n"}
+,{"stream_name":"stdout","time":555.460213769,"data":"[2026-12-09 14:57:45] | [2026-12-09 14:57:45]   FD001 timestral lora epoch 4 step 100/125 loss 0.0062 elapsed 36s eta 9s\n"}
+,{"stream_name":"stdout","time":562.571178351,"data":"[2026-12-09 14:57:53] | [2026-12-09 14:57:53]   FD001 timestral lora epoch 4 step 120/125 loss 0.0061 elapsed 43s eta 2s\n"}
+,{"stream_name":"stdout","time":565.037318611,"data":"[2026-12-09 14:57:55] | [2026-12-09 14:57:55] FD001 timestral lora epoch 4: train loss 0.0056 val RMSE 28.745 MAE 19.424 (45s)\n"}
+,{"stream_name":"stdout","time":565.041965201,"data":"[2026-12-09 14:57:55] | [2026-12-09 14:57:55] RESULT FD001 timestral lora: val RMSE 25.983 MAE 18.947 NASA/engine 19.1 (3.1 min, 4 epochs)\n"}
+,{"stream_name":"stdout","time":565.166668568,"data":"[2026-12-09 14:57:55] | \n"}
+,{"stream_name":"stdout","time":565.168648647,"data":"[2026-12-09 14:57:55] | Fetching 2 files:   0%|          | 0/2 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":565.168671149,"data":"[2026-12-09 14:57:55] | Fetching 2 files: 100%|██████████| 2/2 [00:00\u003c00:00, 1014.22it/s]\n"}
+,{"stream_name":"stdout","time":566.689857299,"data":"[2026-12-09 14:57:57] | [2026-12-09 14:57:57] FD001 timestral full: embedding per window (15, 768)\n"}
+,{"stream_name":"stdout","time":566.70943791,"data":"[2026-12-09 14:57:57] | [2026-12-09 14:57:57] FD001 timestral full: trainable backbone parameters 209,312,256, head 2,972,673\n"}
+,{"stream_name":"stdout","time":575.240609157,"data":"[2026-12-09 14:58:05] | [2026-12-09 14:58:05]   FD001 timestral full epoch 1 step 20/125 loss 0.1569 elapsed 9s eta 45s\n"}
+,{"stream_name":"stdout","time":583.76350087,"data":"[2026-12-09 14:58:14] | [2026-12-09 14:58:14]   FD001 timestral full epoch 1 step 40/125 loss 0.0166 elapsed 17s eta 36s\n"}
+,{"stream_name":"stdout","time":592.271636816,"data":"[2026-12-09 14:58:22] | [2026-12-09 14:58:22]   FD001 timestral full epoch 1 step 60/125 loss 0.0240 elapsed 26s eta 28s\n"}
+,{"stream_name":"stdout","time":600.823526019,"data":"[2026-12-09 14:58:31] | [2026-12-09 14:58:31]   FD001 timestral full epoch 1 step 80/125 loss 0.0143 elapsed 34s eta 19s\n"}
+,{"stream_name":"stdout","time":607.561505591,"data":"[2026-12-09 14:58:38] MONITOR cpu 26% ram 2.8/31.3 GiB | gpu util/mem_used/mem_total/temp = 98, 5349, 15360, 78\n"}
+,{"stream_name":"stdout","time":607.561542499,"data":"0, 3, 15360, 35\n"}
+,{"stream_name":"stdout","time":609.416663911,"data":"[2026-12-09 14:58:39] | [2026-12-09 14:58:39]   FD001 timestral full epoch 1 step 100/125 loss 0.0111 elapsed 43s eta 11s\n"}
+,{"stream_name":"stdout","time":618.01635344,"data":"[2026-12-09 14:58:48] | [2026-12-09 14:58:48]   FD001 timestral full epoch 1 step 120/125 loss 0.0085 elapsed 51s eta 2s\n"}
+,{"stream_name":"stdout","time":620.710746655,"data":"[2026-12-09 14:58:51] | [2026-12-09 14:58:51] FD001 timestral full epoch 1: train loss 0.0376 val RMSE 34.955 MAE 26.281 (54s)\n"}
+,{"stream_name":"stdout","time":629.594111478,"data":"[2026-12-09 14:59:00] | [2026-12-09 14:59:00]   FD001 timestral full epoch 2 step 20/125 loss 0.0098 elapsed 9s eta 45s\n"}
+,{"stream_name":"stdout","time":638.166173865,"data":"[2026-12-09 14:59:08] | [2026-12-09 14:59:08]   FD001 timestral full epoch 2 step 40/125 loss 0.0083 elapsed 17s eta 36s\n"}
+,{"stream_name":"stdout","time":646.702508148,"data":"[2026-12-09 14:59:17] | [2026-12-09 14:59:17]   FD001 timestral full epoch 2 step 60/125 loss 0.0082 elapsed 26s eta 28s\n"}
+,{"stream_name":"stdout","time":655.214667925,"data":"[2026-12-09 14:59:25] | [2026-12-09 14:59:25]   FD001 timestral full epoch 2 step 80/125 loss 0.0058 elapsed 34s eta 19s\n"}
+,{"stream_name":"stdout","time":663.720589265,"data":"[2026-12-09 14:59:34] | [2026-12-09 14:59:34]   FD001 timestral full epoch 2 step 100/125 loss 0.0106 elapsed 43s eta 11s\n"}
+,{"stream_name":"stdout","time":667.603919797,"data":"[2026-12-09 14:59:38] MONITOR cpu 26% ram 2.9/31.3 GiB | gpu util/mem_used/mem_total/temp = 100, 5349, 15360, 77\n"}
+,{"stream_name":"stdout","time":667.60395655,"data":"0, 3, 15360, 35\n"}
+,{"stream_name":"stdout","time":672.227753638,"data":"[2026-12-09 14:59:42] | [2026-12-09 14:59:42]   FD001 timestral full epoch 2 step 120/125 loss 0.0071 elapsed 51s eta 2s\n"}
+,{"stream_name":"stdout","time":674.885603888,"data":"[2026-12-09 14:59:45] | [2026-12-09 14:59:45] FD001 timestral full epoch 2: train loss 0.0082 val RMSE 27.030 MAE 20.732 (54s)\n"}
+,{"stream_name":"stdout","time":684.012318066,"data":"[2026-12-09 14:59:54] | [2026-12-09 14:59:54]   FD001 timestral full epoch 3 step 20/125 loss 0.0057 elapsed 9s eta 45s\n"}
+,{"stream_name":"stdout","time":692.522116454,"data":"[2026-12-09 15:00:02] | [2026-12-09 15:00:02]   FD001 timestral full epoch 3 step 40/125 loss 0.0061 elapsed 17s eta 36s\n"}
+,{"stream_name":"stdout","time":701.07381536,"data":"[2026-12-09 15:00:11] | [2026-12-09 15:00:11]   FD001 timestral full epoch 3 step 60/125 loss 0.0072 elapsed 26s eta 28s\n"}
+,{"stream_name":"stdout","time":709.672677826,"data":"[2026-12-09 15:00:20] | [2026-12-09 15:00:20]   FD001 timestral full epoch 3 step 80/125 loss 0.0057 elapsed 34s eta 19s\n"}
+,{"stream_name":"stdout","time":718.278361337,"data":"[2026-12-09 15:00:28] | [2026-12-09 15:00:28]   FD001 timestral full epoch 3 step 100/125 loss 0.0072 elapsed 43s eta 11s\n"}
+,{"stream_name":"stdout","time":726.869742588,"data":"[2026-12-09 15:00:37] | [2026-12-09 15:00:37]   FD001 timestral full epoch 3 step 120/125 loss 0.0057 elapsed 51s eta 2s\n"}
+,{"stream_name":"stdout","time":727.646173343,"data":"[2026-12-09 15:00:38] MONITOR cpu 26% ram 3.7/31.3 GiB | gpu util/mem_used/mem_total/temp = 98, 5349, 15360, 77\n"}
+,{"stream_name":"stdout","time":727.646207603,"data":"0, 3, 15360, 35\n"}
+,{"stream_name":"stdout","time":729.555843166,"data":"[2026-12-09 15:00:40] | [2026-12-09 15:00:40] FD001 timestral full epoch 3: train loss 0.0062 val RMSE 28.377 MAE 19.840 (54s)\n"}
+,{"stream_name":"stdout","time":738.146315045,"data":"[2026-12-09 15:00:48] | [2026-12-09 15:00:48]   FD001 timestral full epoch 4 step 20/125 loss 0.0042 elapsed 9s eta 45s\n"}
+,{"stream_name":"stdout","time":746.713977779,"data":"[2026-12-09 15:00:57] | [2026-12-09 15:00:57]   FD001 timestral full epoch 4 step 40/125 loss 0.0036 elapsed 17s eta 36s\n"}
+,{"stream_name":"stdout","time":755.231559038,"data":"[2026-12-09 15:01:05] | [2026-12-09 15:01:05]   FD001 timestral full epoch 4 step 60/125 loss 0.0040 elapsed 26s eta 28s\n"}
+,{"stream_name":"stdout","time":763.738426432,"data":"[2026-12-09 15:01:14] | [2026-12-09 15:01:14]   FD001 timestral full epoch 4 step 80/125 loss 0.0040 elapsed 34s eta 19s\n"}
+,{"stream_name":"stdout","time":772.248903194,"data":"[2026-12-09 15:01:22] | [2026-12-09 15:01:22]   FD001 timestral full epoch 4 step 100/125 loss 0.0044 elapsed 43s eta 11s\n"}
+,{"stream_name":"stdout","time":780.76287801,"data":"[2026-12-09 15:01:31] | [2026-12-09 15:01:31]   FD001 timestral full epoch 4 step 120/125 loss 0.0051 elapsed 51s eta 2s\n"}
+,{"stream_name":"stdout","time":783.426477595,"data":"[2026-12-09 15:01:33] | [2026-12-09 15:01:33] FD001 timestral full epoch 4: train loss 0.0042 val RMSE 27.455 MAE 18.660 (54s)\n"}
+,{"stream_name":"stdout","time":783.426515437,"data":"[2026-12-09 15:01:33] | [2026-12-09 15:01:33]   early stop after epoch 4\n"}
+,{"stream_name":"stdout","time":783.429935418,"data":"[2026-12-09 15:01:33] | [2026-12-09 15:01:33] RESULT FD001 timestral full: val RMSE 27.030 MAE 20.732 NASA/engine 19.6 (3.6 min, 4 epochs)\n"}
+,{"stream_name":"stdout","time":786.255528034,"data":"[2026-12-09 15:01:36] | [2026-12-09 15:01:36] FD001 timesfm3 lora: embedding per window (15, 1280)\n"}
+,{"stream_name":"stdout","time":786.289605626,"data":"[2026-12-09 15:01:36] | [2026-12-09 15:01:36] FD001 timesfm3 lora: trainable backbone parameters 2,077,440, head 4,954,113\n"}
+,{"stream_name":"stdout","time":787.689587258,"data":"[2026-12-09 15:01:38] MONITOR cpu 26% ram 3.6/31.3 GiB | gpu util/mem_used/mem_total/temp = 98, 5015, 15360, 76\n"}
+,{"stream_name":"stdout","time":787.689619446,"data":"0, 3, 15360, 35\n"}
+,{"stream_name":"stdout","time":792.903241603,"data":"[2026-12-09 15:01:43] | [2026-12-09 15:01:43]   FD001 timesfm3 lora epoch 1 step 20/125 loss 0.1957 elapsed 7s eta 35s\n"}
+,{"stream_name":"stdout","time":799.443477222,"data":"[2026-12-09 15:01:49] | [2026-12-09 15:01:49]   FD001 timesfm3 lora epoch 1 step 40/125 loss 0.0131 elapsed 13s eta 28s\n"}
+,{"stream_name":"stdout","time":806.012215726,"data":"[2026-12-09 15:01:56] | [2026-12-09 15:01:56]   FD001 timesfm3 lora epoch 1 step 60/125 loss 0.0095 elapsed 20s eta 21s\n"}
+,{"stream_name":"stdout","time":812.585557106,"data":"[2026-12-09 15:02:03] | [2026-12-09 15:02:03]   FD001 timesfm3 lora epoch 1 step 80/125 loss 0.0094 elapsed 26s eta 15s\n"}
+,{"stream_name":"stdout","time":819.172397051,"data":"[2026-12-09 15:02:09] | [2026-12-09 15:02:09]   FD001 timesfm3 lora epoch 1 step 100/125 loss 0.0077 elapsed 33s eta 8s\n"}
+,{"stream_name":"stdout","time":825.788855169,"data":"[2026-12-09 15:02:16] | [2026-12-09 15:02:16]   FD001 timesfm3 lora epoch 1 step 120/125 loss 0.0087 elapsed 39s eta 2s\n"}
+,{"stream_name":"stdout","time":827.968813201,"data":"[2026-12-09 15:02:18] | [2026-12-09 15:02:18] FD001 timesfm3 lora epoch 1: train loss 0.0395 val RMSE 28.633 MAE 21.838 (42s)\n"}
+,{"stream_name":"stdout","time":834.55455536,"data":"[2026-12-09 15:02:25] | [2026-12-09 15:02:25]   FD001 timesfm3 lora epoch 2 step 20/125 loss 0.0061 elapsed 7s eta 34s\n"}
+,{"stream_name":"stdout","time":841.105630629,"data":"[2026-12-09 15:02:31] | [2026-12-09 15:02:31]   FD001 timesfm3 lora epoch 2 step 40/125 loss 0.0108 elapsed 13s eta 28s\n"}
+,{"stream_name":"stdout","time":847.648717866,"data":"[2026-12-09 15:02:38] | [2026-12-09 15:02:38]   FD001 timesfm3 lora epoch 2 step 60/125 loss 0.0154 elapsed 20s eta 21s\n"}
+,{"stream_name":"stdout","time":847.7328432,"data":"[2026-12-09 15:02:38] MONITOR cpu 26% ram 3.6/31.3 GiB | gpu util/mem_used/mem_total/temp = 100, 5017, 15360, 77\n"}
+,{"stream_name":"stdout","time":847.732874426,"data":"0, 3, 15360, 35\n"}
+,{"stream_name":"stdout","time":854.169250869,"data":"[2026-12-09 15:02:44] | [2026-12-09 15:02:44]   FD001 timesfm3 lora epoch 2 step 80/125 loss 0.0065 elapsed 26s eta 15s\n"}
+,{"stream_name":"stdout","time":860.693518213,"data":"[2026-12-09 15:02:51] | [2026-12-09 15:02:51]   FD001 timesfm3 lora epoch 2 step 100/125 loss 0.0060 elapsed 33s eta 8s\n"}
+,{"stream_name":"stdout","time":867.220756434,"data":"[2026-12-09 15:02:57] | [2026-12-09 15:02:57]   FD001 timesfm3 lora epoch 2 step 120/125 loss 0.0061 elapsed 39s eta 2s\n"}
+,{"stream_name":"stdout","time":869.379597749,"data":"[2026-12-09 15:02:59] | [2026-12-09 15:02:59] FD001 timesfm3 lora epoch 2: train loss 0.0084 val RMSE 30.098 MAE 22.990 (41s)\n"}
+,{"stream_name":"stdout","time":875.89137783,"data":"[2026-12-09 15:03:06] | [2026-12-09 15:03:06]   FD001 timesfm3 lora epoch 3 step 20/125 loss 0.0146 elapsed 7s eta 34s\n"}
+,{"stream_name":"stdout","time":882.419903419,"data":"[2026-12-09 15:03:12] | [2026-12-09 15:03:12]   FD001 timesfm3 lora epoch 3 step 40/125 loss 0.0072 elapsed 13s eta 28s\n"}
+,{"stream_name":"stdout","time":888.91487298,"data":"[2026-12-09 15:03:19] | [2026-12-09 15:03:19]   FD001 timesfm3 lora epoch 3 step 60/125 loss 0.0083 elapsed 20s eta 21s\n"}
+,{"stream_name":"stdout","time":895.435779354,"data":"[2026-12-09 15:03:25] | [2026-12-09 15:03:25]   FD001 timesfm3 lora epoch 3 step 80/125 loss 0.0058 elapsed 26s eta 15s\n"}
+,{"stream_name":"stdout","time":901.932622592,"data":"[2026-12-09 15:03:32] | [2026-12-09 15:03:32]   FD001 timesfm3 lora epoch 3 step 100/125 loss 0.0054 elapsed 33s eta 8s\n"}
+,{"stream_name":"stdout","time":907.774760971,"data":"[2026-12-09 15:03:38] MONITOR cpu 26% ram 3.6/31.3 GiB | gpu util/mem_used/mem_total/temp = 97, 5017, 15360, 77\n"}
+,{"stream_name":"stdout","time":907.774802448,"data":"0, 3, 15360, 35\n"}
+,{"stream_name":"stdout","time":908.447799854,"data":"[2026-12-09 15:03:38] | [2026-12-09 15:03:38]   FD001 timesfm3 lora epoch 3 step 120/125 loss 0.0048 elapsed 39s eta 2s\n"}
+,{"stream_name":"stdout","time":910.614241814,"data":"[2026-12-09 15:03:41] | [2026-12-09 15:03:41] FD001 timesfm3 lora epoch 3: train loss 0.0075 val RMSE 29.247 MAE 21.027 (41s)\n"}
+,{"stream_name":"stdout","time":910.614279027,"data":"[2026-12-09 15:03:41] | [2026-12-09 15:03:41]   early stop after epoch 3\n"}
+,{"stream_name":"stdout","time":910.620169425,"data":"[2026-12-09 15:03:41] | [2026-12-09 15:03:41] RESULT FD001 timesfm3 lora: val RMSE 28.633 MAE 21.838 NASA/engine 40.5 (2.1 min, 3 epochs)\n"}
+,{"stream_name":"stdout","time":913.119495895,"data":"[2026-12-09 15:03:43] | [2026-12-09 15:03:43] FD001 timesfm3 full: embedding per window (15, 1280)\n"}
+,{"stream_name":"stdout","time":913.150437551,"data":"[2026-12-09 15:03:43] | [2026-12-09 15:03:43] FD001 timesfm3 full: trainable backbone parameters 330,710,976, head 4,954,113\n"}
+,{"stream_name":"stdout","time":922.536059201,"data":"[2026-12-09 15:03:52] | [2026-12-09 15:03:52]   FD001 timesfm3 full epoch 1 step 20/125 loss 0.3259 elapsed 9s eta 49s\n"}
+,{"stream_name":"stdout","time":931.855176427,"data":"[2026-12-09 15:04:02] | [2026-12-09 15:04:02]   FD001 timesfm3 full epoch 1 step 40/125 loss 0.0461 elapsed 19s eta 40s\n"}
+,{"stream_name":"stdout","time":941.196086728,"data":"[2026-12-09 15:04:11] | [2026-12-09 15:04:11]   FD001 timesfm3 full epoch 1 step 60/125 loss 0.0236 elapsed 28s eta 30s\n"}
+,{"stream_name":"stdout","time":950.568019682,"data":"[2026-12-09 15:04:21] | [2026-12-09 15:04:21]   FD001 timesfm3 full epoch 1 step 80/125 loss 0.0216 elapsed 37s eta 21s\n"}
+,{"stream_name":"stdout","time":959.942374081,"data":"[2026-12-09 15:04:30] | [2026-12-09 15:04:30]   FD001 timesfm3 full epoch 1 step 100/125 loss 0.0167 elapsed 47s eta 12s\n"}
+,{"stream_name":"stdout","time":967.82734321,"data":"[2026-12-09 15:04:38] MONITOR cpu 26% ram 3.6/31.3 GiB | gpu util/mem_used/mem_total/temp = 100, 11167, 15360, 77\n"}
+,{"stream_name":"stdout","time":967.827394094,"data":"0, 3, 15360, 35\n"}
+,{"stream_name":"stdout","time":969.285051027,"data":"[2026-12-09 15:04:39] | [2026-12-09 15:04:39]   FD001 timesfm3 full epoch 1 step 120/125 loss 0.0148 elapsed 56s eta 2s\n"}
+,{"stream_name":"stdout","time":972.108284121,"data":"[2026-12-09 15:04:42] | [2026-12-09 15:04:42] FD001 timesfm3 full epoch 1: train loss 0.0723 val RMSE 37.013 MAE 26.526 (59s)\n"}
+,{"stream_name":"stdout","time":981.871300477,"data":"[2026-12-09 15:04:52] | [2026-12-09 15:04:52]   FD001 timesfm3 full epoch 2 step 20/125 loss 0.0139 elapsed 9s eta 49s\n"}
+,{"stream_name":"stdout","time":991.193660788,"data":"[2026-12-09 15:05:01] | [2026-12-09 15:05:01]   FD001 timesfm3 full epoch 2 step 40/125 loss 0.0119 elapsed 19s eta 40s\n"}
+,{"stream_name":"stdout","time":1000.515430408,"data":"[2026-12-09 15:05:10] | [2026-12-09 15:05:10]   FD001 timesfm3 full epoch 2 step 60/125 loss 0.0136 elapsed 28s eta 30s\n"}
+,{"stream_name":"stdout","time":1009.839657054,"data":"[2026-12-09 15:05:20] | [2026-12-09 15:05:20]   FD001 timesfm3 full epoch 2 step 80/125 loss 0.0069 elapsed 37s eta 21s\n"}
+,{"stream_name":"stdout","time":1019.168616237,"data":"[2026-12-09 15:05:29] | [2026-12-09 15:05:29]   FD001 timesfm3 full epoch 2 step 100/125 loss 0.0080 elapsed 47s eta 12s\n"}
+,{"stream_name":"stdout","time":1027.869245923,"data":"[2026-12-09 15:05:38] MONITOR cpu 26% ram 3.6/31.3 GiB | gpu util/mem_used/mem_total/temp = 98, 11167, 15360, 77\n"}
+,{"stream_name":"stdout","time":1027.869285073,"data":"0, 3, 15360, 35\n"}
+,{"stream_name":"stdout","time":1028.494551741,"data":"[2026-12-09 15:05:38] | [2026-12-09 15:05:38]   FD001 timesfm3 full epoch 2 step 120/125 loss 0.0110 elapsed 56s eta 2s\n"}
+,{"stream_name":"stdout","time":1031.33889513,"data":"[2026-12-09 15:05:41] | [2026-12-09 15:05:41] FD001 timesfm3 full epoch 2: train loss 0.0107 val RMSE 25.362 MAE 19.100 (59s)\n"}
+,{"stream_name":"stdout","time":1041.412030998,"data":"[2026-12-09 15:05:51] | [2026-12-09 15:05:51]   FD001 timesfm3 full epoch 3 step 20/125 loss 0.0187 elapsed 9s eta 49s\n"}
+,{"stream_name":"stdout","time":1050.763127481,"data":"[2026-12-09 15:06:01] | [2026-12-09 15:06:01]   FD001 timesfm3 full epoch 3 step 40/125 loss 0.0099 elapsed 19s eta 40s\n"}
+,{"stream_name":"stdout","time":1060.116278768,"data":"[2026-12-09 15:06:10] | [2026-12-09 15:06:10]   FD001 timesfm3 full epoch 3 step 60/125 loss 0.0076 elapsed 28s eta 30s\n"}
+,{"stream_name":"stdout","time":1069.459126002,"data":"[2026-12-09 15:06:19] | [2026-12-09 15:06:19]   FD001 timesfm3 full epoch 3 step 80/125 loss 0.0114 elapsed 37s eta 21s\n"}
+,{"stream_name":"stdout","time":1078.795301988,"data":"[2026-12-09 15:06:29] | [2026-12-09 15:06:29]   FD001 timesfm3 full epoch 3 step 100/125 loss 0.0055 elapsed 47s eta 12s\n"}
+,{"stream_name":"stdout","time":1087.914615693,"data":"[2026-12-09 15:06:38] MONITOR cpu 26% ram 4.7/31.3 GiB | gpu util/mem_used/mem_total/temp = 98, 11167, 15360, 77\n"}
+,{"stream_name":"stdout","time":1087.914658778,"data":"0, 3, 15360, 35\n"}
+,{"stream_name":"stdout","time":1088.130933279,"data":"[2026-12-09 15:06:38] | [2026-12-09 15:06:38]   FD001 timesfm3 full epoch 3 step 120/125 loss 0.0054 elapsed 56s eta 2s\n"}
+,{"stream_name":"stdout","time":1090.961057518,"data":"[2026-12-09 15:06:41] | [2026-12-09 15:06:41] FD001 timesfm3 full epoch 3: train loss 0.0096 val RMSE 27.381 MAE 19.757 (59s)\n"}
+,{"stream_name":"stdout","time":1100.288703849,"data":"[2026-12-09 15:06:50] | [2026-12-09 15:06:50]   FD001 timesfm3 full epoch 4 step 20/125 loss 0.0062 elapsed 9s eta 49s\n"}
+,{"stream_name":"stdout","time":1109.610114645,"data":"[2026-12-09 15:07:00] | [2026-12-09 15:07:00]   FD001 timesfm3 full epoch 4 step 40/125 loss 0.0071 elapsed 19s eta 40s\n"}
+,{"stream_name":"stdout","time":1118.93942936,"data":"[2026-12-09 15:07:09] | [2026-12-09 15:07:09]   FD001 timesfm3 full epoch 4 step 60/125 loss 0.0059 elapsed 28s eta 30s\n"}
+,{"stream_name":"stdout","time":1128.280312352,"data":"[2026-12-09 15:07:18] | [2026-12-09 15:07:18]   FD001 timesfm3 full epoch 4 step 80/125 loss 0.0040 elapsed 37s eta 21s\n"}
+,{"stream_name":"stdout","time":1137.607804063,"data":"[2026-12-09 15:07:28] | [2026-12-09 15:07:28]   FD001 timesfm3 full epoch 4 step 100/125 loss 0.0064 elapsed 47s eta 12s\n"}
+,{"stream_name":"stdout","time":1146.927756572,"data":"[2026-12-09 15:07:37] | [2026-12-09 15:07:37]   FD001 timesfm3 full epoch 4 step 120/125 loss 0.0042 elapsed 56s eta 2s\n"}
+,{"stream_name":"stdout","time":1147.957694165,"data":"[2026-12-09 15:07:38] MONITOR cpu 26% ram 4.7/31.3 GiB | gpu util/mem_used/mem_total/temp = 100, 11167, 15360, 77\n"}
+,{"stream_name":"stdout","time":1147.957730729,"data":"0, 3, 15360, 35\n"}
+,{"stream_name":"stdout","time":1149.753880932,"data":"[2026-12-09 15:07:40] | [2026-12-09 15:07:40] FD001 timesfm3 full epoch 4: train loss 0.0058 val RMSE 26.898 MAE 20.195 (59s)\n"}
+,{"stream_name":"stdout","time":1149.75392478,"data":"[2026-12-09 15:07:40] | [2026-12-09 15:07:40]   early stop after epoch 4\n"}
+,{"stream_name":"stdout","time":1149.758606662,"data":"[2026-12-09 15:07:40] | [2026-12-09 15:07:40] RESULT FD001 timesfm3 full: val RMSE 25.362 MAE 19.100 NASA/engine 18.2 (4.0 min, 4 epochs)\n"}
+,{"stream_name":"stdout","time":1150.759494656,"data":"[2026-12-09 15:07:41] | [2026-12-09 15:07:41] FD002: channels 20, train windows 38064 -\u003e 2000 used, validation endpoints 195\n"}
+,{"stream_name":"stdout","time":1150.976064307,"data":"[2026-12-09 15:07:41] | \n"}
+,{"stream_name":"stdout","time":1151.077361794,"data":"[2026-12-09 15:07:41] | Loading weights:   0%|          | 0/170 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":1151.121332594,"data":"[2026-12-09 15:07:41] | Loading weights:  69%|██████▉   | 117/170 [00:00\u003c00:00, 1156.72it/s]\n"}
+,{"stream_name":"stdout","time":1151.121362874,"data":"[2026-12-09 15:07:41] | Loading weights: 100%|██████████| 170/170 [00:00\u003c00:00, 1170.77it/s]\n"}
+,{"stream_name":"stdout","time":1151.36870211,"data":"[2026-12-09 15:07:41] | [2026-12-09 15:07:41] FD002 chronos2 lora: embedding per window (20, 768)\n"}
+,{"stream_name":"stdout","time":1151.395656678,"data":"[2026-12-09 15:07:41] | [2026-12-09 15:07:41] FD002 chronos2 lora: trainable backbone parameters 1,022,976, head 3,963,393\n"}
+,{"stream_name":"stdout","time":1158.82148553,"data":"[2026-12-09 15:07:49] | [2026-12-09 15:07:49]   FD002 chronos2 lora epoch 1 step 20/125 loss 0.5877 elapsed 7s eta 39s\n"}
+,{"stream_name":"stdout","time":1166.257039723,"data":"[2026-12-09 15:07:56] | [2026-12-09 15:07:56]   FD002 chronos2 lora epoch 1 step 40/125 loss 0.0769 elapsed 15s eta 32s\n"}
+,{"stream_name":"stdout","time":1173.682377432,"data":"[2026-12-09 15:08:04] | [2026-12-09 15:08:04]   FD002 chronos2 lora epoch 1 step 60/125 loss 0.0760 elapsed 22s eta 24s\n"}
+,{"stream_name":"stdout","time":1181.125694172,"data":"[2026-12-09 15:08:11] | [2026-12-09 15:08:11]   FD002 chronos2 lora epoch 1 step 80/125 loss 0.0624 elapsed 30s eta 17s\n"}
+,{"stream_name":"stdout","time":1188.588540376,"data":"[2026-12-09 15:08:19] | [2026-12-09 15:08:19]   FD002 chronos2 lora epoch 1 step 100/125 loss 0.0510 elapsed 37s eta 9s\n"}
+,{"stream_name":"stdout","time":1196.059765669,"data":"[2026-12-09 15:08:26] | [2026-12-09 15:08:26]   FD002 chronos2 lora epoch 1 step 120/125 loss 0.0508 elapsed 45s eta 2s\n"}
+,{"stream_name":"stdout","time":1199.881094373,"data":"[2026-12-09 15:08:30] | [2026-12-09 15:08:30] FD002 chronos2 lora epoch 1: train loss 0.1482 val RMSE 103.660 MAE 90.482 (48s)\n"}
+,{"stream_name":"stdout","time":1207.405311494,"data":"[2026-12-09 15:08:37] | [2026-12-09 15:08:37]   FD002 chronos2 lora epoch 2 step 20/125 loss 0.0759 elapsed 8s eta 39s\n"}
+,{"stream_name":"stdout","time":1208.002631207,"data":"[2026-12-09 15:08:38] MONITOR cpu 26% ram 4.6/31.3 GiB | gpu util/mem_used/mem_total/temp = 99, 9591, 15360, 77\n"}
+,{"stream_name":"stdout","time":1208.002664482,"data":"0, 3, 15360, 35\n"}
+,{"stream_name":"stdout","time":1214.899782689,"data":"[2026-12-09 15:08:45] | [2026-12-09 15:08:45]   FD002 chronos2 lora epoch 2 step 40/125 loss 0.0402 elapsed 15s eta 32s\n"}
+,{"stream_name":"stdout","time":1222.367346075,"data":"[2026-12-09 15:08:52] | [2026-12-09 15:08:52]   FD002 chronos2 lora epoch 2 step 60/125 loss 0.0310 elapsed 22s eta 24s\n"}
+,{"stream_name":"stdout","time":1229.838706117,"data":"[2026-12-09 15:09:00] | [2026-12-09 15:09:00]   FD002 chronos2 lora epoch 2 step 80/125 loss 0.0304 elapsed 30s eta 17s\n"}
+,{"stream_name":"stdout","time":1237.306357598,"data":"[2026-12-09 15:09:07] | [2026-12-09 15:09:07]   FD002 chronos2 lora epoch 2 step 100/125 loss 0.0342 elapsed 37s eta 9s\n"}
+,{"stream_name":"stdout","time":1244.795536587,"data":"[2026-12-09 15:09:15] | [2026-12-09 15:09:15]   FD002 chronos2 lora epoch 2 step 120/125 loss 0.0211 elapsed 45s eta 2s\n"}
+,{"stream_name":"stdout","time":1248.608444459,"data":"[2026-12-09 15:09:19] | [2026-12-09 15:09:19] FD002 chronos2 lora epoch 2: train loss 0.0385 val RMSE 73.797 MAE 63.781 (49s)\n"}
+,{"stream_name":"stdout","time":1256.140409534,"data":"[2026-12-09 15:09:26] | [2026-12-09 15:09:26]   FD002 chronos2 lora epoch 3 step 20/125 loss 0.0515 elapsed 8s eta 39s\n"}
+,{"stream_name":"stdout","time":1263.659302557,"data":"[2026-12-09 15:09:34] | [2026-12-09 15:09:34]   FD002 chronos2 lora epoch 3 step 40/125 loss 0.0257 elapsed 15s eta 32s\n"}
+,{"stream_name":"stdout","time":1268.047933559,"data":"[2026-12-09 15:09:38] MONITOR cpu 26% ram 4.6/31.3 GiB | gpu util/mem_used/mem_total/temp = 98, 9591, 15360, 77\n"}
+,{"stream_name":"stdout","time":1268.047972838,"data":"0, 3, 15360, 35\n"}
+,{"stream_name":"stdout","time":1271.186073387,"data":"[2026-12-09 15:09:41] | [2026-12-09 15:09:41]   FD002 chronos2 lora epoch 3 step 60/125 loss 0.0143 elapsed 23s eta 24s\n"}
+,{"stream_name":"stdout","time":1278.723367418,"data":"[2026-12-09 15:09:49] | [2026-12-09 15:09:49]   FD002 chronos2 lora epoch 3 step 80/125 loss 0.0158 elapsed 30s eta 17s\n"}
+,{"stream_name":"stdout","time":1286.252213011,"data":"[2026-12-09 15:09:56] | [2026-12-09 15:09:56]   FD002 chronos2 lora epoch 3 step 100/125 loss 0.0172 elapsed 38s eta 9s\n"}
+,{"stream_name":"stdout","time":1293.752044996,"data":"[2026-12-09 15:10:04] | [2026-12-09 15:10:04]   FD002 chronos2 lora epoch 3 step 120/125 loss 0.0122 elapsed 45s eta 2s\n"}
+,{"stream_name":"stdout","time":1297.567715713,"data":"[2026-12-09 15:10:08] | [2026-12-09 15:10:08] FD002 chronos2 lora epoch 3: train loss 0.0223 val RMSE 32.573 MAE 23.271 (49s)\n"}
+,{"stream_name":"stdout","time":1305.069795952,"data":"[2026-12-09 15:10:15] | [2026-12-09 15:10:15]   FD002 chronos2 lora epoch 4 step 20/125 loss 0.0106 elapsed 7s eta 39s\n"}
+,{"stream_name":"stdout","time":1312.538143911,"data":"[2026-12-09 15:10:22] | [2026-12-09 15:10:22]   FD002 chronos2 lora epoch 4 step 40/125 loss 0.0153 elapsed 15s eta 32s\n"}
+,{"stream_name":"stdout","time":1320.014879905,"data":"[2026-12-09 15:10:30] | [2026-12-09 15:10:30]   FD002 chronos2 lora epoch 4 step 60/125 loss 0.0146 elapsed 22s eta 24s\n"}
+,{"stream_name":"stdout","time":1327.467846683,"data":"[2026-12-09 15:10:37] | [2026-12-09 15:10:37]   FD002 chronos2 lora epoch 4 step 80/125 loss 0.0106 elapsed 30s eta 17s\n"}
+,{"stream_name":"stdout","time":1328.093079308,"data":"[2026-12-09 15:10:38] MONITOR cpu 26% ram 4.6/31.3 GiB | gpu util/mem_used/mem_total/temp = 99, 9591, 15360, 77\n"}
+,{"stream_name":"stdout","time":1328.093118697,"data":"0, 3, 15360, 35\n"}
+,{"stream_name":"stdout","time":1334.914291819,"data":"[2026-12-09 15:10:45] | [2026-12-09 15:10:45]   FD002 chronos2 lora epoch 4 step 100/125 loss 0.0088 elapsed 37s eta 9s\n"}
+,{"stream_name":"stdout","time":1342.357765509,"data":"[2026-12-09 15:10:52] | [2026-12-09 15:10:52]   FD002 chronos2 lora epoch 4 step 120/125 loss 0.0069 elapsed 45s eta 2s\n"}
+,{"stream_name":"stdout","time":1346.139508847,"data":"[2026-12-09 15:10:56] | [2026-12-09 15:10:56] FD002 chronos2 lora epoch 4: train loss 0.0111 val RMSE 30.043 MAE 21.562 (49s)\n"}
+,{"stream_name":"stdout","time":1346.163572055,"data":"[2026-12-09 15:10:56] | [2026-12-09 15:10:56] RESULT FD002 chronos2 lora: val RMSE 30.043 MAE 21.562 NASA/engine 59.4 (3.3 min, 4 epochs)\n"}
+,{"stream_name":"stdout","time":1346.457653481,"data":"[2026-12-09 15:10:56] | \n"}
+,{"stream_name":"stdout","time":1346.559296936,"data":"[2026-12-09 15:10:57] | Loading weights:   0%|          | 0/170 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":1346.601499935,"data":"[2026-12-09 15:10:57] | Loading weights:  69%|██████▉   | 117/170 [00:00\u003c00:00, 1153.06it/s]\n"}
+,{"stream_name":"stdout","time":1346.601535331,"data":"[2026-12-09 15:10:57] | Loading weights: 100%|██████████| 170/170 [00:00\u003c00:00, 1182.66it/s]\n"}
+,{"stream_name":"stdout","time":1346.650736856,"data":"[2026-12-09 15:10:57] | [2026-12-09 15:10:57] FD002 chronos2 full: embedding per window (20, 768)\n"}
+,{"stream_name":"stdout","time":1346.675311061,"data":"[2026-12-09 15:10:57] | [2026-12-09 15:10:57] FD002 chronos2 full: trainable backbone parameters 119,477,664, head 3,963,393\n"}
+,{"stream_name":"stdout","time":1355.187665965,"data":"[2026-12-09 15:11:05] | [2026-12-09 15:11:05]   FD002 chronos2 full epoch 1 step 20/125 loss 0.5603 elapsed 9s eta 45s\n"}
+,{"stream_name":"stdout","time":1363.692863896,"data":"[2026-12-09 15:11:14] | [2026-12-09 15:11:14]   FD002 chronos2 full epoch 1 step 40/125 loss 0.0453 elapsed 17s eta 36s\n"}
+,{"stream_name":"stdout","time":1372.194491728,"data":"[2026-12-09 15:11:22] | [2026-12-09 15:11:22]   FD002 chronos2 full epoch 1 step 60/125 loss 0.0243 elapsed 26s eta 28s\n"}
+,{"stream_name":"stdout","time":1380.698069566,"data":"[2026-12-09 15:11:31] | [2026-12-09 15:11:31]   FD002 chronos2 full epoch 1 step 80/125 loss 0.0140 elapsed 34s eta 19s\n"}
+,{"stream_name":"stdout","time":1388.137064392,"data":"[2026-12-09 15:11:38] MONITOR cpu 26% ram 4.6/31.3 GiB | gpu util/mem_used/mem_total/temp = 99, 10921, 15360, 77\n"}
+,{"stream_name":"stdout","time":1388.137107332,"data":"0, 3, 15360, 35\n"}
+,{"stream_name":"stdout","time":1389.205298173,"data":"[2026-12-09 15:11:39] | [2026-12-09 15:11:39]   FD002 chronos2 full epoch 1 step 100/125 loss 0.0088 elapsed 43s eta 11s\n"}
+,{"stream_name":"stdout","time":1397.716464018,"data":"[2026-12-09 15:11:48] | [2026-12-09 15:11:48]   FD002 chronos2 full epoch 1 step 120/125 loss 0.0117 elapsed 51s eta 2s\n"}
+,{"stream_name":"stdout","time":1401.477864207,"data":"[2026-12-09 15:11:51] | [2026-12-09 15:11:51] FD002 chronos2 full epoch 1: train loss 0.1067 val RMSE 27.812 MAE 21.221 (55s)\n"}
+,{"stream_name":"stdout","time":1410.143779022,"data":"[2026-12-09 15:12:00] | [2026-12-09 15:12:00]   FD002 chronos2 full epoch 2 step 20/125 loss 0.0105 elapsed 8s eta 45s\n"}
+,{"stream_name":"stdout","time":1418.642833394,"data":"[2026-12-09 15:12:09] | [2026-12-09 15:12:09]   FD002 chronos2 full epoch 2 step 40/125 loss 0.0081 elapsed 17s eta 36s\n"}
+,{"stream_name":"stdout","time":1427.142694107,"data":"[2026-12-09 15:12:17] | [2026-12-09 15:12:17]   FD002 chronos2 full epoch 2 step 60/125 loss 0.0068 elapsed 25s eta 28s\n"}
+,{"stream_name":"stdout","time":1435.641694247,"data":"[2026-12-09 15:12:26] | [2026-12-09 15:12:26]   FD002 chronos2 full epoch 2 step 80/125 loss 0.0090 elapsed 34s eta 19s\n"}
+,{"stream_name":"stdout","time":1444.146142536,"data":"[2026-12-09 15:12:34] | [2026-12-09 15:12:34]   FD002 chronos2 full epoch 2 step 100/125 loss 0.0099 elapsed 42s eta 11s\n"}
+,{"stream_name":"stdout","time":1448.181647664,"data":"[2026-12-09 15:12:38] MONITOR cpu 26% ram 4.6/31.3 GiB | gpu util/mem_used/mem_total/temp = 99, 10921, 15360, 77\n"}
+,{"stream_name":"stdout","time":1448.181678668,"data":"0, 3, 15360, 35\n"}
+,{"stream_name":"stdout","time":1452.658465468,"data":"[2026-12-09 15:12:43] | [2026-12-09 15:12:43]   FD002 chronos2 full epoch 2 step 120/125 loss 0.0068 elapsed 51s eta 2s\n"}
+,{"stream_name":"stdout","time":1456.415606854,"data":"[2026-12-09 15:12:46] | [2026-12-09 15:12:46] FD002 chronos2 full epoch 2: train loss 0.0085 val RMSE 27.533 MAE 20.896 (55s)\n"}
+,{"stream_name":"stdout","time":1465.100832218,"data":"[2026-12-09 15:12:55] | [2026-12-09 15:12:55]   FD002 chronos2 full epoch 3 step 20/125 loss 0.0048 elapsed 9s eta 45s\n"}
+,{"stream_name":"stdout","time":1473.600856236,"data":"[2026-12-09 15:13:04] | [2026-12-09 15:13:04]   FD002 chronos2 full epoch 3 step 40/125 loss 0.0054 elapsed 17s eta 36s\n"}
+,{"stream_name":"stdout","time":1482.100217709,"data":"[2026-12-09 15:13:12] | [2026-12-09 15:13:12]   FD002 chronos2 full epoch 3 step 60/125 loss 0.0064 elapsed 26s eta 28s\n"}
+,{"stream_name":"stdout","time":1490.597394515,"data":"[2026-12-09 15:13:21] | [2026-12-09 15:13:21]   FD002 chronos2 full epoch 3 step 80/125 loss 0.0074 elapsed 34s eta 19s\n"}
+,{"stream_name":"stdout","time":1499.103456334,"data":"[2026-12-09 15:13:29] | [2026-12-09 15:13:29]   FD002 chronos2 full epoch 3 step 100/125 loss 0.0072 elapsed 43s eta 11s\n"}
+,{"stream_name":"stdout","time":1507.608258144,"data":"[2026-12-09 15:13:38] | [2026-12-09 15:13:38]   FD002 chronos2 full epoch 3 step 120/125 loss 0.0077 elapsed 51s eta 2s\n"}
+,{"stream_name":"stdout","time":1508.228413589,"data":"[2026-12-09 15:13:38] MONITOR cpu 26% ram 4.6/31.3 GiB | gpu util/mem_used/mem_total/temp = 99, 10921, 15360, 77\n"}
+,{"stream_name":"stdout","time":1508.228449354,"data":"0, 3, 15360, 35\n"}
+,{"stream_name":"stdout","time":1511.406468045,"data":"[2026-12-09 15:13:41] | [2026-12-09 15:13:41] FD002 chronos2 full epoch 3: train loss 0.0065 val RMSE 28.211 MAE 21.945 (55s)\n"}
+,{"stream_name":"stdout","time":1519.92294703,"data":"[2026-12-09 15:13:50] | [2026-12-09 15:13:50]   FD002 chronos2 full epoch 4 step 20/125 loss 0.0054 elapsed 9s eta 45s\n"}
+,{"stream_name":"stdout","time":1528.433958884,"data":"[2026-12-09 15:13:58] | [2026-12-09 15:13:58]   FD002 chronos2 full epoch 4 step 40/125 loss 0.0073 elapsed 17s eta 36s\n"}
+,{"stream_name":"stdout","time":1536.939365996,"data":"[2026-12-09 15:14:07] | [2026-12-09 15:14:07]   FD002 chronos2 full epoch 4 step 60/125 loss 0.0046 elapsed 26s eta 28s\n"}
+,{"stream_name":"stdout","time":1545.438736501,"data":"[2026-12-09 15:14:15] | [2026-12-09 15:14:15]   FD002 chronos2 full epoch 4 step 80/125 loss 0.0051 elapsed 34s eta 19s\n"}
+,{"stream_name":"stdout","time":1553.942452776,"data":"[2026-12-09 15:14:24] | [2026-12-09 15:14:24]   FD002 chronos2 full epoch 4 step 100/125 loss 0.0052 elapsed 43s eta 11s\n"}
+,{"stream_name":"stdout","time":1562.442061407,"data":"[2026-12-09 15:14:32] | [2026-12-09 15:14:32]   FD002 chronos2 full epoch 4 step 120/125 loss 0.0057 elapsed 51s eta 2s\n"}
+,{"stream_name":"stdout","time":1566.202230741,"data":"[2026-12-09 15:14:36] | [2026-12-09 15:14:36] FD002 chronos2 full epoch 4: train loss 0.0056 val RMSE 29.192 MAE 21.312 (55s)\n"}
+,{"stream_name":"stdout","time":1566.202266795,"data":"[2026-12-09 15:14:36] | [2026-12-09 15:14:36]   early stop after epoch 4\n"}
+,{"stream_name":"stdout","time":1566.20624423,"data":"[2026-12-09 15:14:36] | [2026-12-09 15:14:36] RESULT FD002 chronos2 full: val RMSE 27.533 MAE 20.895 NASA/engine 37.5 (3.7 min, 4 epochs)\n"}
+,{"stream_name":"stdout","time":1566.425739253,"data":"[2026-12-09 15:14:36] | \n"}
+,{"stream_name":"stdout","time":1566.427887741,"data":"[2026-12-09 15:14:36] | Fetching 2 files:   0%|          | 0/2 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":1566.427906143,"data":"[2026-12-09 15:14:36] | Fetching 2 files: 100%|██████████| 2/2 [00:00\u003c00:00, 923.45it/s]\n"}
+,{"stream_name":"stdout","time":1568.270892467,"data":"[2026-12-09 15:14:38] MONITOR cpu 26% ram 4.6/31.3 GiB | gpu util/mem_used/mem_total/temp = 19, 6985, 15360, 75\n"}
+,{"stream_name":"stdout","time":1568.270943097,"data":"0, 3, 15360, 35\n"}
+,{"stream_name":"stdout","time":1568.311371243,"data":"[2026-12-09 15:14:38] | [2026-12-09 15:14:38] FD002 timestral lora: embedding per window (20, 768)\n"}
+,{"stream_name":"stdout","time":1568.338638761,"data":"[2026-12-09 15:14:38] | [2026-12-09 15:14:38] FD002 timestral lora: trainable backbone parameters 1,541,888, head 3,963,393\n"}
+,{"stream_name":"stdout","time":1577.480159049,"data":"[2026-12-09 15:14:47] | [2026-12-09 15:14:47]   FD002 timestral lora epoch 1 step 20/125 loss 0.1551 elapsed 9s eta 48s\n"}
+,{"stream_name":"stdout","time":1586.6296857,"data":"[2026-12-09 15:14:57] | [2026-12-09 15:14:57]   FD002 timestral lora epoch 1 step 40/125 loss 0.0248 elapsed 18s eta 39s\n"}
+,{"stream_name":"stdout","time":1595.829159614,"data":"[2026-12-09 15:15:06] | [2026-12-09 15:15:06]   FD002 timestral lora epoch 1 step 60/125 loss 0.0254 elapsed 27s eta 30s\n"}
+,{"stream_name":"stdout","time":1605.058287978,"data":"[2026-12-09 15:15:15] | [2026-12-09 15:15:15]   FD002 timestral lora epoch 1 step 80/125 loss 0.0198 elapsed 37s eta 21s\n"}
+,{"stream_name":"stdout","time":1614.297478816,"data":"[2026-12-09 15:15:24] | [2026-12-09 15:15:24]   FD002 timestral lora epoch 1 step 100/125 loss 0.0189 elapsed 46s eta 11s\n"}
+,{"stream_name":"stdout","time":1623.484842925,"data":"[2026-12-09 15:15:33] | [2026-12-09 15:15:33]   FD002 timestral lora epoch 1 step 120/125 loss 0.0136 elapsed 55s eta 2s\n"}
+,{"stream_name":"stdout","time":1628.07707381,"data":"[2026-12-09 15:15:38] | [2026-12-09 15:15:38] FD002 timestral lora epoch 1: train loss 0.0419 val RMSE 29.414 MAE 22.888 (60s)\n"}
+,{"stream_name":"stdout","time":1628.315421591,"data":"[2026-12-09 15:15:38] MONITOR cpu 26% ram 4.4/31.3 GiB | gpu util/mem_used/mem_total/temp = 72, 7099, 15360, 77\n"}
+,{"stream_name":"stdout","time":1628.315455276,"data":"0, 3, 15360, 35\n"}
+,{"stream_name":"stdout","time":1637.266033288,"data":"[2026-12-09 15:15:47] | [2026-12-09 15:15:47]   FD002 timestral lora epoch 2 step 20/125 loss 0.0102 elapsed 9s eta 48s\n"}
+,{"stream_name":"stdout","time":1646.380649894,"data":"[2026-12-09 15:15:56] | [2026-12-09 15:15:56]   FD002 timestral lora epoch 2 step 40/125 loss 0.0191 elapsed 18s eta 39s\n"}
+,{"stream_name":"stdout","time":1655.502676575,"data":"[2026-12-09 15:16:05] | [2026-12-09 15:16:05]   FD002 timestral lora epoch 2 step 60/125 loss 0.0158 elapsed 27s eta 30s\n"}
+,{"stream_name":"stdout","time":1664.619984245,"data":"[2026-12-09 15:16:15] | [2026-12-09 15:16:15]   FD002 timestral lora epoch 2 step 80/125 loss 0.0094 elapsed 37s eta 21s\n"}
+,{"stream_name":"stdout","time":1673.736521438,"data":"[2026-12-09 15:16:24] | [2026-12-09 15:16:24]   FD002 timestral lora epoch 2 step 100/125 loss 0.0071 elapsed 46s eta 11s\n"}
+,{"stream_name":"stdout","time":1682.834464655,"data":"[2026-12-09 15:16:33] | [2026-12-09 15:16:33]   FD002 timestral lora epoch 2 step 120/125 loss 0.0078 elapsed 55s eta 2s\n"}
+,{"stream_name":"stdout","time":1687.380621053,"data":"[2026-12-09 15:16:37] | [2026-12-09 15:16:37] FD002 timestral lora epoch 2: train loss 0.0115 val RMSE 33.875 MAE 24.841 (59s)\n"}
+,{"stream_name":"stdout","time":1688.358050512,"data":"[2026-12-09 15:16:38] MONITOR cpu 26% ram 4.4/31.3 GiB | gpu util/mem_used/mem_total/temp = 99, 7099, 15360, 77\n"}
+,{"stream_name":"stdout","time":1688.358101032,"data":"0, 3, 15360, 35\n"}
+,{"stream_name":"stdout","time":1696.490046229,"data":"[2026-12-09 15:16:46] | [2026-12-09 15:16:46]   FD002 timestral lora epoch 3 step 20/125 loss 0.0080 elapsed 9s eta 48s\n"}
+,{"stream_name":"stdout","time":1705.586116623,"data":"[2026-12-09 15:16:56] | [2026-12-09 15:16:56]   FD002 timestral lora epoch 3 step 40/125 loss 0.0064 elapsed 18s eta 39s\n"}
+,{"stream_name":"stdout","time":1714.696788447,"data":"[2026-12-09 15:17:05] | [2026-12-09 15:17:05]   FD002 timestral lora epoch 3 step 60/125 loss 0.0056 elapsed 27s eta 30s\n"}
+,{"stream_name":"stdout","time":1723.792718649,"data":"[2026-12-09 15:17:14] | [2026-12-09 15:17:14]   FD002 timestral lora epoch 3 step 80/125 loss 0.0094 elapsed 36s eta 20s\n"}
+,{"stream_name":"stdout","time":1732.910979502,"data":"[2026-12-09 15:17:23] | [2026-12-09 15:17:23]   FD002 timestral lora epoch 3 step 100/125 loss 0.0088 elapsed 46s eta 11s\n"}
+,{"stream_name":"stdout","time":1742.033410918,"data":"[2026-12-09 15:17:32] | [2026-12-09 15:17:32]   FD002 timestral lora epoch 3 step 120/125 loss 0.0092 elapsed 55s eta 2s\n"}
+,{"stream_name":"stdout","time":1746.58241719,"data":"[2026-12-09 15:17:37] | [2026-12-09 15:17:37] FD002 timestral lora epoch 3: train loss 0.0079 val RMSE 28.819 MAE 23.333 (59s)\n"}
+,{"stream_name":"stdout","time":1748.400660043,"data":"[2026-12-09 15:17:38] MONITOR cpu 26% ram 4.4/31.3 GiB | gpu util/mem_used/mem_total/temp = 98, 7099, 15360, 77\n"}
+,{"stream_name":"stdout","time":1748.400717943,"data":"0, 3, 15360, 35\n"}
+,{"stream_name":"stdout","time":1755.745957641,"data":"[2026-12-09 15:17:46] | [2026-12-09 15:17:46]   FD002 timestral lora epoch 4 step 20/125 loss 0.0069 elapsed 9s eta 48s\n"}
+,{"stream_name":"stdout","time":1764.850622872,"data":"[2026-12-09 15:17:55] | [2026-12-09 15:17:55]   FD002 timestral lora epoch 4 step 40/125 loss 0.0054 elapsed 18s eta 39s\n"}
+,{"stream_name":"stdout","time":1773.959681329,"data":"[2026-12-09 15:18:04] | [2026-12-09 15:18:04]   FD002 timestral lora epoch 4 step 60/125 loss 0.0050 elapsed 27s eta 30s\n"}
+,{"stream_name":"stdout","time":1783.07308751,"data":"[2026-12-09 15:18:13] | [2026-12-09 15:18:13]   FD002 timestral lora epoch 4 step 80/125 loss 0.0063 elapsed 36s eta 21s\n"}
+,{"stream_name":"stdout","time":1792.189965224,"data":"[2026-12-09 15:18:22] | [2026-12-09 15:18:22]   FD002 timestral lora epoch 4 step 100/125 loss 0.0059 elapsed 46s eta 11s\n"}
+,{"stream_name":"stdout","time":1801.329178933,"data":"[2026-12-09 15:18:31] | [2026-12-09 15:18:31]   FD002 timestral lora epoch 4 step 120/125 loss 0.0058 elapsed 55s eta 2s\n"}
+,{"stream_name":"stdout","time":1805.881137531,"data":"[2026-12-09 15:18:36] | [2026-12-09 15:18:36] FD002 timestral lora epoch 4: train loss 0.0058 val RMSE 29.542 MAE 21.189 (59s)\n"}
+,{"stream_name":"stdout","time":1805.886288745,"data":"[2026-12-09 15:18:36] | [2026-12-09 15:18:36] RESULT FD002 timestral lora: val RMSE 28.819 MAE 23.333 NASA/engine 32.4 (4.0 min, 4 epochs)\n"}
+,{"stream_name":"stdout","time":1806.256389933,"data":"[2026-12-09 15:18:36] | \n"}
+,{"stream_name":"stdout","time":1806.258412563,"data":"[2026-12-09 15:18:36] | Fetching 2 files:   0%|          | 0/2 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":1806.258442504,"data":"[2026-12-09 15:18:36] | Fetching 2 files: 100%|██████████| 2/2 [00:00\u003c00:00, 1020.76it/s]\n"}
+,{"stream_name":"stdout","time":1807.655284069,"data":"[2026-12-09 15:18:38] | [2026-12-09 15:18:38] FD002 timestral full: embedding per window (20, 768)\n"}
+,{"stream_name":"stdout","time":1807.680101447,"data":"[2026-12-09 15:18:38] | [2026-12-09 15:18:38] FD002 timestral full: trainable backbone parameters 209,312,256, head 3,963,393\n"}
+,{"stream_name":"stdout","time":1808.44254477,"data":"[2026-12-09 15:18:38] MONITOR cpu 26% ram 3.6/31.3 GiB | gpu util/mem_used/mem_total/temp = 98, 5743, 15360, 76\n"}
+,{"stream_name":"stdout","time":1808.442603776,"data":"0, 3, 15360, 35\n"}
+,{"stream_name":"stdout","time":1818.244622058,"data":"[2026-12-09 15:18:48] | [2026-12-09 15:18:48]   FD002 timestral full epoch 1 step 20/125 loss 0.1930 elapsed 11s eta 55s\n"}
+,{"stream_name":"stdout","time":1828.83334638,"data":"[2026-12-09 15:18:59] | [2026-12-09 15:18:59]   FD002 timestral full epoch 1 step 40/125 loss 0.0240 elapsed 21s eta 45s\n"}
+,{"stream_name":"stdout","time":1839.438047404,"data":"[2026-12-09 15:19:09] | [2026-12-09 15:19:09]   FD002 timestral full epoch 1 step 60/125 loss 0.0328 elapsed 32s eta 34s\n"}
+,{"stream_name":"stdout","time":1850.068373724,"data":"[2026-12-09 15:19:20] | [2026-12-09 15:19:20]   FD002 timestral full epoch 1 step 80/125 loss 0.0306 elapsed 42s eta 24s\n"}
+,{"stream_name":"stdout","time":1860.705633888,"data":"[2026-12-09 15:19:31] | [2026-12-09 15:19:31]   FD002 timestral full epoch 1 step 100/125 loss 0.0225 elapsed 53s eta 13s\n"}
+,{"stream_name":"stdout","time":1868.485544573,"data":"[2026-12-09 15:19:38] MONITOR cpu 26% ram 3.6/31.3 GiB | gpu util/mem_used/mem_total/temp = 99, 5743, 15360, 77\n"}
+,{"stream_name":"stdout","time":1868.485604145,"data":"0, 3, 15360, 35\n"}
+,{"stream_name":"stdout","time":1871.349775748,"data":"[2026-12-09 15:19:41] | [2026-12-09 15:19:41]   FD002 timestral full epoch 1 step 120/125 loss 0.0172 elapsed 64s eta 3s\n"}
+,{"stream_name":"stdout","time":1875.792980336,"data":"[2026-12-09 15:19:46] | [2026-12-09 15:19:46] FD002 timestral full epoch 1: train loss 0.0517 val RMSE 42.322 MAE 31.150 (68s)\n"}
+,{"stream_name":"stdout","time":1886.717660954,"data":"[2026-12-09 15:19:57] | [2026-12-09 15:19:57]   FD002 timestral full epoch 2 step 20/125 loss 0.0234 elapsed 11s eta 56s\n"}
+,{"stream_name":"stdout","time":1897.371616874,"data":"[2026-12-09 15:20:07] | [2026-12-09 15:20:07]   FD002 timestral full epoch 2 step 40/125 loss 0.0123 elapsed 21s eta 45s\n"}
+,{"stream_name":"stdout","time":1908.02624151,"data":"[2026-12-09 15:20:18] | [2026-12-09 15:20:18]   FD002 timestral full epoch 2 step 60/125 loss 0.0108 elapsed 32s eta 35s\n"}
+,{"stream_name":"stdout","time":1918.68817857,"data":"[2026-12-09 15:20:29] | [2026-12-09 15:20:29]   FD002 timestral full epoch 2 step 80/125 loss 0.0142 elapsed 43s eta 24s\n"}
+,{"stream_name":"stdout","time":1928.528472186,"data":"[2026-12-09 15:20:38] MONITOR cpu 26% ram 3.6/31.3 GiB | gpu util/mem_used/mem_total/temp = 99, 5743, 15360, 77\n"}
+,{"stream_name":"stdout","time":1928.528522556,"data":"0, 3, 15360, 35\n"}
+,{"stream_name":"stdout","time":1929.338093113,"data":"[2026-12-09 15:20:39] | [2026-12-09 15:20:39]   FD002 timestral full epoch 2 step 100/125 loss 0.0135 elapsed 53s eta 13s\n"}
+,{"stream_name":"stdout","time":1939.973675638,"data":"[2026-12-09 15:20:50] | [2026-12-09 15:20:50]   FD002 timestral full epoch 2 step 120/125 loss 0.0108 elapsed 64s eta 3s\n"}
+,{"stream_name":"stdout","time":1944.404711455,"data":"[2026-12-09 15:20:54] | [2026-12-09 15:20:54] FD002 timestral full epoch 2: train loss 0.0140 val RMSE 28.119 MAE 21.661 (68s)\n"}
+,{"stream_name":"stdout","time":1955.412201371,"data":"[2026-12-09 15:21:05] | [2026-12-09 15:21:05]   FD002 timestral full epoch 3 step 20/125 loss 0.0070 elapsed 11s eta 56s\n"}
+,{"stream_name":"stdout","time":1966.033361567,"data":"[2026-12-09 15:21:16] | [2026-12-09 15:21:16]   FD002 timestral full epoch 3 step 40/125 loss 0.0078 elapsed 21s eta 45s\n"}
+,{"stream_name":"stdout","time":1976.656687497,"data":"[2026-12-09 15:21:27] | [2026-12-09 15:21:27]   FD002 timestral full epoch 3 step 60/125 loss 0.0082 elapsed 32s eta 35s\n"}
+,{"stream_name":"stdout","time":1987.266292801,"data":"[2026-12-09 15:21:37] | [2026-12-09 15:21:37]   FD002 timestral full epoch 3 step 80/125 loss 0.0084 elapsed 42s eta 24s\n"}
+,{"stream_name":"stdout","time":1988.57250241,"data":"[2026-12-09 15:21:39] MONITOR cpu 26% ram 3.8/31.3 GiB | gpu util/mem_used/mem_total/temp = 99, 5745, 15360, 77\n"}
+,{"stream_name":"stdout","time":1988.572549183,"data":"0, 3, 15360, 35\n"}
+,{"stream_name":"stdout","time":1997.868557537,"data":"[2026-12-09 15:21:48] | [2026-12-09 15:21:48]   FD002 timestral full epoch 3 step 100/125 loss 0.0127 elapsed 53s eta 13s\n"}
+,{"stream_name":"stdout","time":2008.482555315,"data":"[2026-12-09 15:21:58] | [2026-12-09 15:21:58]   FD002 timestral full epoch 3 step 120/125 loss 0.0122 elapsed 64s eta 3s\n"}
+,{"stream_name":"stdout","time":2012.89790119,"data":"[2026-12-09 15:22:03] | [2026-12-09 15:22:03] FD002 timestral full epoch 3: train loss 0.0094 val RMSE 32.931 MAE 28.385 (68s)\n"}
+,{"stream_name":"stdout","time":2023.503749435,"data":"[2026-12-09 15:22:13] | [2026-12-09 15:22:13]   FD002 timestral full epoch 4 step 20/125 loss 0.0090 elapsed 11s eta 56s\n"}
+,{"stream_name":"stdout","time":2034.104587257,"data":"[2026-12-09 15:22:24] | [2026-12-09 15:22:24]   FD002 timestral full epoch 4 step 40/125 loss 0.0059 elapsed 21s eta 45s\n"}
+,{"stream_name":"stdout","time":2044.703260891,"data":"[2026-12-09 15:22:35] | [2026-12-09 15:22:35]   FD002 timestral full epoch 4 step 60/125 loss 0.0054 elapsed 32s eta 34s\n"}
+,{"stream_name":"stdout","time":2048.615192534,"data":"[2026-12-09 15:22:39] MONITOR cpu 26% ram 3.8/31.3 GiB | gpu util/mem_used/mem_total/temp = 99, 5745, 15360, 77\n"}
+,{"stream_name":"stdout","time":2048.615267875,"data":"0, 3, 15360, 35\n"}
+,{"stream_name":"stdout","time":2055.312104254,"data":"[2026-12-09 15:22:45] | [2026-12-09 15:22:45]   FD002 timestral full epoch 4 step 80/125 loss 0.0057 elapsed 42s eta 24s\n"}
+,{"stream_name":"stdout","time":2065.912932658,"data":"[2026-12-09 15:22:56] | [2026-12-09 15:22:56]   FD002 timestral full epoch 4 step 100/125 loss 0.0052 elapsed 53s eta 13s\n"}
+,{"stream_name":"stdout","time":2076.508021254,"data":"[2026-12-09 15:23:06] | [2026-12-09 15:23:06]   FD002 timestral full epoch 4 step 120/125 loss 0.0059 elapsed 64s eta 3s\n"}
+,{"stream_name":"stdout","time":2080.919140088,"data":"[2026-12-09 15:23:11] | [2026-12-09 15:23:11] FD002 timestral full epoch 4: train loss 0.0062 val RMSE 33.217 MAE 23.658 (68s)\n"}
+,{"stream_name":"stdout","time":2080.919171787,"data":"[2026-12-09 15:23:11] | [2026-12-09 15:23:11]   early stop after epoch 4\n"}
+,{"stream_name":"stdout","time":2080.923072887,"data":"[2026-12-09 15:23:11] | [2026-12-09 15:23:11] RESULT FD002 timestral full: val RMSE 28.119 MAE 21.661 NASA/engine 33.2 (4.6 min, 4 epochs)\n"}
+,{"stream_name":"stdout","time":2083.708863231,"data":"[2026-12-09 15:23:14] | [2026-12-09 15:23:14] FD002 timesfm3 lora: embedding per window (20, 1280)\n"}
+,{"stream_name":"stdout","time":2083.751891486,"data":"[2026-12-09 15:23:14] | [2026-12-09 15:23:14] FD002 timesfm3 lora: trainable backbone parameters 2,077,440, head 6,605,313\n"}
+,{"stream_name":"stdout","time":2092.467247646,"data":"[2026-12-09 15:23:22] | [2026-12-09 15:23:22]   FD002 timesfm3 lora epoch 1 step 20/125 loss 0.4140 elapsed 9s eta 46s\n"}
+,{"stream_name":"stdout","time":2101.093338808,"data":"[2026-12-09 15:23:31] | [2026-12-09 15:23:31]   FD002 timesfm3 lora epoch 1 step 40/125 loss 0.0352 elapsed 17s eta 37s\n"}
+,{"stream_name":"stdout","time":2108.65686431,"data":"[2026-12-09 15:23:39] MONITOR cpu 26% ram 3.7/31.3 GiB | gpu util/mem_used/mem_total/temp = 98, 3877, 15360, 77\n"}
+,{"stream_name":"stdout","time":2108.656916231,"data":"0, 3, 15360, 36\n"}
+,{"stream_name":"stdout","time":2109.781603047,"data":"[2026-12-09 15:23:40] | [2026-12-09 15:23:40]   FD002 timesfm3 lora epoch 1 step 60/125 loss 0.0321 elapsed 26s eta 28s\n"}
+,{"stream_name":"stdout","time":2118.454827103,"data":"[2026-12-09 15:23:48] | [2026-12-09 15:23:48]   FD002 timesfm3 lora epoch 1 step 80/125 loss 0.0318 elapsed 35s eta 20s\n"}
+,{"stream_name":"stdout","time":2127.130292069,"data":"[2026-12-09 15:23:57] | [2026-12-09 15:23:57]   FD002 timesfm3 lora epoch 1 step 100/125 loss 0.0240 elapsed 43s eta 11s\n"}
+,{"stream_name":"stdout","time":2135.784515159,"data":"[2026-12-09 15:24:06] | [2026-12-09 15:24:06]   FD002 timesfm3 lora epoch 1 step 120/125 loss 0.0271 elapsed 52s eta 2s\n"}
+,{"stream_name":"stdout","time":2139.798259574,"data":"[2026-12-09 15:24:10] | [2026-12-09 15:24:10] FD002 timesfm3 lora epoch 1: train loss 0.0910 val RMSE 38.599 MAE 30.670 (56s)\n"}
+,{"stream_name":"stdout","time":2148.476294434,"data":"[2026-12-09 15:24:18] | [2026-12-09 15:24:18]   FD002 timesfm3 lora epoch 2 step 20/125 loss 0.0155 elapsed 9s eta 45s\n"}
+,{"stream_name":"stdout","time":2157.11387985,"data":"[2026-12-09 15:24:27] | [2026-12-09 15:24:27]   FD002 timesfm3 lora epoch 2 step 40/125 loss 0.0123 elapsed 17s eta 37s\n"}
+,{"stream_name":"stdout","time":2165.744662707,"data":"[2026-12-09 15:24:36] | [2026-12-09 15:24:36]   FD002 timesfm3 lora epoch 2 step 60/125 loss 0.0166 elapsed 26s eta 28s\n"}
+,{"stream_name":"stdout","time":2168.698492337,"data":"[2026-12-09 15:24:39] MONITOR cpu 26% ram 3.7/31.3 GiB | gpu util/mem_used/mem_total/temp = 100, 3877, 15360, 77\n"}
+,{"stream_name":"stdout","time":2168.698538652,"data":"0, 3, 15360, 35\n"}
+,{"stream_name":"stdout","time":2174.37324432,"data":"[2026-12-09 15:24:44] | [2026-12-09 15:24:44]   FD002 timesfm3 lora epoch 2 step 80/125 loss 0.0125 elapsed 35s eta 19s\n"}
+,{"stream_name":"stdout","time":2183.011558327,"data":"[2026-12-09 15:24:53] | [2026-12-09 15:24:53]   FD002 timesfm3 lora epoch 2 step 100/125 loss 0.0134 elapsed 43s eta 11s\n"}
+,{"stream_name":"stdout","time":2191.631707266,"data":"[2026-12-09 15:25:02] | [2026-12-09 15:25:02]   FD002 timesfm3 lora epoch 2 step 120/125 loss 0.0135 elapsed 52s eta 2s\n"}
+,{"stream_name":"stdout","time":2195.644583561,"data":"[2026-12-09 15:25:06] | [2026-12-09 15:25:06] FD002 timesfm3 lora epoch 2: train loss 0.0138 val RMSE 40.997 MAE 25.427 (56s)\n"}
+,{"stream_name":"stdout","time":2204.28676641,"data":"[2026-12-09 15:25:14] | [2026-12-09 15:25:14]   FD002 timesfm3 lora epoch 3 step 20/125 loss 0.0164 elapsed 9s eta 45s\n"}
+,{"stream_name":"stdout","time":2212.92236623,"data":"[2026-12-09 15:25:23] | [2026-12-09 15:25:23]   FD002 timesfm3 lora epoch 3 step 40/125 loss 0.0086 elapsed 17s eta 37s\n"}
+,{"stream_name":"stdout","time":2221.556016481,"data":"[2026-12-09 15:25:32] | [2026-12-09 15:25:32]   FD002 timesfm3 lora epoch 3 step 60/125 loss 0.0239 elapsed 26s eta 28s\n"}
+,{"stream_name":"stdout","time":2228.739807003,"data":"[2026-12-09 15:25:39] MONITOR cpu 26% ram 3.6/31.3 GiB | gpu util/mem_used/mem_total/temp = 98, 3877, 15360, 77\n"}
+,{"stream_name":"stdout","time":2228.739853898,"data":"0, 3, 15360, 35\n"}
+,{"stream_name":"stdout","time":2230.186852809,"data":"[2026-12-09 15:25:40] | [2026-12-09 15:25:40]   FD002 timesfm3 lora epoch 3 step 80/125 loss 0.0077 elapsed 35s eta 19s\n"}
+,{"stream_name":"stdout","time":2238.807341654,"data":"[2026-12-09 15:25:49] | [2026-12-09 15:25:49]   FD002 timesfm3 lora epoch 3 step 100/125 loss 0.0076 elapsed 43s eta 11s\n"}
+,{"stream_name":"stdout","time":2247.436926936,"data":"[2026-12-09 15:25:57] | [2026-12-09 15:25:57]   FD002 timesfm3 lora epoch 3 step 120/125 loss 0.0071 elapsed 52s eta 2s\n"}
+,{"stream_name":"stdout","time":2251.447629284,"data":"[2026-12-09 15:26:01] | [2026-12-09 15:26:01] FD002 timesfm3 lora epoch 3: train loss 0.0117 val RMSE 30.710 MAE 22.098 (56s)\n"}
+,{"stream_name":"stdout","time":2260.128691953,"data":"[2026-12-09 15:26:10] | [2026-12-09 15:26:10]   FD002 timesfm3 lora epoch 4 step 20/125 loss 0.0066 elapsed 9s eta 45s\n"}
+,{"stream_name":"stdout","time":2268.766036233,"data":"[2026-12-09 15:26:19] | [2026-12-09 15:26:19]   FD002 timesfm3 lora epoch 4 step 40/125 loss 0.0056 elapsed 17s eta 37s\n"}
+,{"stream_name":"stdout","time":2277.420475696,"data":"[2026-12-09 15:26:27] | [2026-12-09 15:26:27]   FD002 timesfm3 lora epoch 4 step 60/125 loss 0.0069 elapsed 26s eta 28s\n"}
+,{"stream_name":"stdout","time":2286.067160887,"data":"[2026-12-09 15:26:36] | [2026-12-09 15:26:36]   FD002 timesfm3 lora epoch 4 step 80/125 loss 0.0071 elapsed 35s eta 19s\n"}
+,{"stream_name":"stdout","time":2288.782317789,"data":"[2026-12-09 15:26:39] MONITOR cpu 26% ram 3.7/31.3 GiB | gpu util/mem_used/mem_total/temp = 100, 3877, 15360, 77\n"}
+,{"stream_name":"stdout","time":2288.782378065,"data":"0, 3, 15360, 36\n"}
+,{"stream_name":"stdout","time":2294.77215723,"data":"[2026-12-09 15:26:45] | [2026-12-09 15:26:45]   FD002 timesfm3 lora epoch 4 step 100/125 loss 0.0052 elapsed 43s eta 11s\n"}
+,{"stream_name":"stdout","time":2303.434283344,"data":"[2026-12-09 15:26:53] | [2026-12-09 15:26:53]   FD002 timesfm3 lora epoch 4 step 120/125 loss 0.0049 elapsed 52s eta 2s\n"}
+,{"stream_name":"stdout","time":2307.475378453,"data":"[2026-12-09 15:26:57] | [2026-12-09 15:26:57] FD002 timesfm3 lora epoch 4: train loss 0.0061 val RMSE 31.062 MAE 22.000 (56s)\n"}
+,{"stream_name":"stdout","time":2307.48234272,"data":"[2026-12-09 15:26:57] | [2026-12-09 15:26:57] RESULT FD002 timesfm3 lora: val RMSE 30.710 MAE 22.098 NASA/engine 64.2 (3.8 min, 4 epochs)\n"}
+,{"stream_name":"stdout","time":2309.960127647,"data":"[2026-12-09 15:27:00] | [2026-12-09 15:27:00] FD002 timesfm3 full: embedding per window (20, 1280)\n"}
+,{"stream_name":"stdout","time":2310.000594129,"data":"[2026-12-09 15:27:00] | [2026-12-09 15:27:00] FD002 timesfm3 full: trainable backbone parameters 330,710,976, head 6,605,313\n"}
+,{"stream_name":"stdout","time":2321.649043182,"data":"[2026-12-09 15:27:12] | [2026-12-09 15:27:12]   FD002 timesfm3 full epoch 1 step 20/125 loss 0.4757 elapsed 12s eta 61s\n"}
+,{"stream_name":"stdout","time":2333.261349418,"data":"[2026-12-09 15:27:23] | [2026-12-09 15:27:23]   FD002 timesfm3 full epoch 1 step 40/125 loss 0.0411 elapsed 23s eta 49s\n"}
+,{"stream_name":"stdout","time":2344.899452449,"data":"[2026-12-09 15:27:35] | [2026-12-09 15:27:35]   FD002 timesfm3 full epoch 1 step 60/125 loss 0.0240 elapsed 35s eta 38s\n"}
+,{"stream_name":"stdout","time":2348.825505582,"data":"[2026-12-09 15:27:39] MONITOR cpu 26% ram 3.6/31.3 GiB | gpu util/mem_used/mem_total/temp = 100, 10045, 15360, 78\n"}
+,{"stream_name":"stdout","time":2348.825548014,"data":"0, 3, 15360, 36\n"}
+,{"stream_name":"stdout","time":2356.553490423,"data":"[2026-12-09 15:27:47] | [2026-12-09 15:27:47]   FD002 timesfm3 full epoch 1 step 80/125 loss 0.0221 elapsed 47s eta 26s\n"}
+,{"stream_name":"stdout","time":2368.20321763,"data":"[2026-12-09 15:27:58] | [2026-12-09 15:27:58]   FD002 timesfm3 full epoch 1 step 100/125 loss 0.0165 elapsed 58s eta 15s\n"}
+,{"stream_name":"stdout","time":2379.828053785,"data":"[2026-12-09 15:28:10] | [2026-12-09 15:28:10]   FD002 timesfm3 full epoch 1 step 120/125 loss 0.0129 elapsed 70s eta 3s\n"}
+,{"stream_name":"stdout","time":2384.439951585,"data":"[2026-12-09 15:28:14] | [2026-12-09 15:28:14] FD002 timesfm3 full epoch 1: train loss 0.0952 val RMSE 41.932 MAE 30.436 (74s)\n"}
+,{"stream_name":"stdout","time":2396.498906436,"data":"[2026-12-09 15:28:26] | [2026-12-09 15:28:26]   FD002 timesfm3 full epoch 2 step 20/125 loss 0.0164 elapsed 12s eta 61s\n"}
+,{"stream_name":"stdout","time":2408.103644893,"data":"[2026-12-09 15:28:38] | [2026-12-09 15:28:38]   FD002 timesfm3 full epoch 2 step 40/125 loss 0.0118 elapsed 23s eta 49s\n"}
+,{"stream_name":"stdout","time":2408.870435594,"data":"[2026-12-09 15:28:39] MONITOR cpu 26% ram 3.7/31.3 GiB | gpu util/mem_used/mem_total/temp = 99, 10045, 15360, 77\n"}
+,{"stream_name":"stdout","time":2408.870476894,"data":"0, 3, 15360, 36\n"}
+,{"stream_name":"stdout","time":2419.708401028,"data":"[2026-12-09 15:28:50] | [2026-12-09 15:28:50]   FD002 timesfm3 full epoch 2 step 60/125 loss 0.0154 elapsed 35s eta 38s\n"}
+,{"stream_name":"stdout","time":2431.302949355,"data":"[2026-12-09 15:29:01] | [2026-12-09 15:29:01]   FD002 timesfm3 full epoch 2 step 80/125 loss 0.0100 elapsed 46s eta 26s\n"}
+,{"stream_name":"stdout","time":2442.906646717,"data":"[2026-12-09 15:29:13] | [2026-12-09 15:29:13]   FD002 timesfm3 full epoch 2 step 100/125 loss 0.0115 elapsed 58s eta 15s\n"}
+,{"stream_name":"stdout","time":2454.492600758,"data":"[2026-12-09 15:29:24] | [2026-12-09 15:29:24]   FD002 timesfm3 full epoch 2 step 120/125 loss 0.0109 elapsed 70s eta 3s\n"}
+,{"stream_name":"stdout","time":2459.100521927,"data":"[2026-12-09 15:29:29] | [2026-12-09 15:29:29] FD002 timesfm3 full epoch 2: train loss 0.0125 val RMSE 36.044 MAE 26.032 (74s)\n"}
+,{"stream_name":"stdout","time":2468.913347725,"data":"[2026-12-09 15:29:39] MONITOR cpu 26% ram 4.8/31.3 GiB | gpu util/mem_used/mem_total/temp = 100, 10045, 15360, 77\n"}
+,{"stream_name":"stdout","time":2468.913393341,"data":"0, 3, 15360, 36\n"}
+,{"stream_name":"stdout","time":2471.483638623,"data":"[2026-12-09 15:29:41] | [2026-12-09 15:29:41]   FD002 timesfm3 full epoch 3 step 20/125 loss 0.0176 elapsed 12s eta 61s\n"}
+,{"stream_name":"stdout","time":2483.102518321,"data":"[2026-12-09 15:29:53] | [2026-12-09 15:29:53]   FD002 timesfm3 full epoch 3 step 40/125 loss 0.0059 elapsed 23s eta 49s\n"}
+,{"stream_name":"stdout","time":2494.723945468,"data":"[2026-12-09 15:30:05] | [2026-12-09 15:30:05]   FD002 timesfm3 full epoch 3 step 60/125 loss 0.0062 elapsed 35s eta 38s\n"}
+,{"stream_name":"stdout","time":2506.341473793,"data":"[2026-12-09 15:30:16] | [2026-12-09 15:30:16]   FD002 timesfm3 full epoch 3 step 80/125 loss 0.0059 elapsed 46s eta 26s\n"}
+,{"stream_name":"stdout","time":2517.966648832,"data":"[2026-12-09 15:30:28] | [2026-12-09 15:30:28]   FD002 timesfm3 full epoch 3 step 100/125 loss 0.0085 elapsed 58s eta 15s\n"}
+,{"stream_name":"stdout","time":2528.966213844,"data":"[2026-12-09 15:30:39] MONITOR cpu 26% ram 4.8/31.3 GiB | gpu util/mem_used/mem_total/temp = 100, 10045, 15360, 77\n"}
+,{"stream_name":"stdout","time":2528.966277345,"data":"0, 3, 15360, 36\n"}
+,{"stream_name":"stdout","time":2529.608357743,"data":"[2026-12-09 15:30:40] | [2026-12-09 15:30:40]   FD002 timesfm3 full epoch 3 step 120/125 loss 0.0069 elapsed 70s eta 3s\n"}
+,{"stream_name":"stdout","time":2534.222274219,"data":"[2026-12-09 15:30:44] | [2026-12-09 15:30:44] FD002 timesfm3 full epoch 3: train loss 0.0085 val RMSE 31.985 MAE 23.598 (74s)\n"}
+,{"stream_name":"stdout","time":2546.311952057,"data":"[2026-12-09 15:30:56] | [2026-12-09 15:30:56]   FD002 timesfm3 full epoch 4 step 20/125 loss 0.0048 elapsed 12s eta 61s\n"}
+,{"stream_name":"stdout","time":2557.939649887,"data":"[2026-12-09 15:31:08] | [2026-12-09 15:31:08]   FD002 timesfm3 full epoch 4 step 40/125 loss 0.0053 elapsed 23s eta 49s\n"}
+,{"stream_name":"stdout","time":2569.585161031,"data":"[2026-12-09 15:31:20] | [2026-12-09 15:31:20]   FD002 timesfm3 full epoch 4 step 60/125 loss 0.0066 elapsed 35s eta 38s\n"}
+,{"stream_name":"stdout","time":2581.222079621,"data":"[2026-12-09 15:31:31] | [2026-12-09 15:31:31]   FD002 timesfm3 full epoch 4 step 80/125 loss 0.0103 elapsed 47s eta 26s\n"}
+,{"stream_name":"stdout","time":2589.008060709,"data":"[2026-12-09 15:31:39] MONITOR cpu 26% ram 4.8/31.3 GiB | gpu util/mem_used/mem_total/temp = 99, 10045, 15360, 77\n"}
+,{"stream_name":"stdout","time":2589.008126414,"data":"0, 3, 15360, 35\n"}
+,{"stream_name":"stdout","time":2592.844384601,"data":"[2026-12-09 15:31:43] | [2026-12-09 15:31:43]   FD002 timesfm3 full epoch 4 step 100/125 loss 0.0078 elapsed 58s eta 15s\n"}
+,{"stream_name":"stdout","time":2604.410668984,"data":"[2026-12-09 15:31:54] | [2026-12-09 15:31:54]   FD002 timesfm3 full epoch 4 step 120/125 loss 0.0061 elapsed 70s eta 3s\n"}
+,{"stream_name":"stdout","time":2608.986380881,"data":"[2026-12-09 15:31:59] | [2026-12-09 15:31:59] FD002 timesfm3 full epoch 4: train loss 0.0067 val RMSE 32.920 MAE 23.440 (74s)\n"}
+,{"stream_name":"stdout","time":2609.070613448,"data":"[2026-12-09 15:31:59] | [2026-12-09 15:31:59] RESULT FD002 timesfm3 full: val RMSE 31.985 MAE 23.598 NASA/engine 66.6 (5.0 min, 4 epochs)\n"}
+,{"stream_name":"stdout","time":2609.157157873,"data":"[2026-12-09 15:31:59] | [2026-12-09 15:31:59] done; results in /kaggle/working/out/foundation_rul_ft_validation.jsonl\n"}
+,{"stream_name":"stdout","time":2610.669320192,"data":"[2026-12-09 15:32:01] exit code 0 after 2511s: python scripts/foundation_rul_ft.py --subsets FD001 FD002 --out /kaggle/working/out\n"}
+,{"stream_name":"stdout","time":2610.669412076,"data":"[2026-12-09 15:32:01] ===== STAGE: collect outputs =====\n"}
+,{"stream_name":"stdout","time":2610.66995765,"data":"[2026-12-09 15:32:01] $ ls -la /kaggle/working/out; cat /kaggle/working/out/foundation_rul_ft_validation.jsonl | cut -c1-260\n"}
+,{"stream_name":"stdout","time":2610.683997558,"data":"[2026-12-09 15:32:01] | total 20\n"}
+,{"stream_name":"stdout","time":2610.684026831,"data":"[2026-12-09 15:32:01] | drwxr-xr-x 2 root root 4096 Dec  9 15:32 .\n"}
+,{"stream_name":"stdout","time":2610.684031915,"data":"[2026-12-09 15:32:01] | drwxr-xr-x 4 root root 4096 Dec  9 14:48 ..\n"}
+,{"stream_name":"stdout","time":2610.684035906,"data":"[2026-12-09 15:32:01] | -rw-r--r-- 1 root root 8955 Dec  9 15:31 foundation_rul_ft_validation.jsonl\n"}
+,{"stream_name":"stdout","time":2610.685620814,"data":"[2026-12-09 15:32:01] | {\"subset\": \"FD001\", \"model\": \"chronos2\", \"mode\": \"lora\", \"head\": \"mlp\", \"n_train\": 2000, \"n_val\": 75, \"trainable_backbone_params\": 1022976, \"epochs_run\": 4, \"minutes\": 2.5, \"status\": \"ok\", \"n\": 75, \"mae\": 21.2722, \"rmse\": 24.7459, \"r2\": 0.7588, \"nasa_score\": 1\n"}
+,{"stream_name":"stdout","time":2610.685640149,"data":"[2026-12-09 15:32:01] | {\"subset\": \"FD001\", \"model\": \"chronos2\", \"mode\": \"full\", \"head\": \"mlp\", \"n_train\": 2000, \"n_val\": 75, \"trainable_backbone_params\": 119477664, \"epochs_run\": 3, \"minutes\": 2.2, \"status\": \"ok\", \"n\": 75, \"mae\": 17.5986, \"rmse\": 23.3678, \"r2\": 0.7849, \"nasa_score\":\n"}
+,{"stream_name":"stdout","time":2610.685646414,"data":"[2026-12-09 15:32:01] | {\"subset\": \"FD001\", \"model\": \"timestral\", \"mode\": \"lora\", \"head\": \"mlp\", \"n_train\": 2000, \"n_val\": 75, \"trainable_backbone_params\": 1541888, \"epochs_run\": 4, \"minutes\": 3.1, \"status\": \"ok\", \"n\": 75, \"mae\": 18.9468, \"rmse\": 25.9834, \"r2\": 0.734, \"nasa_score\": 1\n"}
+,{"stream_name":"stdout","time":2610.685651545,"data":"[2026-12-09 15:32:01] | {\"subset\": \"FD001\", \"model\": \"timestral\", \"mode\": \"full\", \"head\": \"mlp\", \"n_train\": 2000, \"n_val\": 75, \"trainable_backbone_params\": 209312256, \"epochs_run\": 4, \"minutes\": 3.6, \"status\": \"ok\", \"n\": 75, \"mae\": 20.732, \"rmse\": 27.0296, \"r2\": 0.7122, \"nasa_score\":\n"}
+,{"stream_name":"stdout","time":2610.685656784,"data":"[2026-12-09 15:32:01] | {\"subset\": \"FD001\", \"model\": \"timesfm3\", \"mode\": \"lora\", \"head\": \"mlp\", \"n_train\": 2000, \"n_val\": 75, \"trainable_backbone_params\": 2077440, \"epochs_run\": 3, \"minutes\": 2.1, \"status\": \"ok\", \"n\": 75, \"mae\": 21.8384, \"rmse\": 28.6327, \"r2\": 0.677, \"nasa_score\": 30\n"}
+,{"stream_name":"stdout","time":2610.685667429,"data":"[2026-12-09 15:32:01] | {\"subset\": \"FD001\", \"model\": \"timesfm3\", \"mode\": \"full\", \"head\": \"mlp\", \"n_train\": 2000, \"n_val\": 75, \"trainable_backbone_params\": 330710976, \"epochs_run\": 4, \"minutes\": 4.0, \"status\": \"ok\", \"n\": 75, \"mae\": 19.1001, \"rmse\": 25.3624, \"r2\": 0.7466, \"nasa_score\":\n"}
+,{"stream_name":"stdout","time":2610.685671267,"data":"[2026-12-09 15:32:01] | {\"subset\": \"FD002\", \"model\": \"chronos2\", \"mode\": \"lora\", \"head\": \"mlp\", \"n_train\": 2000, \"n_val\": 195, \"trainable_backbone_params\": 1022976, \"epochs_run\": 4, \"minutes\": 3.3, \"status\": \"ok\", \"n\": 195, \"mae\": 21.5624, \"rmse\": 30.043, \"r2\": 0.6518, \"nasa_score\":\n"}
+,{"stream_name":"stdout","time":2610.685690974,"data":"[2026-12-09 15:32:01] | {\"subset\": \"FD002\", \"model\": \"chronos2\", \"mode\": \"full\", \"head\": \"mlp\", \"n_train\": 2000, \"n_val\": 195, \"trainable_backbone_params\": 119477664, \"epochs_run\": 4, \"minutes\": 3.7, \"status\": \"ok\", \"n\": 195, \"mae\": 20.8955, \"rmse\": 27.5326, \"r2\": 0.7075, \"nasa_score\n"}
+,{"stream_name":"stdout","time":2610.685697973,"data":"[2026-12-09 15:32:01] | {\"subset\": \"FD002\", \"model\": \"timestral\", \"mode\": \"lora\", \"head\": \"mlp\", \"n_train\": 2000, \"n_val\": 195, \"trainable_backbone_params\": 1541888, \"epochs_run\": 4, \"minutes\": 4.0, \"status\": \"ok\", \"n\": 195, \"mae\": 23.3327, \"rmse\": 28.8194, \"r2\": 0.6795, \"nasa_score\"\n"}
+,{"stream_name":"stdout","time":2610.685704287,"data":"[2026-12-09 15:32:01] | {\"subset\": \"FD002\", \"model\": \"timestral\", \"mode\": \"full\", \"head\": \"mlp\", \"n_train\": 2000, \"n_val\": 195, \"trainable_backbone_params\": 209312256, \"epochs_run\": 4, \"minutes\": 4.6, \"status\": \"ok\", \"n\": 195, \"mae\": 21.6611, \"rmse\": 28.1187, \"r2\": 0.6949, \"nasa_scor\n"}
+,{"stream_name":"stdout","time":2610.685719051,"data":"[2026-12-09 15:32:01] | {\"subset\": \"FD002\", \"model\": \"timesfm3\", \"mode\": \"lora\", \"head\": \"mlp\", \"n_train\": 2000, \"n_val\": 195, \"trainable_backbone_params\": 2077440, \"epochs_run\": 4, \"minutes\": 3.8, \"status\": \"ok\", \"n\": 195, \"mae\": 22.0984, \"rmse\": 30.7096, \"r2\": 0.6361, \"nasa_score\":\n"}
+,{"stream_name":"stdout","time":2610.685725499,"data":"[2026-12-09 15:32:01] | {\"subset\": \"FD002\", \"model\": \"timesfm3\", \"mode\": \"full\", \"head\": \"mlp\", \"n_train\": 2000, \"n_val\": 195, \"trainable_backbone_params\": 330710976, \"epochs_run\": 4, \"minutes\": 5.0, \"status\": \"ok\", \"n\": 195, \"mae\": 23.5979, \"rmse\": 31.9854, \"r2\": 0.6053, \"nasa_score\n"}
+,{"stream_name":"stdout","time":2610.686045243,"data":"[2026-12-09 15:32:01] exit code 0 after 0s: ls -la /kaggle/working/out; cat /kaggle/working/out/foundation_rul_ft_validation.jsonl | c\n"}
+,{"stream_name":"stdout","time":2610.691042603,"data":"[2026-12-09 15:32:01] exit code: 0\n"}
+,{"stream_name":"stdout","time":2610.691058192,"data":"[2026-12-09 15:32:01] ===== STAGE: done =====\n"}
+,{"stream_name":"stderr","time":2612.912303496,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":2612.912344621,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":2613.17695317,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":2613.176989171,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":2613.995459894,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":2615.067924585,"data":"[NbConvertApp] Writing 282953 bytes to __results__.html\n"}
+]

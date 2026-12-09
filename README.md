@@ -19,7 +19,11 @@ and what is not.
 
 ## Results in one paragraph
 
-On validation engines the Transformer is the best RUL model on all four subsets (RMSE 22.4 on FD001 to 31.2 on FD004). On the official test (frozen models, scored once) that held only for the multi-condition subsets FD002 and FD004 (RMSE 25.1 and 24.8); XGBoost was best on FD001 (14.9) and FD003 (17.0). Per-regime normalisation helps a lot on multi-condition data (FD002 RMSE 27.7 vs 32.7). Unsupervised detectors reach only 0.64 to 0.76 average precision for early warning, and pseudo-labels did not beat using the revealed labels alone (they hurt on FD003 and FD004). Under an operating-condition shift, retraining cuts error on the new engines from 51 to about 29 RMSE; periodic and drift-triggered retraining are equally accurate, and drift-triggered costs more training time. Details and sources: [`docs/results.md`](docs/results.md), [`docs/retraining-results.md`](docs/retraining-results.md).
+On validation engines the Transformer is the best RUL model on all four subsets (RMSE 22.4 on FD001 to 31.2 on FD004). On the official test (frozen models, scored once) that held only for the multi-condition subsets FD002 and FD004 (RMSE 25.1 and 24.8); XGBoost was best on FD001 (14.9) and FD003 (17.0). Per-regime normalisation helps a lot on multi-condition data (FD002 RMSE 27.7 vs 32.7). Unsupervised detectors reach only 0.64 to 0.76 average precision for early warning, and pseudo-labels did not beat using the revealed labels alone (they hurt on FD003 and FD004). Under an operating-condition shift, retraining cuts error on the new engines from 51 to about 29 RMSE; periodic and drift-triggered retraining are equally accurate, and drift-triggered costs more training time. Details and sources: [`docs/results.md`](docs/results.md), [`docs/retraining-results.md`](docs/retraining-results.md), [`docs/foundation-models-rul.md`](docs/foundation-models-rul.md).
+
+## Foundation models vs. our LSTM/Transformer (RUL)
+
+We also tested pretrained time-series foundation models (Timestral 209M, Chronos-2, TimesFM 3.0), frozen, with LoRA and fully fine-tuned, on FD001 and FD002 validation. None beat the Transformer. The best was fully fine-tuned Chronos-2, at 23.37 / 27.53 RMSE against the Transformer's 22.37 / 25.79, and it is about 360 times larger. We keep the Transformer. Full table, setup and caveats: [`docs/foundation-models-rul.md`](docs/foundation-models-rul.md).
 
 ## Quick start
 
