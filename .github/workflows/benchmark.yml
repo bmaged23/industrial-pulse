@@ -1,0 +1,20 @@
+name: Benchmark smoke
+
+# Manual only: the full sync-vs-Kafka benchmark needs the Compose stack and real data, and
+# hosted-runner numbers are NOT comparable to local hardware. This job only proves the
+# benchmark tooling still runs; publish numbers from a documented machine, never from here.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tooling:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked --extra torch --extra serve --extra bench
+      - run: uv run pytest -q tests/unit/test_traces.py tests/integration/test_api.py
