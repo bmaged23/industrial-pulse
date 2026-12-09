@@ -7,15 +7,16 @@ Simulated-data research prototype; RUL is in operating cycles.
 
 | Milestone | Status | Evidence | Notes |
 |---|---|---|---|
-| M0 Foundation | built, Docker unverified | `uv run pytest -q -m "not real_data"` (117 passed + 8 DAG-static/other), ruff, mypy on typed core; workflows `ci.yml`, `security.yml`, `release.yml`, `benchmark.yml` | CI has not run on GitHub (nothing pushed); Docker Desktop not started, so the image and Compose stack are NOT built or run |
+| M0 Foundation | built, Docker unverified | `uv run pytest -q -m "not real_data"` (125 passed, 1 skipped), ruff, mypy on typed core; workflows `ci.yml`, `security.yml`, `release.yml`, `benchmark.yml` | CI runs on GitHub on every push. It failed until 2026-12-09 (one unformatted file; pip-audit on pyarrow 21, pytest 8.4); fixed by formatting and upgrading to pyarrow 23.0.1 / pytest 9. Docker Desktop not started, so the image and Compose stack are NOT built or run |
 | M1 Data foundation | done | `data/manifests/prepare_*.json`, `split_*_seed42.json` | Four subsets parsed and validated |
 | M2 Task 1A tabular | FD001-FD004 validation done | `results/rul/rul-fd00{1,2,3,4}-tabular-*` | Frozen and scored once on the official test 2026-12-09 (`results/rul/FROZEN_FOR_TEST.json`, `test_summary_frozen.csv`) |
-| M3 Task 1B sequence | validation done for FD001-FD004 (Transformer beats LSTM on every subset; FD002 25.8, FD003 24.1, FD004 31.2 RMSE, vs XGBoost 27.7 / 30.6 / 33.6) | `results/rul/rul-fd001-sequence-*`, `results/rul/colab-sequence-gpu/` | FD002-FD004 trained on Colab T4, now local in `results/rul/rul-fd00{2,3,4}-sequence-*`. Official test (2026-12-09): Transformer best on FD002 (25.09) and FD004 (24.80); XGBoost best on FD001 (14.93) and FD003 (16.96); LSTM beats Transformer on FD003 (17.4 vs 19.4). Validation ranking only partly carried over (`docs/results.md`) |
+| M3 Task 1B sequence | validation done for FD001-FD004 (Transformer beats LSTM on every subset; FD002 25.8, FD003 24.1, FD004 31.2 RMSE, vs XGBoost 27.7 / 30.6 / 33.6) | `results/rul/rul-fd001-sequence-*`, `results/rul/colab-sequence-gpu/` | FD002-FD004 trained on Colab T4, now local in `results/rul/rul-fd00{2,3,4}-sequence-*`. Official test (2026-12-09): Transformer best on FD002 (25.09) and FD004 (24.80); XGBoost best on FD001 (14.93) and FD003 (16.96); LSTM beats Transformer on FD003 (17.4 vs 19.4). Validation ranking only partly carried over (`docs/results.md`). Foundation-model check 2026-12-09 (Timestral 209M, Chronos-2, TimesFM 3.0; frozen, LoRA, full; FD001/FD002 validation): none beat the Transformer (best Chronos-2 full 23.37 / 27.53 vs 22.37 / 25.79); Transformer kept, not scored on test (`docs/foundation-models-rul.md`) |
 | M4/M5 Task 2 | FD001-FD004 done (2026-12-09) | `results/anomaly/anomaly-fd00*`, `docs/results.md`, `docs/images/anomaly_pseudo_labels.png` | Pseudo-labels did not help (hurt on FD003/FD004); `metrics.csv` also holds `official_test_terminal` rows; nothing was chosen from them |
 | M6 Task 3 XAI | code + synthetic e2e tests | `industrial-pulse explain` | Not yet run on the real FD001 runs |
 | M7/M8 Task 4 | code + tests; Grafana dashboard JSON, Locust file, trace generator written | `benchmarks/locustfile.py`, `infra/grafana/dashboards/overview.json` | Compose demo, Kafka/sync benchmark and failure scenarios NOT run (need Docker) |
 | M9/M10 Task 5 | code, Airflow DAGs (verified against Airflow 3.0.6 DagBag in a throwaway venv), tests | `configs/mlops/policies.yaml`, `tests/integration/test_retraining*.py` | A/B/C experiment run on real data 2026-12-09 (docs/retraining-results.md; a parity bug found and fixed first); DVC initialised 2026-12-09 (`data/raw.dvc`, `data/processed.dvc`, local cache only, no remote) |
-| M11 Release | workflows written | `.github/workflows/` | README, `docs/results.md` (evidence table), model card, data card written 2026-12-09; MIT LICENSE added 2026-12-09 with approval |
+| M11 Release | private repo pushed, no release yet | `.github/workflows/`, github.com/bmaged23/industrial-pulse (private) | README, `docs/results.md` (evidence table), model card, data card written 2026-12-09; MIT LICENSE added 2026-12-09 with approval; no release tag |
+| M12 Engineer UI | not started (added 2026-12-09) | — | Simple, professional UI for the responsible machine engineer to use all five tasks; heavy work stays in the backend API; access limited to that engineer. Design to be agreed before building |
 
 ## Data facts verified on the real archive
 
@@ -39,8 +40,8 @@ Simulated-data research prototype; RUL is in operating cycles.
   Optuna selection. Official test is only scored by an explicit `evaluate rul --split test`.
 - Final models are fit on the training split only (no train+validation refit); holdout engines are
   reserved for development checks.
-- Kaggle: user asked (2026-12-08) not to run Kaggle GPU notebooks now; Kaggle CPU allowed. Local CPU
-  has been sufficient so far.
+- Compute: laptop for small tests only; Kaggle CPU and GPU (second account) for long runs, with
+  timestamped logs and a resource monitor in every notebook (user, 2026-12-08/09).
 
 ## Changed assumptions (with reasons)
 
@@ -69,4 +70,7 @@ Simulated-data research prototype; RUL is in operating cycles.
 
 - LICENSE: MIT added 2026-12-09 (approved by the user).
 - Google Drive connector (to read the Kaggle API key) failed to connect; not needed so far.
-- Git: first local commits made 2026-12-09 (approved); nothing pushed yet, no remote configured.
+- Git: private repo github.com/bmaged23/industrial-pulse, `main` pushed 2026-12-09 (approved).
+- Security audit: PYSEC-2026-2447 in diskcache 5.6.3 (via DVC, optional mlops extra) has no fixed
+  release; ignored in `security.yml` as an accepted risk until a fix ships.
+- Docker Desktop must be started by the user before M0 image/Compose and M7/M8 can run.

@@ -368,7 +368,14 @@ class Simulator:
                 eta = spent / b * (len(st.batches) - b) if b else float("nan")
                 log.info(
                     "%s %s s%s: batch %d/%d, elapsed %.0fs, eta %.0fs, retrains so far %d",
-                    st.name, policy, st.seed, b + 1, len(st.batches), spent, eta, len(candidates),
+                    st.name,
+                    policy,
+                    st.seed,
+                    b + 1,
+                    len(st.batches),
+                    spent,
+                    eta,
+                    len(candidates),
                 )
             released_before = deployed.release_id
             # 1. prequential prediction with the deployed release (labels not used for decisions)
