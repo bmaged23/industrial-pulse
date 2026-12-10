@@ -9,6 +9,10 @@ COPY --chown=airflow:root pyproject.toml uv.lock README.md /opt/ip/
 COPY --chown=airflow:root src /opt/ip/src
 COPY --chown=airflow:root configs /app/configs
 COPY --chown=airflow:root airflow/dags /opt/airflow/dags
+# The image's default user cannot write to /opt: create the venv directory as root.
+USER root
+RUN mkdir -p /opt/ip-venv && chown airflow:root /opt/ip-venv && chmod 775 /opt/ip-venv
+USER airflow
 # CPU-only PyTorch first (the PyPI default wheel pulls ~2 GB of CUDA libraries).
 RUN python -m venv /opt/ip-venv \
  && /opt/ip-venv/bin/pip install --no-cache-dir "torch>=2.4,<2.9" \

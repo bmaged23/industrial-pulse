@@ -64,8 +64,11 @@ Label definition: y = 1 if true RUL is at most 30 cycles (a proxy, not fault ons
 
 ## Task 3: explanations (FD001)
 
-SHAP, LIME, permutation importance, partial-dependence and autoencoder per-sensor error for the tabular RUL and anomaly models:
-`results/xai/xai-fd001-20261208T010601Z-66735a/` (plots and CSVs).
+Full run on the real FD001 models, 2026-12-10, in `results/xai/xai-fd001-20261210T014059Z-0c4195/`. Details are in [`explanations.md`](explanations.md).
+- **Methods:** TreeSHAP, permutation, PDP/ICE, LIME and autoencoder error for the tabular and anomaly models; Integrated Gradients and occlusion for the served Transformer.
+- **Sensors:** sensor 11 is in every model's top 5, and sensor 15 in all but the autoencoder's.
+- **Recent cycles count most:** the last 5 cycles move the Transformer's prediction most (49 cycles when hidden).
+- **No sensors dropped:** removing any sensors cost more than 2 % RMSE, and importance-ranked subsets did no better than random ones. The earlier run `xai-fd001-20261208T010601Z-66735a` was incomplete and is superseded.
 
 ## Task 5: retraining policies (real C-MAPSS streams)
 
@@ -75,4 +78,4 @@ Source: `results/retraining/retraining-policies-20261209T001122Z-eabc8f/`.
 
 ## Not yet run
 
-Compose demo, Kafka vs synchronous benchmark, failure scenarios (need Docker); CI on GitHub (nothing pushed).
+Compose demo, Kafka vs synchronous benchmark, failure scenarios (need Docker).

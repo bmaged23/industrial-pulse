@@ -129,7 +129,7 @@ def _ig_records(b: ModelBundle, bg: np.ndarray, prediction: dict, n_steps: int =
             self.inner = inner
 
         def forward(self, x, m):
-            return self.inner(x, m) * TARGET_SCALE
+            return self.inner(x.double(), m) * TARGET_SCALE  # serving runs in float64
 
     model = _Cycles(seq.module).eval()
     attrs, deltas = integrated_gradients(model, X, M, bg.astype(np.float32), n_steps=n_steps)

@@ -12,7 +12,7 @@ and what is not.
 | Data fetch, validation, split | `src/industrial_pulse/data/` | `industrial-pulse data fetch`, `data prepare` |
 | RUL models (tabular and LSTM/Transformer) | `src/industrial_pulse/training/` | `industrial-pulse train rul --config configs/rul/...` |
 | Anomaly and pseudo-label study | `training/anomaly_experiment.py` | `industrial-pulse experiment anomaly --config configs/anomaly/...` |
-| Explanations (SHAP, LIME, permutation, PDP) | `src/industrial_pulse/xai/` | `industrial-pulse explain --config configs/xai/default.yaml --rul-run <run>` |
+| Explanations (SHAP, LIME, permutation, PDP, Integrated Gradients, occlusion); results in [`docs/explanations.md`](docs/explanations.md) | `src/industrial_pulse/xai/` | `industrial-pulse explain --config configs/xai/default.yaml --rul-run <run> --seq-run <run>` |
 | Streaming (Kafka, outbox, workers), API, dashboard | `streaming/`, `api/`, `dashboard/` | `docker compose up` (not yet verified) |
 | Engineer console (HTML + HTMX; sign-in, scoped engines, alerts, explanations, retraining with Airflow) | `src/industrial_pulse/web/`, `airflow/dags/ip_engineer_retraining.py` | `http://127.0.0.1:8000/ui/`, see [`docs/engineer-console.md`](docs/engineer-console.md) |
 | Retraining policies, gates, releases, Airflow DAGs | `src/industrial_pulse/mlops/`, `airflow/` | `industrial-pulse experiment retraining --config configs/mlops/policies.yaml` |

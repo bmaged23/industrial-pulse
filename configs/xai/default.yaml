@@ -4,7 +4,7 @@
 name: xai-fd001
 variant: rolling_cap125
 family: lgbm                 # tree model explained with TreeSHAP (fast interventional SHAP)
-sequence_family: lstm
+sequence_family: transformer   # the served model (Task 1 choice)
 seed: 42
 background_size: 100         # training rows only
 explain_per_engine: 40       # validation rows per engine for global explanations

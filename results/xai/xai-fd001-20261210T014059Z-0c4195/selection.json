@@ -1,0 +1,52 @@
+{
+  "rule": "smallest top-k with mean validation RMSE <= full x (1 + 0.02)",
+  "selected": "full",
+  "sensors": [
+    "sensor_02",
+    "sensor_03",
+    "sensor_04",
+    "sensor_06",
+    "sensor_07",
+    "sensor_08",
+    "sensor_09",
+    "sensor_11",
+    "sensor_12",
+    "sensor_13",
+    "sensor_14",
+    "sensor_15",
+    "sensor_17",
+    "sensor_20",
+    "sensor_21"
+  ],
+  "full_sensors": [
+    "sensor_02",
+    "sensor_03",
+    "sensor_04",
+    "sensor_06",
+    "sensor_07",
+    "sensor_08",
+    "sensor_09",
+    "sensor_11",
+    "sensor_12",
+    "sensor_13",
+    "sensor_14",
+    "sensor_15",
+    "sensor_17",
+    "sensor_20",
+    "sensor_21"
+  ],
+  "zero_variance_sensors_dropped_on_train": [
+    "sensor_01",
+    "sensor_05",
+    "sensor_10",
+    "sensor_16",
+    "sensor_18",
+    "sensor_19"
+  ],
+  "sizes_evaluated": [
+    10,
+    5
+  ],
+  "locked_at": "2026-12-10T01:43:34Z",
+  "note": "Selected on validation only; no claim that a physical sensor can be removed."
+}

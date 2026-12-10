@@ -4,6 +4,11 @@ The release stores the weights as a PyTorch checkpoint loaded with `weights_only
 arbitrary unpickling) after its SHA-256 is verified. Inputs are the release's normalised sensors
 over the last `window` cycles, left-padded with a validity mask, exactly as in Task 1 training
 (`features.pipeline.make_windows`). torch is imported lazily so tree-model releases never need it.
+
+Serving runs in float64 (weights are trained and stored in float32). In float32 a CPU math
+library may round the last bit differently depending on memory alignment or the machine, which
+showed up as 1e-5-cycle live/offline differences on CI; in float64 that noise is ~1e-13, far below
+the 1e-5 parity gate, so the gate stays strict and machine-independent.
 """
 
 from __future__ import annotations
@@ -31,7 +36,7 @@ class SequenceRUL:
         channels: list[str],
         window: int,
     ):
-        self.module = module.eval()
+        self.module = module.double().eval()
         self.family = family
         self.params = dict(params)
         self.channels = list(channels)
@@ -43,7 +48,7 @@ class SequenceRUL:
             "family": self.family,
             "params": self.params,
             "n_channels": len(self.channels),
-            "state_dict": self.module.state_dict(),
+            "state_dict": {k: v.float() for k, v in self.module.state_dict().items()},
         }
 
     def save(self, path: Path) -> None:
@@ -89,7 +94,7 @@ class SequenceRUL:
         out = np.empty(len(X), dtype=np.float64)
         with torch.inference_mode():
             for i in range(len(X)):
-                xb = torch.from_numpy(np.ascontiguousarray(X[i : i + 1]))
+                xb = torch.from_numpy(np.ascontiguousarray(X[i : i + 1], dtype=np.float64))
                 mb = torch.from_numpy(np.ascontiguousarray(M[i : i + 1]))
                 out[i] = float(self.module(xb, mb)[0]) * TARGET_SCALE
         return out

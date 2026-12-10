@@ -1,0 +1,428 @@
+{
+  "rul_tree": {
+    "shap_rows": 600,
+    "shap_seconds": 3.7,
+    "additivity_max_abs_error": 0.49267431013664975,
+    "base_value": 86.16939883011678,
+    "local_sample": {
+      "engine_key": "FD001/train/007",
+      "cycle": 259
+    },
+    "top_sensors": [
+      "sensor_04",
+      "sensor_09",
+      "sensor_11",
+      "sensor_15",
+      "sensor_14",
+      "sensor_02",
+      "sensor_21",
+      "sensor_03",
+      "sensor_12",
+      "sensor_08"
+    ]
+  },
+  "permutation_top": [
+    "sensor_04",
+    "sensor_09",
+    "sensor_15",
+    "sensor_11",
+    "sensor_12"
+  ],
+  "pdp_ice": [
+    {
+      "feature": "sensor_04__mean10",
+      "pdp_range_cycles": 10.99152466737793
+    },
+    {
+      "feature": "sensor_04__mean5",
+      "pdp_range_cycles": 7.9345605994069786
+    }
+  ],
+  "lime": {
+    "local_r2_fidelity": [
+      0.5736110003081745,
+      0.5688356126984423,
+      0.584312317363312,
+      0.5747902674423139,
+      0.5608280894266255
+    ],
+    "local_r2_mean": 0.5724754574477736,
+    "top5_jaccard_mean": 0.8,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "anomaly": {
+    "additivity_max_abs_error_logodds": 0.6262319002344068,
+    "output_space": "log-odds (raw margin); probabilities not explained",
+    "validation_ap": 0.9789741101714801,
+    "top_sensors": [
+      "sensor_11",
+      "sensor_15",
+      "sensor_04",
+      "sensor_21",
+      "sensor_12",
+      "sensor_02",
+      "sensor_13",
+      "sensor_03",
+      "sensor_20",
+      "sensor_17"
+    ],
+    "permutation_top": [
+      "sensor_11",
+      "sensor_15",
+      "sensor_02",
+      "sensor_04",
+      "sensor_14"
+    ],
+    "autoencoder_top_ratio": [
+      "sensor_14",
+      "sensor_09",
+      "sensor_11",
+      "sensor_13",
+      "sensor_07"
+    ]
+  },
+  "sequence": {
+    "family": "transformer",
+    "checkpoint": "transformer_seed42.pt",
+    "n_samples": 75,
+    "ig_steps": 64,
+    "ig_seconds": 4.8,
+    "ig_convergence_delta_cycles": {
+      "healthy_mean": 0.012013553987080218,
+      "healthy_max": 0.07200220544192892,
+      "zero_mean": 0.007879974352641728
+    },
+    "spearman_sensor_rank_healthy_vs_zero_baseline": 0.9642857142857141,
+    "spearman_sensor_rank_ig_vs_sensor_occlusion": 0.6107142857142855,
+    "occlusion": {
+      "width_5": {
+        "spans": [
+          [
+            0,
+            5
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            10,
+            15
+          ],
+          [
+            15,
+            20
+          ],
+          [
+            20,
+            25
+          ],
+          [
+            25,
+            30
+          ]
+        ],
+        "mean_abs_change_cycles": [
+          15.763694352159897,
+          12.064510515580574,
+          6.028520564238231,
+          9.625977575778961,
+          27.778164794047672,
+          49.153486589590706
+        ],
+        "ig_window_mass_cycles": [
+          58.420636890478335,
+          28.030339055861926,
+          5.845305010172291,
+          6.114154276684298,
+          35.23609956724739,
+          95.99486559915925
+        ],
+        "spearman_ig_vs_occlusion": 0.942857142857143,
+        "fidelity_top_vs_random_abs_change_cycles": {
+          "top_window_abs_change": 52.72946506738663,
+          "random_window_abs_change": 20.784763619303703
+        }
+      },
+      "width_10": {
+        "spans": [
+          [
+            0,
+            10
+          ],
+          [
+            10,
+            20
+          ],
+          [
+            20,
+            30
+          ]
+        ],
+        "mean_abs_change_cycles": [
+          21.13362396756808,
+          8.617575963338217,
+          56.84855490922928
+        ],
+        "ig_window_mass_cycles": [
+          86.45097594634026,
+          11.95945928685659,
+          131.2309651664067
+        ],
+        "spearman_ig_vs_occlusion": 1.0,
+        "fidelity_top_vs_random_abs_change_cycles": {
+          "top_window_abs_change": 62.23950535058975,
+          "random_window_abs_change": 33.29811617732048
+        }
+      }
+    },
+    "top_sensors_ig": [
+      "sensor_11",
+      "sensor_12",
+      "sensor_13",
+      "sensor_07",
+      "sensor_15"
+    ],
+    "output_space": "RUL cycles (model output x 125, before clipping)"
+  },
+  "feature_selection": {
+    "rule": "smallest top-k with mean validation RMSE <= full x (1 + 0.02)",
+    "selected": "full",
+    "sensors": [
+      "sensor_02",
+      "sensor_03",
+      "sensor_04",
+      "sensor_06",
+      "sensor_07",
+      "sensor_08",
+      "sensor_09",
+      "sensor_11",
+      "sensor_12",
+      "sensor_13",
+      "sensor_14",
+      "sensor_15",
+      "sensor_17",
+      "sensor_20",
+      "sensor_21"
+    ],
+    "full_sensors": [
+      "sensor_02",
+      "sensor_03",
+      "sensor_04",
+      "sensor_06",
+      "sensor_07",
+      "sensor_08",
+      "sensor_09",
+      "sensor_11",
+      "sensor_12",
+      "sensor_13",
+      "sensor_14",
+      "sensor_15",
+      "sensor_17",
+      "sensor_20",
+      "sensor_21"
+    ],
+    "zero_variance_sensors_dropped_on_train": [
+      "sensor_01",
+      "sensor_05",
+      "sensor_10",
+      "sensor_16",
+      "sensor_18",
+      "sensor_19"
+    ],
+    "sizes_evaluated": [
+      10,
+      5
+    ],
+    "locked_at": "2026-12-10T01:43:34Z",
+    "note": "Selected on validation only; no claim that a physical sensor can be removed.",
+    "validation_summary": [
+      {
+        "subset": "full",
+        "n_sensors": 15,
+        "rmse_mean": 25.3888,
+        "rmse_std": 0.2798,
+        "mae_mean": 18.1598,
+        "mae_std": 0.1409,
+        "r2_mean": 0.746,
+        "r2_std": 0.0056,
+        "nasa_score_mean": 1334.1649,
+        "nasa_score_std": 129.6245,
+        "anomaly_val_ap_mean": 0.979,
+        "anomaly_val_ap_std": 0.0,
+        "latency_ms_per_row_mean": 0.0292,
+        "latency_ms_per_row_std": 0.0012,
+        "feature_ms_per_row_mean": 0.0832,
+        "feature_ms_per_row_std": 0.0,
+        "model_bytes_mean": 1223722.6667,
+        "model_bytes_std": 593.5203
+      },
+      {
+        "subset": "top10",
+        "n_sensors": 10,
+        "rmse_mean": 26.1133,
+        "rmse_std": 0.7456,
+        "mae_mean": 18.4033,
+        "mae_std": 0.3422,
+        "r2_mean": 0.7312,
+        "r2_std": 0.0154,
+        "nasa_score_mean": 1559.8726,
+        "nasa_score_std": 223.1116,
+        "anomaly_val_ap_mean": 0.9755,
+        "anomaly_val_ap_std": 0.0,
+        "latency_ms_per_row_mean": 0.028,
+        "latency_ms_per_row_std": 0.001,
+        "feature_ms_per_row_mean": 0.0568,
+        "feature_ms_per_row_std": 0.0,
+        "model_bytes_mean": 1215499.6667,
+        "model_bytes_std": 244.3467
+      },
+      {
+        "subset": "random10_r0",
+        "n_sensors": 10,
+        "rmse_mean": 25.5879,
+        "rmse_std": 0.4266,
+        "mae_mean": 17.9289,
+        "mae_std": 0.1702,
+        "r2_mean": 0.742,
+        "r2_std": 0.0086,
+        "nasa_score_mean": 1957.2343,
+        "nasa_score_std": 448.8803,
+        "anomaly_val_ap_mean": 0.9728,
+        "anomaly_val_ap_std": 0.0,
+        "latency_ms_per_row_mean": 0.0261,
+        "latency_ms_per_row_std": 0.0015,
+        "feature_ms_per_row_mean": 0.0593,
+        "feature_ms_per_row_std": 0.0,
+        "model_bytes_mean": 1210867.0,
+        "model_bytes_std": 815.769
+      },
+      {
+        "subset": "random10_r1",
+        "n_sensors": 10,
+        "rmse_mean": 25.8509,
+        "rmse_std": 0.3447,
+        "mae_mean": 18.2824,
+        "mae_std": 0.0726,
+        "r2_mean": 0.7367,
+        "r2_std": 0.007,
+        "nasa_score_mean": 1472.1985,
+        "nasa_score_std": 101.8314,
+        "anomaly_val_ap_mean": 0.976,
+        "anomaly_val_ap_std": 0.0,
+        "latency_ms_per_row_mean": 0.0332,
+        "latency_ms_per_row_std": 0.011,
+        "feature_ms_per_row_mean": 0.0546,
+        "feature_ms_per_row_std": 0.0,
+        "model_bytes_mean": 1215064.0,
+        "model_bytes_std": 186.0726
+      },
+      {
+        "subset": "random10_r2",
+        "n_sensors": 10,
+        "rmse_mean": 25.6913,
+        "rmse_std": 0.299,
+        "mae_mean": 17.8621,
+        "mae_std": 0.3248,
+        "r2_mean": 0.74,
+        "r2_std": 0.006,
+        "nasa_score_mean": 1514.6026,
+        "nasa_score_std": 56.777,
+        "anomaly_val_ap_mean": 0.9735,
+        "anomaly_val_ap_std": 0.0,
+        "latency_ms_per_row_mean": 0.0267,
+        "latency_ms_per_row_std": 0.0011,
+        "feature_ms_per_row_mean": 0.0583,
+        "feature_ms_per_row_std": 0.0,
+        "model_bytes_mean": 1213614.6667,
+        "model_bytes_std": 354.9962
+      },
+      {
+        "subset": "top5",
+        "n_sensors": 5,
+        "rmse_mean": 27.1745,
+        "rmse_std": 0.0668,
+        "mae_mean": 19.602,
+        "mae_std": 0.1317,
+        "r2_mean": 0.7091,
+        "r2_std": 0.0014,
+        "nasa_score_mean": 1953.5535,
+        "nasa_score_std": 84.5956,
+        "anomaly_val_ap_mean": 0.9712,
+        "anomaly_val_ap_std": 0.0,
+        "latency_ms_per_row_mean": 0.0243,
+        "latency_ms_per_row_std": 0.0006,
+        "feature_ms_per_row_mean": 0.0386,
+        "feature_ms_per_row_std": 0.0,
+        "model_bytes_mean": 1206200.3333,
+        "model_bytes_std": 1001.1715
+      },
+      {
+        "subset": "random5_r0",
+        "n_sensors": 5,
+        "rmse_mean": 28.1499,
+        "rmse_std": 0.2788,
+        "mae_mean": 20.6189,
+        "mae_std": 0.4554,
+        "r2_mean": 0.6878,
+        "r2_std": 0.0062,
+        "nasa_score_mean": 2690.1405,
+        "nasa_score_std": 481.4866,
+        "anomaly_val_ap_mean": 0.9688,
+        "anomaly_val_ap_std": 0.0,
+        "latency_ms_per_row_mean": 0.0261,
+        "latency_ms_per_row_std": 0.0017,
+        "feature_ms_per_row_mean": 0.0366,
+        "feature_ms_per_row_std": 0.0,
+        "model_bytes_mean": 1203508.0,
+        "model_bytes_std": 349.1533
+      },
+      {
+        "subset": "random5_r1",
+        "n_sensors": 5,
+        "rmse_mean": 27.0602,
+        "rmse_std": 0.5581,
+        "mae_mean": 19.2827,
+        "mae_std": 0.6631,
+        "r2_mean": 0.7114,
+        "r2_std": 0.0119,
+        "nasa_score_mean": 1917.6818,
+        "nasa_score_std": 93.4277,
+        "anomaly_val_ap_mean": 0.9492,
+        "anomaly_val_ap_std": 0.0,
+        "latency_ms_per_row_mean": 0.0251,
+        "latency_ms_per_row_std": 0.0017,
+        "feature_ms_per_row_mean": 0.0371,
+        "feature_ms_per_row_std": 0.0,
+        "model_bytes_mean": 1202356.3333,
+        "model_bytes_std": 490.764
+      },
+      {
+        "subset": "random5_r2",
+        "n_sensors": 5,
+        "rmse_mean": 28.0516,
+        "rmse_std": 0.4415,
+        "mae_mean": 20.155,
+        "mae_std": 0.3734,
+        "r2_mean": 0.69,
+        "r2_std": 0.0097,
+        "nasa_score_mean": 2042.4569,
+        "nasa_score_std": 145.0707,
+        "anomaly_val_ap_mean": 0.9644,
+        "anomaly_val_ap_std": 0.0,
+        "latency_ms_per_row_mean": 0.0245,
+        "latency_ms_per_row_std": 0.002,
+        "feature_ms_per_row_mean": 0.0383,
+        "feature_ms_per_row_std": 0.0,
+        "model_bytes_mean": 1198696.0,
+        "model_bytes_std": 924.5696
+      }
+    ]
+  }
+}
