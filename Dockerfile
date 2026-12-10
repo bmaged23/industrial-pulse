@@ -1,7 +1,8 @@
 # syntax=docker/dockerfile:1.7
 # Multi-stage build. Base images are pinned by digest (recorded in docs/release.md).
-#   runtime: API, Kafka worker, outbox, explain worker, replay, dashboard (no torch, no dev tools)
-#   train:   runtime + CPU PyTorch + XAI extras for one-shot training jobs
+#   runtime: API, Kafka worker, outbox, explain worker, replay, dashboard, bootstrap. Includes CPU
+#            PyTorch + captum: the served RUL model is the Task 1 Transformer. No dev tools.
+#   train:   runtime + the full XAI extras (LIME) for one-shot research jobs
 ARG PYTHON_IMAGE=python:3.12.16-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 ARG UV_IMAGE=ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d
 
@@ -16,11 +17,11 @@ WORKDIR /app
 COPY pyproject.toml uv.lock README.md ./
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-dev --no-install-project \
-      --extra serve --extra explain --extra dashboard
+      --extra serve --extra explain --extra dashboard --extra torch
 COPY src ./src
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-dev --no-editable \
-      --extra serve --extra explain --extra dashboard
+      --extra serve --extra explain --extra dashboard --extra torch
 
 FROM builder AS builder-train
 RUN --mount=type=cache,target=/root/.cache/uv \

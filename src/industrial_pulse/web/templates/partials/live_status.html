@@ -1,0 +1,25 @@
+{% if flash %}<div class="alert-box ok" role="status"><span aria-hidden="true">✔</span> {{ flash }}</div>{% endif %}
+{% if error %}<div class="alert-box crit" role="alert"><span aria-hidden="true">✖</span> {{ error }}</div>{% endif %}
+<section class="tiles">
+  {% set names = {"database": "PostgreSQL", "model": "Model release", "broker": "Kafka broker"} %}
+  {% for key in ["broker", "database", "model"] %}{% set v = ready.checks.get(key) %}
+  {% set ok = v == "ok" %}
+  <div class="tile {{ 'ok' if ok else ('muted' if v is none else 'crit') }}">
+    <span class="tile-icon" aria-hidden="true">{{ "✔" if ok else ("–" if v is none else "✖") }}</span>
+    <div><div class="tile-label strong">{{ names[key] }}</div><div class="tile-label">{{ "Healthy" if ok else ("Not configured" if v is none else v) }}</div></div>
+  </div>
+  {% endfor %}
+</section>
+<section class="card">
+  <div class="card-head"><h2>Recent replays</h2><span class="muted small">Serving release <span class="mono">{{ ready.release_id or "none" }}</span></span></div>
+  <table class="table compact">
+    <thead><tr><th>Replay</th><th>Engines</th><th class="num">Events sent</th><th>Status</th><th>Started</th></tr></thead>
+    <tbody>
+    {% for r in replays %}
+      <tr><td class="mono">{{ r.replay_id }}</td><td>{{ r.config.engines }} × {{ r.config.subset }}</td><td class="num">{{ r.events_sent }}</td>
+        <td>{% if r.status == "done" %}<span class="badge ok"><span aria-hidden="true">✔</span> Done</span>{% elif r.status == "running" %}<span class="badge info"><span class="spinner sm" aria-hidden="true"></span> Running</span>{% else %}<span class="badge crit" title="{{ r.note or '' }}"><span aria-hidden="true">✖</span> Failed</span>{% endif %}</td>
+        <td class="muted small">{{ r.created_at.strftime("%d %b %H:%M") if r.created_at else "" }}</td></tr>
+    {% else %}<tr><td colspan="5" class="muted">No replays yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>

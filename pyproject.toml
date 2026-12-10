@@ -23,7 +23,7 @@ dependencies = [
 [project.optional-dependencies]
 torch = ["torch>=2.4,<2.9"]
 xai = ["shap>=0.46,<0.50", "lime>=0.2.0.1,<0.3", "captum>=0.7,<0.9"]
-explain = ["shap>=0.46,<0.50"]
+explain = ["shap>=0.46,<0.50", "captum>=0.7,<0.9"]
 mlops = ["mlflow-skinny>=2.17,<4", "dvc>=3.50,<4"]
 bench = ["locust>=2.32,<3"]
 serve = [
@@ -36,6 +36,8 @@ serve = [
     "redis>=5,<7",
     "prometheus-client>=0.20,<1",
     "httpx>=0.27,<1",
+    "jinja2>=3.1.6,<4",
+    "python-multipart>=0.0.20,<1",
 ]
 dashboard = ["streamlit>=1.38,<2", "httpx>=0.27,<1", "plotly>=5.22,<7"]
 

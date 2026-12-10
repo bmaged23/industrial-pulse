@@ -14,6 +14,7 @@ and what is not.
 | Anomaly and pseudo-label study | `training/anomaly_experiment.py` | `industrial-pulse experiment anomaly --config configs/anomaly/...` |
 | Explanations (SHAP, LIME, permutation, PDP) | `src/industrial_pulse/xai/` | `industrial-pulse explain --config configs/xai/default.yaml --rul-run <run>` |
 | Streaming (Kafka, outbox, workers), API, dashboard | `streaming/`, `api/`, `dashboard/` | `docker compose up` (not yet verified) |
+| Engineer console (HTML + HTMX; sign-in, scoped engines, alerts, explanations, retraining with Airflow) | `src/industrial_pulse/web/`, `airflow/dags/ip_engineer_retraining.py` | `http://127.0.0.1:8000/ui/`, see [`docs/engineer-console.md`](docs/engineer-console.md) |
 | Retraining policies, gates, releases, Airflow DAGs | `src/industrial_pulse/mlops/`, `airflow/` | `industrial-pulse experiment retraining --config configs/mlops/policies.yaml` |
 | CI/CD | `.github/workflows/` | written; has not run on GitHub |
 
@@ -23,7 +24,18 @@ On validation engines the Transformer is the best RUL model on all four subsets 
 
 ## Foundation models vs. our LSTM/Transformer (RUL)
 
-We also tested pretrained time-series foundation models (Timestral 209M, Chronos-2, TimesFM 3.0), frozen, with LoRA and fully fine-tuned, on FD001 and FD002 validation. None beat the Transformer. The best was fully fine-tuned Chronos-2, at 23.37 / 27.53 RMSE against the Transformer's 22.37 / 25.79, and it is about 360 times larger. We keep the Transformer. Full table, setup and caveats: [`docs/foundation-models-rul.md`](docs/foundation-models-rul.md).
+We also tested pretrained time-series foundation models (Timestral 209M, Chronos-2, TimesFM 3.0), frozen, with LoRA and fully fine-tuned, on FD001 and FD002 validation. None beat the Transformer. The best was fully fine-tuned Chronos-2, at 23.37 / 27.53 RMSE against the Transformer's 22.37 / 25.79, and it is about 450 times larger. We keep the Transformer. Full table, setup and caveats: [`docs/foundation-models-rul.md`](docs/foundation-models-rul.md).
+
+## Engineer console
+
+A simple web console for the engineer responsible for a set of engines. It shows remaining life and the
+early-warning score per engine, explains a prediction in plain words, handles alerts and streaming replays,
+and requests retraining. It serves the Task 1 Transformer (validation RMSE 21.8 on FD001), explained with
+Integrated Gradients. Apache Airflow does the retraining, and the engineer approves the result before it
+goes live. It uses sign-in, per-engine access, CSRF protection, a strict CSP and an audit log. Details:
+[`docs/engineer-console.md`](docs/engineer-console.md).
+
+![Engine page](docs/images/console/engine.png)
 
 ## Quick start
 

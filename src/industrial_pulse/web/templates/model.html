@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Model{% endblock %}
+{% block heading %}Model and retraining{% endblock %}
+{% block sub %}The live model, its validation quality, and retraining that Apache Airflow runs and you approve.{% endblock %}
+{% block content %}
+{% if model.error %}
+<div class="alert-box crit" role="alert"><span aria-hidden="true">✖</span> {{ model.error }}</div>
+{% else %}
+{% set v = model.rul.validation or {} %}
+<section class="kpis">
+  <div class="kpi"><span>Live release</span><b class="mono sm">{{ model.release_id }}</b></div>
+  <div class="kpi"><span>Remaining-life model</span><b class="sm">{% set fam = model.rul.family or "" %}{{ {"transformer": "Transformer", "lstm": "LSTM", "gru": "GRU", "lgbm": "LightGBM", "xgb": "XGBoost"}.get(fam, fam) }}{% if model.rul.n_parameters %} <small class="wrap">{{ "%.0f" | format(model.rul.n_parameters / 1000) }}k parameters · {{ model.rul.window }}-cycle window</small>{% endif %}</b></div>
+  <div class="kpi"><span>Validation error (RMSE)</span><b>{{ "%.1f" | format(v.rmse) if v.rmse is defined else "—" }}<small> cycles</small></b></div>
+  <div class="kpi"><span>Engine groups</span><b class="sm">{{ (model.subsets or []) | join(", ") }}</b></div>
+</section>
+{% endif %}
+<section class="card">
+  <div class="card-head"><h2>Request retraining</h2></div>
+  <p class="muted">Airflow trains a candidate in the background and checks it against the live model. Nothing changes until you approve it.</p>
+  <form class="form-row" hx-post="/ui/model/retrain" hx-target="#retraining" hx-swap="innerHTML">
+    <label class="grow">Reason<input name="reason" required minlength="3" maxlength="1000" placeholder="e.g. warning score drifting on engine 7"></label>
+    <button class="btn primary">Request retraining</button>
+  </form>
+</section>
+<div id="retraining">{% include "partials/retraining.html" %}</div>
+{% if not model.error and model.history %}
+<section class="card">
+  <div class="card-head"><h2>Release history</h2></div>
+  <table class="table compact">
+    <thead><tr><th>When</th><th>Action</th><th>Release</th><th>Details</th></tr></thead>
+    <tbody>{% for h in model.history %}<tr><td class="muted small">{{ h.at[:16] | replace("T", " ") }}</td><td>{{ h.action | capitalize }}</td><td class="mono">{{ h.release_id }}</td><td class="muted small">{% if h.detail.approved_by %}approved by {{ h.detail.approved_by }}{% elif h.detail.reason %}{{ h.detail.reason }}{% endif %}</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

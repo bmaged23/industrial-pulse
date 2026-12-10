@@ -1,8 +1,13 @@
 """Paired RUL + anomaly model bundle described by ONE atomic release manifest.
 
-Layout: <releases_dir>/<release_id>/{manifest.json, *.pkl}; <releases_dir>/CURRENT holds the
-active release id and <releases_dir>/HISTORY.json the promotion history used for rollback.
-Every artifact is SHA-256 verified before unpickling; only local trusted artifacts are loaded.
+Layout: <releases_dir>/<release_id>/{manifest.json, *.pkl, rul_model.pt}; <releases_dir>/CURRENT
+holds the active release id and <releases_dir>/HISTORY.json the promotion history used for
+rollback. Every artifact is SHA-256 verified before it is loaded; only local trusted artifacts.
+
+The RUL model takes one of two inputs (manifest `rul.input`):
+- `features` (default): a tree model on the rolling-window feature row of the last cycle;
+- `window`: a sequence model (Transformer/LSTM, `registry.sequence.SequenceRUL`) on the last
+  `rul.window` cycles of normalised sensors.
 """
 
 from __future__ import annotations
@@ -47,13 +52,16 @@ class ModelBundle:
         return self.manifest["release_id"]
 
     @property
+    def rul_input(self) -> str:
+        return str(self.manifest["rul"].get("input", "features"))
+
+    @property
     def history_needed(self) -> int:
         """Cycles of raw history needed to reproduce offline features exactly."""
-        w = max(
-            max(self.rul_pipe.config.windows, default=1),
-            max(self.anom_pipe.config.windows, default=1),
-        )
-        return w + 1
+        anom_w = max(self.anom_pipe.config.windows, default=1)
+        if self.rul_input == "window":  # the RUL pipeline only normalises; no rolling features
+            return max(anom_w + 1, int(self.manifest["rul"]["window"]))
+        return max(max(self.rul_pipe.config.windows, default=1), anom_w) + 1
 
     @classmethod
     def load(cls, directory: Path) -> ModelBundle:
@@ -66,9 +74,22 @@ class ModelBundle:
         rul_pipe = _verified_pickle(
             directory / art["rul_pipeline"]["file"], art["rul_pipeline"]["sha256"]
         )
-        rul_model = _verified_pickle(
-            directory / art["rul_model"]["file"], art["rul_model"]["sha256"]
-        )
+        if m["rul"].get("input", "features") == "window":
+            from industrial_pulse.registry.sequence import SequenceRUL
+
+            try:
+                rul_model = SequenceRUL.load(
+                    directory / art["rul_model"]["file"],
+                    art["rul_model"]["sha256"],
+                    m["rul"]["channels"],
+                    int(m["rul"]["window"]),
+                )
+            except ValueError as exc:
+                raise BundleError(str(exc)) from None
+        else:
+            rul_model = _verified_pickle(
+                directory / art["rul_model"]["file"], art["rul_model"]["sha256"]
+            )
         anom_pipe = _verified_pickle(
             directory / art["anomaly_pipeline"]["file"], art["anomaly_pipeline"]["sha256"]
         )
@@ -89,9 +110,13 @@ class ModelBundle:
             raise BundleError("RUL feature schema hash does not match the manifest")
         if self.anom_pipe.schema()["schema_hash"] != m["anomaly"]["feature_schema_hash"]:
             raise BundleError("Anomaly feature schema hash does not match the manifest")
-        n_rul = getattr(self.rul_model, "n_features_in_", len(self.rul_pipe.feature_names_))
-        if n_rul != len(self.rul_pipe.feature_names_):
-            raise BundleError("RUL model input width differs from the feature pipeline")
+        if self.rul_input == "window":
+            if list(self.rul_model.channels) != list(self.rul_pipe.sensors_):
+                raise BundleError("sequence model channels differ from the pipeline's sensors")
+        else:
+            n_rul = getattr(self.rul_model, "n_features_in_", len(self.rul_pipe.feature_names_))
+            if n_rul != len(self.rul_pipe.feature_names_):
+                raise BundleError("RUL model input width differs from the feature pipeline")
         n_an = getattr(self.anom_model, "n_features_in_", len(self.anom_pipe.feature_names_))
         if n_an != len(self.anom_pipe.feature_names_):
             raise BundleError("Anomaly model input width differs from the feature pipeline")
@@ -120,15 +145,23 @@ class ModelBundle:
                 "snapshot": None,
             }
         tail = history.iloc[-self.history_needed :]
-        rf = self.rul_pipe.transform(tail).iloc[[-1]]
         af = self.anom_pipe.transform(tail).iloc[[-1]]
-        x_rul = rf[self.rul_pipe.feature_names_].to_numpy(np.float32)
         x_an = self.anom_scaler.transform(af[self.anom_pipe.feature_names_].to_numpy())
-        rul = float(np.clip(self.rul_model.predict(x_rul)[0], 0, None))
         score = float(self.anom_model.predict_proba(x_an)[0, 1])
-        snapshot = {
-            f: float(v) for f, v in zip(self.rul_pipe.feature_names_, x_rul[0], strict=True)
-        }
+        snapshot: dict[str, Any]
+        if self.rul_input == "window":
+            last = tail.sort_values("cycle", kind="stable").iloc[[-1]][["engine_key", "cycle"]]
+            X, M, _ = self.rul_model.windows(self.rul_pipe, tail, last)
+            rul = float(self.rul_model.predict_windows(X, M)[0])
+            # The exact model input, so the explanation worker can attribute it later.
+            snapshot = {"window": X[0].tolist(), "mask": M[0].tolist()}
+        else:
+            rf = self.rul_pipe.transform(tail).iloc[[-1]]
+            x_rul = rf[self.rul_pipe.feature_names_].to_numpy(np.float32)
+            rul = float(np.clip(self.rul_model.predict(x_rul)[0], 0, None))
+            snapshot = {
+                f: float(v) for f, v in zip(self.rul_pipe.feature_names_, x_rul[0], strict=True)
+            }
         return {
             **out,
             "status": "ok",
@@ -138,16 +171,27 @@ class ModelBundle:
         }
 
     def predict_frame(self, frame: pd.DataFrame) -> pd.DataFrame:
-        """Offline batch path over full trajectories (used for parity checks)."""
-        rf = self.rul_pipe.transform(frame)
+        """Offline batch path over full trajectories (used for parity checks and metrics)."""
         af = self.anom_pipe.transform(frame)
-        rul = np.clip(
-            self.rul_model.predict(rf[self.rul_pipe.feature_names_].to_numpy(np.float32)), 0, None
-        )
         score = self.anom_model.predict_proba(
             self.anom_scaler.transform(af[self.anom_pipe.feature_names_].to_numpy())
         )[:, 1]
-        return rf[["engine_key", "cycle", "history_len"]].assign(rul_pred=rul, anomaly_score=score)
+        out = af[["engine_key", "cycle", "history_len"]].assign(anomaly_score=score)
+        if self.rul_input == "window":
+            X, M, ends = self.rul_model.windows(self.rul_pipe, frame)
+            rul_df = ends[["engine_key", "cycle"]].assign(
+                rul_pred=self.rul_model.predict_windows(X, M)
+            )
+            merged = out.merge(rul_df, on=["engine_key", "cycle"], how="left", validate="1:1")
+            merged.index = out.index
+            return merged[["engine_key", "cycle", "history_len", "rul_pred", "anomaly_score"]]
+        rf = self.rul_pipe.transform(frame)
+        rul = np.clip(
+            self.rul_model.predict(rf[self.rul_pipe.feature_names_].to_numpy(np.float32)), 0, None
+        )
+        return out.assign(rul_pred=rul)[
+            ["engine_key", "cycle", "history_len", "rul_pred", "anomaly_score"]
+        ]
 
 
 def event_rows_to_frame(engine_key: str, subset: str, rows: list[dict[str, Any]]) -> pd.DataFrame:
@@ -205,3 +249,36 @@ def rollback(releases_dir: Path, reason: str) -> str:
         raise BundleError("No previous release to roll back to")
     set_current(releases_dir, prev, "rollback", {"from": cur, "reason": reason})
     return prev
+
+
+class ReleaseWatcher:
+    """Hot-reload: follow the CURRENT pointer so a release promoted elsewhere (Airflow, CLI) is
+    served without a restart. `check` is cheap (one small file read, at most every `interval_s`);
+    a release that fails to load is logged and the old one stays live."""
+
+    def __init__(self, releases_dir: Path, current_id: str | None, interval_s: float = 10.0):
+        self.releases_dir = Path(releases_dir)
+        self.current_id = current_id
+        self.interval_s = interval_s
+        self._next = 0.0
+
+    def check(self, now: float | None = None) -> ModelBundle | None:
+        import time
+
+        now = time.monotonic() if now is None else now
+        if now < self._next:
+            return None
+        self._next = now + self.interval_s
+        rid = current_release(self.releases_dir)
+        if not rid or rid == self.current_id:
+            return None
+        try:
+            bundle = ModelBundle.load(self.releases_dir / rid)
+        except Exception as exc:  # keep serving the old release
+            import logging
+
+            logging.getLogger(__name__).error("release %s failed to load: %s", rid, exc)
+            self.current_id = rid  # do not retry a broken release every tick
+            return None
+        self.current_id = rid
+        return bundle

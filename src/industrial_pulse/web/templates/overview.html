@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block heading %}Fleet overview{% endblock %}
+{% block sub %}Remaining life and early-warning status of your engines, updated live from the Kafka stream.{% endblock %}
+{% block content %}
+<div hx-get="/ui/partials/fleet" hx-trigger="every 5s" hx-swap="innerHTML">
+  {% include "partials/fleet.html" %}
+</div>
+{% endblock %}

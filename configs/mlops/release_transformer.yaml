@@ -1,0 +1,36 @@
+# Served release: the Task 1 Transformer (the model chosen after evaluating tabular, LSTM,
+# Transformer and three foundation models; see docs/results.md, docs/foundation-models-rul.md).
+# Trained at build time with the FIXED hyperparameters that Optuna selected for FD001 in run
+# rul-fd001-sequence-20261207T235307Z-233875 (no tuning here). Same split, window, target cap,
+# normalisation and early stopping on the validation engines as that run. CPU, ~2-4 minutes.
+# Also the recipe Airflow uses for retraining candidates from the engineer console.
+subsets: [FD001]
+split_file: manifests/split_FD001-FD002-FD003-FD004_seed42.json
+seed: 42
+min_history: 5
+rul:
+  train_sequence: true
+  family: transformer
+  window: 30
+  target_cap: 125
+  features: {normalization: global}
+  params: {lr: 0.0002879775265707035, batch_size: 64, dropout: 0.26616382277289796,
+           weight_decay: 7.742116473996259e-05, d_model: 128, heads: 4, layers: 2}
+  params_source: optuna best of 8 trials, run rul-fd001-sequence-20261207T235307Z-233875
+  max_epochs: 30
+  patience: 5
+  n_threads: 4
+anomaly:
+  horizon: 30
+  warning_max_fpr: 0.05
+  critical_max_fpr: 0.01
+  features: {normalization: global, windows: [10, 30], stats: [mean, std, slope], include_settings: false}
+  params: {n_estimators: 300, learning_rate: 0.05, num_leaves: 31}
+alert_policy:
+  version: alert-policy-v1
+  warning_rul: 50
+  critical_rul: 20
+  persistence: 3
+  recovery: 3
+  rul_hysteresis: 5
+  cooldown_cycles: 10

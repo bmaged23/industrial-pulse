@@ -1,0 +1,154 @@
+"""HTML/HTMX engineer console (M12): sign-in, cookie + CSRF protection, security headers,
+engine scoping and the alert / retraining actions, on SQLite with a SYNTHETIC release."""
+
+import re
+
+import pytest
+
+from industrial_pulse.api import retrain
+from tests.integration.test_engineer_ui_api import PW, _feed, env  # noqa: F401  (fixture)
+
+
+@pytest.fixture
+def web(env, monkeypatch):  # noqa: F811
+    monkeypatch.setenv("COOKIE_SECURE", "0")  # TestClient speaks plain http
+    return env
+
+
+def _sign_in(c, user="eng1", pw=PW):
+    r = c.post("/ui/login", data={"username": user, "password": pw}, follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/ui/"
+    cookie = r.headers["set-cookie"]
+    assert "HttpOnly" in cookie and "SameSite=strict" in cookie.replace("Strict", "strict")
+    page = c.get("/ui/")
+    token = re.search(r'name="csrf" value="([0-9a-f]{64})"', page.text).group(1)
+    return page, {"X-CSRF-Token": token, "HX-Request": "true"}
+
+
+def test_pages_require_sign_in(web):
+    c, *_ = web
+    for path in ["/ui/", "/ui/alerts", "/ui/live", "/ui/model", "/ui/activity"]:
+        r = c.get(path, follow_redirects=False)
+        assert r.status_code == 303 and r.headers["location"] == "/ui/login", path
+    frag = c.get("/ui/partials/fleet", headers={"HX-Request": "true"})
+    assert frag.headers.get("HX-Redirect") == "/ui/login"
+    assert c.get("/", follow_redirects=False).headers["location"] == "/ui/"
+
+
+def test_login_page_and_bad_password(web):
+    c, *_ = web
+    page = c.get("/ui/login")
+    assert page.status_code == 200 and "Engine health console" in page.text
+    csp = page.headers["content-security-policy"]
+    assert "script-src 'self'" in csp and "frame-ancestors 'none'" in csp
+    assert page.headers["x-frame-options"] == "DENY"
+    bad = c.post("/ui/login", data={"username": "eng1", "password": "nope-nope-nope"})
+    assert bad.status_code == 401 and "invalid username or password" in bad.text
+    assert "set-cookie" not in bad.headers
+
+
+def test_no_inline_script_or_style(web):
+    c, _, df, engines, *_ = web
+    _feed(c, df, engines[0])
+    _sign_in(c)
+    for path in ["/ui/", f"/ui/engines/{engines[0]}", "/ui/alerts", "/ui/model", "/ui/activity"]:
+        html = c.get(path).text
+        assert not re.search(r"<script(?![^>]*\bsrc=)", html), path  # only external scripts
+        assert " style=" not in html and "<style" not in html, path  # CSP style-src 'self'
+
+
+def test_overview_is_scoped_and_engine_page_renders(web):
+    c, _, df, engines, *_ = web
+    _feed(c, df, engines[0])
+    _feed(c, df, engines[1])
+    page, _ = _sign_in(c)
+    assert engines[0] in page.text and engines[1] not in page.text
+    assert "Engineer One" in page.text
+    eng = c.get(f"/ui/engines/{engines[0]}")
+    assert eng.status_code == 200 and 'data-chart="line"' in eng.text
+    assert "Remaining life" in eng.text and "Early-warning score" in eng.text
+    assert c.get(f"/ui/engines/{engines[1]}").status_code == 404  # not this engineer's engine
+
+
+def test_ack_needs_csrf_and_is_audited(web):
+    c, _, df, engines, *_ = web
+    _feed(c, df, engines[0])
+    _, hx = _sign_in(c)
+    page = c.get("/ui/alerts")
+    alert_id = re.search(r'hx-post="/ui/alerts/([^/]+)/ack"', page.text).group(1)
+    no_csrf = c.post(f"/ui/alerts/{alert_id}/ack", data={"note": "x"})
+    assert no_csrf.status_code == 403
+    ok = c.post(f"/ui/alerts/{alert_id}/ack", data={"note": "inspection booked"}, headers=hx)
+    assert ok.status_code == 200 and "Alert acknowledged" in ok.text
+    activity = c.get("/ui/activity").text
+    assert "Acknowledged alert" in activity and "inspection booked" in activity
+
+
+def test_retraining_flow_in_the_console(web, monkeypatch):
+    c, state, _, _, releases, calls = web
+    from industrial_pulse.mlops.gates import GateConfig
+
+    monkeypatch.setattr(
+        retrain,
+        "GateConfig",
+        lambda: GateConfig(
+            max_old_degradation=10, max_nasa_regression=10, max_recall_drop=1, max_latency_ratio=1e3
+        ),
+    )
+    _, hx = _sign_in(c)
+    r = c.post("/ui/model/retrain", data={"reason": "warning score drift"}, headers=hx)
+    assert "Airflow is training a candidate" in r.text and calls[-1][0] == "ip_engineer_retraining"
+    assert 'hx-trigger="every 4s"' in r.text  # polls while Airflow works
+    rid = calls[-1][1]["request_id"]
+    retrain.build_and_gate(state.db, rid, releases)
+    page = c.get("/ui/model").text
+    assert "Waiting for your approval" in page and "Approve and go live" in page
+    assert page.count("✔</span> Pass") == 7
+    d = c.post(f"/ui/model/retrain/{rid}/decision", data={"decision": "approve"}, headers=hx)
+    assert "Airflow is putting the new model live" in d.text
+    assert calls[-1][0] == "ip_engineer_promotion"
+
+
+def test_logout_clears_session(web):
+    c, *_ = web
+    page, hx = _sign_in(c)
+    r = c.post("/ui/logout", data={"csrf": hx["X-CSRF-Token"]}, follow_redirects=False)
+    assert r.status_code == 303
+    c.cookies.clear()
+    assert c.get("/ui/", follow_redirects=False).status_code == 303
+
+
+def test_dead_airflow_run_is_marked_failed_and_polling_stops(web, monkeypatch):
+    c, state, *_ = web
+    _, hx = _sign_in(c)
+    c.post("/ui/model/retrain", data={"reason": "drift"}, headers=hx)
+    asked = []
+
+    def run_state(dag_id, run_id):
+        asked.append((dag_id, run_id))
+        return "running"
+
+    monkeypatch.setattr(retrain, "dag_run_state", run_state)
+    monkeypatch.setattr(retrain, "_last_reconcile", 0.0)
+    assert 'hx-trigger="every 4s"' in c.get("/ui/partials/retraining").text  # still running
+    assert asked == [("ip_engineer_retraining", "run-1")]
+
+    monkeypatch.setattr(retrain, "dag_run_state", lambda d, r: "failed")
+    monkeypatch.setattr(retrain, "_last_reconcile", 0.0)
+    frag = c.get("/ui/partials/retraining").text
+    assert "Failed" in frag and "live model is unchanged" in frag
+    assert 'hx-trigger="every 4s"' not in frag  # no endless polling
+
+
+def test_reconcile_leaves_rows_alone_when_airflow_is_down(web, monkeypatch):
+    c, state, *_ = web
+    _, hx = _sign_in(c)
+    c.post("/ui/model/retrain", data={"reason": "drift"}, headers=hx)
+
+    def down(d, r):
+        raise retrain.AirflowError("Airflow unreachable: ConnectError")
+
+    monkeypatch.setattr(retrain, "dag_run_state", down)
+    monkeypatch.setattr(retrain, "_last_reconcile", 0.0)
+    assert retrain.reconcile(state.db) == 0
+    assert "Queued in Airflow" in c.get("/ui/partials/retraining").text

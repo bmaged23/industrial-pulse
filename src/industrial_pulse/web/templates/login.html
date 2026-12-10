@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · IndustrialPulse</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <div class="brand big">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#257de0"/><path d="M5 17h5l3-7 5 13 3-6h6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Industrial<b>Pulse</b></span>
+    </div>
+    <h1>Engine health console</h1>
+    <p class="sub">Sign in with the account assigned to your machines.</p>
+    {% if error %}<div class="alert-box crit" role="alert"><span aria-hidden="true">✖</span> {{ error }}</div>{% endif %}
+    <form method="post" action="/ui/login" class="stack">
+      <label>Username<input name="username" autocomplete="username" required autofocus value="{{ username or '' }}"></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="btn primary wide">Sign in</button>
+    </form>
+    <p class="fine">Access is limited to the responsible engineer. Every action is recorded.</p>
+  </main>
+</body>
+</html>

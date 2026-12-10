@@ -273,7 +273,7 @@ def stream_worker(
     """Kafka consumer: stateful inference, durable writes, then offset commit."""
     import os
 
-    from industrial_pulse.registry.bundle import ModelBundle, current_release
+    from industrial_pulse.registry.bundle import ModelBundle, ReleaseWatcher, current_release
     from industrial_pulse.streaming.events import TOPICS
     from industrial_pulse.streaming.kafka_io import consumer, producer, run_worker
     from industrial_pulse.streaming.processor import StreamProcessor
@@ -299,6 +299,7 @@ def stream_worker(
         producer(boot),
         max_messages=max_messages,
         idle_timeout=idle_timeout,
+        watcher=ReleaseWatcher(rdir, rid),
     )
     typer.echo(json.dumps(stats))
 
@@ -411,3 +412,52 @@ def mlops_step(
         load_config(config), data_root or data_dir(), _mlops_base(base_dir), step, run_id, reason
     )
     typer.echo(json.dumps({k: v for k, v in res.items() if k != "pool"}, default=str))
+
+
+# ---------------------------------------------------------------- M12: engineer accounts
+users_app = typer.Typer(no_args_is_help=True, help="Engineer accounts for the UI (admin only)")
+app.add_typer(users_app, name="users")
+
+
+@users_app.command("add")
+def users_add(
+    username: str = typer.Option(..., help="login name"),
+    name: str = typer.Option(..., help="display name"),
+    engines: list[str] = typer.Option(
+        [], "--engine", help="engine-key pattern this engineer is responsible for, e.g. FD001/*"
+    ),
+    role: str = typer.Option("engineer", help="engineer | admin"),
+    password: str = typer.Option(
+        ..., prompt=True, hide_input=True, confirmation_prompt=True, help="at least 10 characters"
+    ),
+) -> None:
+    """Create an account. The password is prompted (hidden) and stored only as a scrypt hash."""
+    from industrial_pulse.api.security import create_user
+
+    create_user(_db(), username, password, name, engines, role)
+    typer.echo(f"created {role} {username!r} for engines {engines or ['*']}")
+
+
+@users_app.command("set-password")
+def users_set_password(
+    username: str = typer.Option(...),
+    password: str = typer.Option(..., prompt=True, hide_input=True, confirmation_prompt=True),
+) -> None:
+    """Reset a password; signs the user out everywhere."""
+    from industrial_pulse.api.security import set_password
+
+    set_password(_db(), username, password)
+    typer.echo(f"password reset for {username!r}")
+
+
+@users_app.command("list")
+def users_list() -> None:
+    from sqlalchemy import select
+
+    from industrial_pulse.storage import schema as t
+
+    with _db().connect() as c:
+        for r in c.execute(
+            select(t.users.c.username, t.users.c.role, t.users.c.engines, t.users.c.active)
+        ):
+            typer.echo(f"{r.username:20s} {r.role:9s} active={r.active} engines={r.engines}")

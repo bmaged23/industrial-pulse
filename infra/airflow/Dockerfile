@@ -1,10 +1,18 @@
-# Airflow image with the IndustrialPulse package installed (the DAGs import it inside tasks).
-# Build context = repository root:  docker build -f infra/airflow/Dockerfile .
-# NOT yet built or run in this repository's CI: the DAGs themselves are verified against
-# apache-airflow 3.0.6 by tests/unit/test_airflow_dags.py (DagBag), not this image.
+# Airflow image for IndustrialPulse. Build context = repository root:
+#   docker build -f infra/airflow/Dockerfile .
+# Airflow 3.0.6 pins SQLAlchemy 1.4 / pandas 2.1 / pyarrow 18, while the application needs
+# SQLAlchemy 2 / pandas >= 2.2 / pyarrow 23. So the application gets its OWN virtualenv
+# (/opt/ip-venv) and the engineer DAG tasks run there via @task.external_python; Airflow's own
+# interpreter only gets the package without dependencies, for the small DAG helper module.
 FROM apache/airflow:3.0.6-python3.12
 COPY --chown=airflow:root pyproject.toml uv.lock README.md /opt/ip/
 COPY --chown=airflow:root src /opt/ip/src
 COPY --chown=airflow:root configs /app/configs
 COPY --chown=airflow:root airflow/dags /opt/airflow/dags
-RUN pip install --no-cache-dir "/opt/ip[mlops,xai]"
+# CPU-only PyTorch first (the PyPI default wheel pulls ~2 GB of CUDA libraries).
+RUN python -m venv /opt/ip-venv \
+ && /opt/ip-venv/bin/pip install --no-cache-dir "torch>=2.4,<2.9" \
+      --index-url https://download.pytorch.org/whl/cpu \
+ && /opt/ip-venv/bin/pip install --no-cache-dir "/opt/ip[serve,mlops,xai,torch]" \
+ && pip install --no-cache-dir --no-deps /opt/ip
+ENV IP_PYTHON=/opt/ip-venv/bin/python

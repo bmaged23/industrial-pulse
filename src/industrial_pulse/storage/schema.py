@@ -150,3 +150,63 @@ replay_runs = Table(
     Column("note", Text, nullable=True),
     Column("created_at", DateTime(timezone=True), server_default=func.now()),
 )
+
+
+# ---------------------------------------------------------------- M12 engineer UI: access control
+users = Table(
+    "users",
+    metadata,
+    Column("username", String(64), primary_key=True),
+    Column("display_name", String(128), nullable=False),
+    Column("password_hash", String(256), nullable=False),  # scrypt, see api/security.py
+    Column("role", String(16), nullable=False, default="engineer"),  # engineer | admin
+    Column("engines", JSON, nullable=False),  # assigned engine-key patterns, e.g. ["FD001/*"]
+    Column("active", Boolean, nullable=False, default=True),
+    Column("failed_logins", Integer, nullable=False, default=0),
+    Column("locked_until", DateTime(timezone=True), nullable=True),
+    Column("created_at", DateTime(timezone=True), server_default=func.now()),
+)
+
+sessions = Table(
+    "sessions",
+    metadata,
+    Column("token_sha256", String(64), primary_key=True),  # the token itself is never stored
+    Column("username", String(64), nullable=False),
+    Column("expires_at", DateTime(timezone=True), nullable=False),
+    Column("created_at", DateTime(timezone=True), server_default=func.now()),
+    Index("ix_sessions_username", "username"),
+)
+
+audit_log = Table(
+    "audit_log",
+    metadata,
+    Column(
+        "id", BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True
+    ),
+    Column("username", String(64), nullable=False),
+    Column("action", String(48), nullable=False),
+    Column("target", String(128), nullable=True),
+    Column("detail", JSON, nullable=True),
+    Column("created_at", DateTime(timezone=True), server_default=func.now()),
+    Index("ix_audit_created", "created_at"),
+)
+
+retrain_requests = Table(
+    "retrain_requests",
+    metadata,
+    Column("request_id", String(64), primary_key=True),
+    Column("requested_by", String(64), nullable=False),
+    Column("reason", Text, nullable=False),
+    Column(
+        "status", String(24), nullable=False
+    ),  # queued|training|awaiting_approval|promoting|approved|rejected|failed
+    Column("champion_release", String(64), nullable=True),
+    Column("candidate_release", String(64), nullable=True),
+    Column("gates", JSON, nullable=True),
+    Column("decided_by", String(64), nullable=True),
+    Column("note", Text, nullable=True),
+    Column("airflow_dag", String(64), nullable=True),  # the DAG run that currently owns it
+    Column("airflow_run_id", String(128), nullable=True),
+    Column("created_at", DateTime(timezone=True), server_default=func.now()),
+    Column("updated_at", DateTime(timezone=True), server_default=func.now(), onupdate=func.now()),
+)

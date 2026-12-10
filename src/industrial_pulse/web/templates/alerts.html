@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Alerts{% endblock %}
+{% block heading %}Alerts{% endblock %}
+{% block sub %}Raised by the alert policy when remaining life or the warning score crosses a threshold for several cycles in a row.{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <div class="tabs">
+    <a href="/ui/alerts?show=open" class="{{ 'active' if show == 'open' }}"{% if show == 'open' %} aria-current="page"{% endif %}>Open</a>
+    <a href="/ui/alerts?show=all" class="{{ 'active' if show == 'all' }}"{% if show == 'all' %} aria-current="page"{% endif %}>All</a>
+  </div>
+  <button class="btn" hx-get="/ui/partials/alerts?show={{ show }}" hx-target="#alerts" hx-swap="innerHTML">Refresh</button>
+</div>
+<div id="alerts">
+  {% include "partials/alerts_table.html" %}
+</div>
+{% endblock %}

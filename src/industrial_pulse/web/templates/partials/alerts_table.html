@@ -1,0 +1,32 @@
+{% if flash %}<div class="alert-box ok" role="status"><span aria-hidden="true">✔</span> {{ flash }}</div>{% endif %}
+<section class="card">
+{% if alerts %}
+  <table class="table">
+    <thead><tr><th>Severity</th><th>Engine</th><th>What happened</th><th class="num">Cycle</th><th>Raised</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for a in alerts %}{% set cls, icon, label = LEVELS.get(a.severity, LEVELS["warning"]) %}
+      <tr>
+        <td><span class="badge {{ cls }}"><span aria-hidden="true">{{ icon }}</span> {{ label }}</span></td>
+        <td><a class="mono" href="/ui/engines/{{ a.engine_key }}">{{ a.engine_key }}</a></td>
+        <td>{% if a.kind == "cleared" %}Back to {{ label | lower }}{% else %}Raised to {{ label | lower }}{% endif %}
+          {% if a.reason %}<div class="muted small">remaining life {{ "%.0f" | format(a.reason.rul) }} cycles · warning score {{ "%.2f" | format(a.reason.score) }}</div>{% endif %}</td>
+        <td class="num">{{ a.cycle }}</td>
+        <td class="muted small">{{ a.created_at.strftime("%d %b %H:%M") if a.created_at else "" }}</td>
+        <td>
+          {% if a.status == "acknowledged" %}<span class="badge muted"><span aria-hidden="true">✔</span> Acknowledged</span>
+          {% else %}
+          <form class="inline-form" hx-post="/ui/alerts/{{ a.alert_id }}/ack" hx-target="#alerts" hx-swap="innerHTML">
+            <input type="hidden" name="show" value="{{ show }}">
+            <input name="note" placeholder="Note (optional)" maxlength="1000" aria-label="Note for {{ a.engine_key }}">
+            <button class="btn small">Acknowledge</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <div class="empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg><p><b>No {{ "open " if show == "open" }}alerts.</b></p><p class="muted">Your engines are within their thresholds.</p></div>
+{% endif %}
+</section>

@@ -10,7 +10,12 @@ FILES = sorted(p for p in DAGS.glob("*.py") if not p.name.startswith("_"))
 
 
 def test_expected_dag_files_exist():
-    assert {p.stem for p in FILES} == {"ip_monitor", "ip_periodic", "ip_retraining"}
+    assert {p.stem for p in FILES} == {
+        "ip_monitor",
+        "ip_periodic",
+        "ip_retraining",
+        "ip_engineer_retraining",
+    }
 
 
 @pytest.mark.parametrize("path", FILES, ids=lambda p: p.stem)
@@ -43,7 +48,15 @@ def test_dagbag_loads_when_airflow_is_installed(monkeypatch):
     )
     bag = DagBag(dag_folder=str(DAGS), include_examples=False)
     assert not bag.import_errors
-    assert set(bag.dags) == {"ip_monitor", "ip_periodic", "ip_retraining"}
+    assert set(bag.dags) == {
+        "ip_monitor",
+        "ip_periodic",
+        "ip_retraining",
+        "ip_engineer_retraining",
+        "ip_engineer_promotion",
+    }
+    for dag_id in ("ip_engineer_retraining", "ip_engineer_promotion"):
+        assert bag.dags[dag_id].max_active_runs == 1 and bag.dags[dag_id].schedule is None
     retraining = bag.dags["ip_retraining"]
     assert retraining.max_active_runs == 1
     assert [t.task_id for t in retraining.topological_sort()][:3] == [

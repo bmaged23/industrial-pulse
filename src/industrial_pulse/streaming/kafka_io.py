@@ -141,11 +141,17 @@ def run_worker(
     prod,
     max_messages: int | None = None,
     idle_timeout: float | None = None,
+    watcher=None,
 ) -> dict[str, int]:
-    """Consume sensor events; commit each offset only after the DB transaction commits."""
+    """Consume sensor events; commit each offset only after the DB transaction commits.
+
+    `watcher` (a `ReleaseWatcher`) swaps in a newly promoted release between messages."""
     stats = {"ok": 0, "warmup": 0, "duplicate": 0, "late": 0, "invalid": 0, "errors": 0}
     last_msg = time.perf_counter()
     while max_messages is None or sum(stats.values()) < max_messages:
+        if watcher is not None and (new := watcher.check()) is not None:
+            log.info("switching to release %s", new.release_id)
+            processor.bundle = new
         msg = cons.poll(1.0)
         if msg is None:
             if idle_timeout and time.perf_counter() - last_msg > idle_timeout:

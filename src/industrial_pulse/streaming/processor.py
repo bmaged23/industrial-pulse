@@ -290,7 +290,7 @@ class StreamProcessor:
                 conn.execute(
                     insert(t.explanations).values(
                         prediction_id=pid,
-                        method="tree_shap",
+                        method="auto",  # the release decides: TreeSHAP or Integrated Gradients
                         model_version=m["rul"]["version"],
                         status="pending",
                     )

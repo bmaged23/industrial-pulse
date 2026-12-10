@@ -1505,6 +1505,7 @@ dashboard = [
     { name = "streamlit" },
 ]
 explain = [
+    { name = "captum" },
     { name = "shap" },
 ]
 mlops = [
@@ -1516,8 +1517,10 @@ serve = [
     { name = "confluent-kafka" },
     { name = "fastapi" },
     { name = "httpx" },
+    { name = "jinja2" },
     { name = "prometheus-client" },
     { name = "psycopg", extra = ["binary"] },
+    { name = "python-multipart" },
     { name = "redis" },
     { name = "sqlalchemy" },
     { name = "uvicorn", extra = ["standard"] },
@@ -1545,12 +1548,14 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "alembic", marker = "extra == 'serve'", specifier = ">=1.13,<2" },
+    { name = "captum", marker = "extra == 'explain'", specifier = ">=0.7,<0.9" },
     { name = "captum", marker = "extra == 'xai'", specifier = ">=0.7,<0.9" },
     { name = "confluent-kafka", marker = "extra == 'serve'", specifier = ">=2.5,<3" },
     { name = "dvc", marker = "extra == 'mlops'", specifier = ">=3.50,<4" },
     { name = "fastapi", marker = "extra == 'serve'", specifier = ">=0.115,<1" },
     { name = "httpx", marker = "extra == 'dashboard'", specifier = ">=0.27,<1" },
     { name = "httpx", marker = "extra == 'serve'", specifier = ">=0.27,<1" },
+    { name = "jinja2", marker = "extra == 'serve'", specifier = ">=3.1.6,<4" },
     { name = "lightgbm", specifier = ">=4.5,<4.7" },
     { name = "lime", marker = "extra == 'xai'", specifier = ">=0.2.0.1,<0.3" },
     { name = "locust", marker = "extra == 'bench'", specifier = ">=2.32,<3" },
@@ -1564,6 +1569,7 @@ requires-dist = [
     { name = "psycopg", extras = ["binary"], marker = "extra == 'serve'", specifier = ">=3.2,<4" },
     { name = "pyarrow", specifier = ">=23.0.1,<24" },
     { name = "pydantic", specifier = ">=2.7,<3" },
+    { name = "python-multipart", marker = "extra == 'serve'", specifier = ">=0.0.20,<1" },
     { name = "pyyaml", specifier = ">=6.0,<7" },
     { name = "redis", marker = "extra == 'serve'", specifier = ">=5,<7" },
     { name = "scikit-learn", specifier = ">=1.5,<1.8" },

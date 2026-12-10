@@ -1,7 +1,11 @@
-"""Asynchronous explanation worker: TreeSHAP for stored predictions, off the critical path.
+"""Asynchronous explanation worker for stored predictions, off the critical path.
 
-Uses the immutable feature snapshot stored with the prediction and the exact release that
+Uses the immutable input snapshot stored with the prediction and the exact release that
 produced it. Results are cached by (prediction_id, method, model_version) via a unique key.
+The method follows the model: TreeSHAP for tree models on feature rows; Integrated Gradients
+(captum) for sequence models on the 30-cycle window, summed per sensor over the window, against
+a healthy-engine reference window. Both add up (to the prediction, or to prediction minus the
+reference prediction) up to a reported error.
 """
 
 from __future__ import annotations
@@ -40,6 +44,8 @@ class Explainer:
 
     def explain(self, prediction: dict) -> list[dict]:
         b, bg = self.bundle(prediction["release_id"])
+        if b.rul_input == "window":
+            return _ig_records(b, bg, prediction)
         names = b.rul_pipe.feature_names_
         snap = prediction.get("feature_snapshot")
         if not snap:
@@ -102,3 +108,51 @@ def process_pending(db: Engine, explainer: Explainer, limit: int = 20) -> int:
             )
         done += 1
     return done
+
+
+def _ig_records(b: ModelBundle, bg: np.ndarray, prediction: dict, n_steps: int = 64) -> list[dict]:
+    import torch
+
+    from industrial_pulse.registry.sequence import TARGET_SCALE
+    from industrial_pulse.xai.temporal import integrated_gradients
+
+    snap = prediction.get("feature_snapshot") or {}
+    if "window" not in snap:
+        raise ValueError("prediction has no input window snapshot (warm-up?)")
+    seq = b.rul_model
+    X = np.asarray([snap["window"]], dtype=np.float32)
+    M = np.asarray([snap["mask"]], dtype=bool)
+
+    class _Cycles(torch.nn.Module):  # attribute in cycles, not in the network's 0-1 scale
+        def __init__(self, inner):
+            super().__init__()
+            self.inner = inner
+
+        def forward(self, x, m):
+            return self.inner(x, m) * TARGET_SCALE
+
+    model = _Cycles(seq.module).eval()
+    attrs, deltas = integrated_gradients(model, X, M, bg.astype(np.float32), n_steps=n_steps)
+    phi = (attrs[0] * M[0][:, None]).sum(axis=0)  # per sensor, over the observed cycles
+    raw_pred = float(seq.raw_output(X, M)[0])
+    base = float(seq.raw_output(bg[None].astype(np.float32), M)[0])
+    warnings = []
+    err = abs(float(phi.sum()) - (raw_pred - base))
+    if err > 0.05 * max(1.0, abs(raw_pred - base)):
+        warnings.append(f"integrated-gradients completeness error {err:.3g} cycles")
+    if raw_pred < 0:
+        warnings.append("raw model output < 0; served prediction clipped to 0")
+    w = seq.window
+    return explanation_records(
+        engine_id=prediction["engine_key"],
+        cycle=prediction["cycle"],
+        model_version=prediction["rul_model_version"],
+        output_space="rul_cycles_unclipped",
+        prediction=raw_pred,
+        baseline=base,
+        feature_ids=[f"{c}__window{w}" for c in seq.channels],
+        phi=phi,
+        method="integrated_gradients",
+        background_version=b.manifest["explain_background_version"],
+        warnings=warnings,
+    )

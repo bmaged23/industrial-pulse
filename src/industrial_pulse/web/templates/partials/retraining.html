@@ -1,0 +1,41 @@
+{% set active = requests | selectattr("status", "in", ["queued", "training", "promoting"]) | list %}
+<div{% if active %} hx-get="/ui/partials/retraining" hx-trigger="every 4s" hx-target="#retraining" hx-swap="innerHTML"{% endif %}>
+{% if flash %}<div class="alert-box ok" role="status"><span aria-hidden="true">✔</span> {{ flash }}</div>{% endif %}
+{% if error %}<div class="alert-box crit" role="alert"><span aria-hidden="true">✖</span> {{ error }}</div>{% endif %}
+<section class="card">
+  <div class="card-head"><h2>Retraining requests</h2>{% if active %}<span class="live-dot">Updating</span>{% endif %}</div>
+  {% for r in requests %}{% set cls, label = RETRAIN_STATUS.get(r.status, ("muted", r.status)) %}
+  <article class="request">
+    <header>
+      <span class="badge {{ cls }}">{% if r.status in ["queued", "training", "promoting"] %}<span class="spinner sm" aria-hidden="true"></span>{% endif %} {{ label }}</span>
+      <b>{{ r.reason }}</b>
+      <span class="muted small">by {{ r.requested_by }} · {{ r.created_at.strftime("%d %b %H:%M") if r.created_at else "" }}</span>
+    </header>
+    {% if r.gates and r.gates.gates %}
+    <table class="table compact gates">
+      <thead><tr><th>Release check</th><th class="num">Candidate</th><th>Limit</th><th>Result</th></tr></thead>
+      <tbody>{% for g in r.gates.gates %}<tr>
+        <td>{{ g.check }}</td>
+        <td class="num">{% if g.value is none %}—{% elif "RMSE" in g.check or "NASA" in g.check %}{{ "%+.1f%%" | format(g.value * 100) }}{% elif "Speed" in g.check %}{{ "%.2f×" | format(g.value) }}{% elif "size" in g.check %}{{ "%.1f MB" | format(g.value) }}{% elif "time" in g.check %}{{ "%.0f s" | format(g.value) }}{% else %}{{ "%.3g" | format(g.value) }}{% endif %}</td>
+        <td class="muted">{{ g.limit }}</td>
+        <td>{% if g.passed %}<span class="badge ok"><span aria-hidden="true">✔</span> Pass</span>{% else %}<span class="badge crit"><span aria-hidden="true">✖</span> Fail</span>{% endif %}</td>
+      </tr>{% endfor %}</tbody>
+    </table>
+    {% if r.gates.champion and r.gates.candidate %}
+    <p class="small muted">Validation RMSE: live {{ "%.2f" | format(r.gates.champion.rmse) }} → candidate {{ "%.2f" | format(r.gates.candidate.rmse) }} cycles.</p>
+    {% endif %}
+    {% endif %}
+    {% if r.status == "awaiting_approval" %}
+    <form class="form-row" hx-post="/ui/model/retrain/{{ r.request_id }}/decision" hx-target="#retraining" hx-swap="innerHTML">
+      <label class="grow">Note<input name="note" maxlength="1000" placeholder="Optional note for the audit log"></label>
+      <button class="btn primary" name="decision" value="approve">Approve and go live</button>
+      <button class="btn danger-ghost" name="decision" value="reject">Reject</button>
+    </form>
+    {% elif r.note %}<p class="small {{ 'crit-text' if r.status == 'failed' else 'muted' }}">{{ r.note }}</p>{% endif %}
+    {% if r.airflow_run_id and r.status in ["queued", "training", "promoting"] %}<p class="small muted">Airflow run <span class="mono">{{ r.airflow_run_id }}</span> ({{ r.airflow_dag }})</p>{% endif %}
+  </article>
+  {% else %}
+  <p class="muted">No retraining requests yet.</p>
+  {% endfor %}
+</section>
+</div>

@@ -6,7 +6,7 @@ Validation RMSE (lower is better; MAE in brackets where measured):
 
 | Model | Parameters | FD001 | FD002 |
 |---|---|---|---|
-| **Transformer (ours, from scratch)** | ~333k (FD001) / ~43k (FD002) | **22.37** (16.5) | **25.79** |
+| **Transformer (ours, from scratch)** | ~267k (FD001) / ~26k (FD002) | **22.37** (16.5) | **25.79** |
 | LSTM (ours, from scratch) | ~74k / ~7k | 23.50 (16.5) | 25.97 |
 | Chronos-2, full fine-tune | ~119M | 23.37 (17.6) | 27.53 (20.9) |
 | Chronos-2, LoRA (r=4) | ~119M (1.0M trained) | 24.75 (21.3) | 30.04 (21.6) |

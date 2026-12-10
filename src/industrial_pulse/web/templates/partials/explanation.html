@@ -1,0 +1,14 @@
+{% if status == "pending" %}
+<div class="pending" hx-get="/ui/partials/explanation/{{ pid }}" hx-trigger="load delay:2s" hx-swap="outerHTML">
+  <span class="spinner" aria-hidden="true"></span> Computing the explanation in the background…
+</div>
+{% elif status == "done" %}
+<div class="why">
+  {% set ig = method == "integrated_gradients" %}
+  <p>{% if ig %}For a healthy reference engine the model predicts <b>{{ "%.0f" | format(baseline) }} cycles</b>{% else %}The model's average estimate is <b>{{ "%.0f" | format(baseline) }} cycles</b>{% endif %}; for this engine it predicts <b>{{ "%.0f" | format(prediction) }} cycles</b>. The biggest reasons:</p>
+  <ul class="reasons">{% for r in top %}<li><span class="dir {{ 'neg' if r.signed_attribution < 0 else 'pos' }}" aria-hidden="true">{{ "▼" if r.signed_attribution < 0 else "▲" }}</span>{{ r.label }} {{ "shortens" if r.signed_attribution < 0 else "lengthens" }} the estimate by <b>{{ "%.1f" | format(r.signed_attribution | abs) }} cycles</b></li>{% endfor %}</ul>
+  <div class="chart-wrap">{{ svg | safe }}</div>
+  <p class="fine">{% if ig %}Method: Integrated Gradients on the live Transformer, summed per sensor over the last 30 cycles and measured against a healthy reference engine. Contributions add up to the difference between the two predictions.{% else %}Method: TreeSHAP on the live model. Contributions add up to the prediction.{% endif %} They explain the model, not the physical cause.</p>
+</div>
+{% elif status == "missing" %}<p class="muted">Prediction not found.</p>
+{% else %}<p class="muted">The explanation could not be computed ({{ status }}).</p>{% endif %}

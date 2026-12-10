@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}My activity{% endblock %}
+{% block heading %}My activity{% endblock %}
+{% block sub %}Audit log of your actions in this console{% if who.role == "admin" %} (administrators see everyone's){% endif %}.{% endblock %}
+{% block content %}
+{% set names = {"login": "Signed in", "logout": "Signed out", "login.failed": "Failed sign-in", "alert.ack": "Acknowledged alert", "replay.start": "Started replay", "retrain.request": "Requested retraining", "retrain.approve": "Approved new model", "retrain.reject": "Rejected candidate", "user.create": "Account created", "user.password_reset": "Password reset"} %}
+<section class="card">
+  <table class="table">
+    <thead><tr><th>When</th>{% if who.role == "admin" %}<th>User</th>{% endif %}<th>Action</th><th>Target</th><th>Details</th></tr></thead>
+    <tbody>
+    {% for a in items %}
+      <tr><td class="muted small">{{ a.created_at.strftime("%d %b %Y %H:%M:%S") if a.created_at else "" }}</td>
+        {% if who.role == "admin" %}<td>{{ a.username }}</td>{% endif %}
+        <td>{{ names.get(a.action, a.action) }}</td>
+        <td class="mono small">{{ a.target or "" }}</td>
+        <td class="muted small">{% if a.detail %}{% if a.detail.note %}“{{ a.detail.note }}”{% elif a.detail.reason %}{{ a.detail.reason }}{% endif %}{% endif %}</td></tr>
+    {% else %}<tr><td colspan="5" class="muted">No activity yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

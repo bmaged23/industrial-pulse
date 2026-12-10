@@ -1,6 +1,6 @@
-# Demo bootstrap release: an explicitly trained lightweight LightGBM baseline on FD001 (fixed
-# parameters, no tuning). Not a benchmark result; tuned Task 1 runs are packaged with
-# configs/mlops/release_champion.yaml.
+# LightGBM baseline release (kept for comparison and fast tests; the served default is
+# release_transformer.yaml): an explicitly trained lightweight LightGBM baseline on FD001 (fixed
+# parameters, no tuning). Not a benchmark result.
 subsets: [FD001]
 split_file: manifests/split_FD001_seed42.json
 seed: 42

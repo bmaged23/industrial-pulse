@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Live data{% endblock %}
+{% block heading %}Live data{% endblock %}
+{% block sub %}Health of the streaming pipeline: Kafka → stream worker → PostgreSQL → this console.{% endblock %}
+{% block content %}
+<div id="live" hx-get="/ui/partials/live" hx-trigger="every 5s" hx-swap="innerHTML">
+  {% include "partials/live_status.html" %}
+</div>
+<section class="card">
+  <div class="card-head"><h2>Replay engine data</h2></div>
+  <p class="muted">Streams recorded C-MAPSS test engines into Kafka as live sensor events (labels are never sent). Use it to demonstrate or test the pipeline.</p>
+  <form class="form-row" hx-post="/ui/live/replay" hx-target="#live" hx-swap="innerHTML">
+    <label>Engine group
+      <select name="subset">{% for s in ["FD001", "FD002", "FD003", "FD004"] %}<option>{{ s }}</option>{% endfor %}</select>
+    </label>
+    <label>Engines<input name="engines" type="number" min="1" max="100" value="10"></label>
+    <label>Events per second<input name="rate" type="number" min="1" max="1000" value="20"></label>
+    <button class="btn primary">Start replay</button>
+  </form>
+</section>
+{% endblock %}

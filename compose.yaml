@@ -1,8 +1,8 @@
 # IndustrialPulse local deployment (development / demo, not production).
-#   docker compose up --build -d                       # core demo
+#   docker compose up --build -d                       # core demo (incl. Airflow + engineer console)
 #   docker compose --profile mlops --profile monitoring up -d
 #   docker compose run --rm replay --subset FD001 --engines 10
-# Only the API (8000) and dashboard (8501) are published, on 127.0.0.1.
+# Published on 127.0.0.1 only: API + engineer console (8000), dashboard (8501), Airflow (8080).
 name: industrial-pulse
 
 x-app: &app
@@ -99,15 +99,16 @@ services:
 
   bootstrap:
     <<: *app
-    # Downloads + verifies the NASA archive (needs internet), prepares FD001 and builds a release
-    # only if none is active. The demo release is an explicitly trained lightweight baseline.
+    # Downloads + verifies the NASA archive (needs internet), prepares the four subsets with the
+    # evaluation split, and builds the served release (the Task 1 Transformer, trained on CPU with
+    # its fixed tuned hyperparameters, ~3-5 min) only if none is active.
     command:
       - sh
       - -c
       - >-
         industrial-pulse data fetch &&
-        industrial-pulse data prepare --config configs/data/fd001.yaml &&
-        industrial-pulse release build --config configs/mlops/release_demo.yaml --if-missing
+        industrial-pulse data prepare --config configs/data/all.yaml &&
+        industrial-pulse release build --config configs/mlops/release_transformer.yaml --if-missing
     networks: [backend, egress]
     restart: "no"
     deploy: {resources: {limits: {cpus: "2.0", memory: 3g}}}
@@ -123,6 +124,12 @@ services:
   api:
     <<: *app
     command: ["uvicorn", "industrial_pulse.api.app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
+    environment:
+      <<: *app-env
+      AIRFLOW_URL: http://airflow:8080
+      AIRFLOW_USER: ${AIRFLOW_USER:-ip-console}
+      AIRFLOW_PASSWORD: ${AIRFLOW_PASSWORD:?set AIRFLOW_PASSWORD in .env}
+      COOKIE_SECURE: ${COOKIE_SECURE:-0}   # 1 behind HTTPS; 0 only for http://127.0.0.1
     ports: ["127.0.0.1:${API_PORT:-8000}:8000"]
     networks: [backend, edge]
     depends_on:
@@ -205,15 +212,31 @@ services:
     restart: unless-stopped
     deploy: {resources: {limits: {cpus: "1.0", memory: 1g}}}
 
+  # Runs the engineer console's retraining + promotion DAGs (and the scheduled MLOps DAGs).
   airflow:
-    profiles: [mlops]
     build:
       context: .
       dockerfile: infra/airflow/Dockerfile
     image: industrial-pulse-airflow:${IP_IMAGE_TAG:-local}
-    command: ["airflow", "standalone"]   # local demo only: api-server + scheduler + dag-processor
+    # local demo only: api-server + scheduler + dag-processor. The simple auth manager's one
+    # user (the console's service account) gets its password from .env, never from the image.
+    command:
+      - bash
+      - -c
+      - >-
+        python -c 'import json, os; json.dump({os.environ["AIRFLOW_USER"]: os.environ["AIRFLOW_PASSWORD"]},
+        open("/opt/airflow/simple_auth_passwords.json", "w"))' &&
+        exec airflow standalone
+    user: "10001:0"   # same UID as the app, so new releases land in the shared volume
     environment:
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_USERS: ${AIRFLOW_USER:-ip-console}:admin
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_PASSWORDS_FILE: /opt/airflow/simple_auth_passwords.json
+      AIRFLOW_USER: ${AIRFLOW_USER:-ip-console}
+      AIRFLOW_PASSWORD: ${AIRFLOW_PASSWORD:?set AIRFLOW_PASSWORD in .env}
+      DATABASE_URL: postgresql+psycopg://${APP_DB_USER:-ip_app}:${APP_DB_PASSWORD}@postgres:5432/${APP_DB_NAME:-industrial_pulse}
+      RELEASES_DIR: /artifacts/releases
+      RELEASE_CONFIG: /app/configs/mlops/release_transformer.yaml
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD}@postgres:5432/airflow
       IP_MLOPS_CONFIG: /app/configs/mlops/policies.yaml
       IP_MLOPS_DIR: /data/mlops
@@ -224,6 +247,13 @@ services:
     networks: [backend, edge]
     depends_on:
       postgres: {condition: service_healthy}
+      bootstrap: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/v2/version"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
     restart: unless-stopped
     deploy: {resources: {limits: {cpus: "2.0", memory: 3g}}}
 

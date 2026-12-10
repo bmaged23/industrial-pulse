@@ -3,13 +3,15 @@
 Configuration (environment):
   DATABASE_URL          SQLAlchemy URL (default: sqlite file under ./artifacts)
   RELEASES_DIR          release bundles directory (default: ./artifacts/releases)
-  API_KEY               if set, required in the X-API-Key header for /v1/* routes
+  API_KEY               if set, required in the X-API-Key header for machine clients on /v1/*
+                        (engineers use `Authorization: Bearer <session token>` from /v1/auth/login)
   METRICS_TOKEN         if set, required as ?token= for /metrics (not public by default)
   KAFKA_BOOTSTRAP       if set, /readyz also checks the broker
 """
 
 from __future__ import annotations
 
+import hmac
 import logging
 import os
 import time
@@ -20,13 +22,14 @@ from typing import Any, Literal
 
 from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi.responses import JSONResponse, PlainTextResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import and_, create_engine, func, insert, select, text, update
 from sqlalchemy.exc import IntegrityError
 
+from industrial_pulse.api import security as sec
 from industrial_pulse.config import data_dir, project_root
-from industrial_pulse.registry.bundle import ModelBundle, current_release
+from industrial_pulse.registry.bundle import ModelBundle, ReleaseWatcher, current_release
 from industrial_pulse.storage import schema as t
 from industrial_pulse.streaming.events import PredictionOut, SensorEvent
 from industrial_pulse.streaming.processor import StreamProcessor
@@ -48,6 +51,7 @@ class State:
     processor: StreamProcessor | None = None
     release_id: str | None = None
     load_error: str | None = None
+    watcher: ReleaseWatcher | None = None
 
 
 state = State()
@@ -77,6 +81,17 @@ def load_release(settings: dict[str, Any]) -> None:
     bundle = ModelBundle.load(settings["releases"] / rid)  # verifies checksums + compatibility
     state.processor = StreamProcessor(state.db, bundle)
     state.release_id, state.load_error = rid, None
+    state.watcher = ReleaseWatcher(settings["releases"], rid)
+
+
+def follow_release() -> None:
+    """Pick up a release promoted by Airflow (or the CLI) without restarting the API."""
+    if state.watcher is not None and state.processor is not None:
+        new = state.watcher.check()
+        if new is not None:
+            state.processor.bundle = new
+            state.release_id = new.release_id
+            log.info("API now serving release %s", new.release_id)
 
 
 @asynccontextmanager
@@ -103,6 +118,7 @@ app = FastAPI(title="IndustrialPulse API", version="0.1.0", lifespan=lifespan)
 async def request_context(request: Request, call_next):
     rid = request.headers.get("X-Request-ID") or uuid.uuid4().hex
     t0 = time.perf_counter()
+    follow_release()
     try:
         response = await call_next(request)
     except Exception:
@@ -151,10 +167,39 @@ async def http_error(request: Request, exc: HTTPException):
     )
 
 
-def auth(x_api_key: str | None = Header(default=None)) -> None:
+def auth(
+    x_api_key: str | None = Header(default=None),
+    authorization: str | None = Header(default=None),
+) -> sec.Principal:
+    """Engineer session (Bearer token) or machine client (X-API-Key).
+
+    Without API_KEY configured, requests with no credentials are treated as a local machine client
+    (development mode); a Bearer token, when sent, is always validated.
+    """
+    if authorization:
+        scheme, _, token = authorization.partition(" ")
+        if scheme.lower() != "bearer" or not token:
+            raise HTTPException(401, "invalid authorization header")
+        who = sec.principal_for_token(state.db, token.strip())
+        if who is None:
+            raise HTTPException(401, "session expired or invalid; please sign in again")
+        return who
     key = _settings()["api_key"]
-    if key and x_api_key != key:
+    if key and (x_api_key is None or not hmac.compare_digest(x_api_key, key)):
         raise HTTPException(401, "missing or invalid API key")
+    return sec.Principal("machine", "machine", "API client", machine=True)
+
+
+def person(who: sec.Principal = Depends(auth)) -> sec.Principal:
+    """Routes that change state on behalf of a person require a signed-in engineer."""
+    if who.machine:
+        raise HTTPException(403, "this action requires a signed-in engineer")
+    return who
+
+
+def _check_engine(who: sec.Principal, engine_key: str) -> None:
+    if not who.can_see(engine_key):  # same answer as "unknown engine": no information leak
+        raise HTTPException(404, f"no history for engine {engine_key}")
 
 
 @app.get("/healthz")
@@ -203,8 +248,9 @@ def predict(event: SensorEvent) -> PredictionOut:
     )
 
 
-@app.get("/v1/engines", dependencies=[Depends(auth)])
+@app.get("/v1/engines")
 def engines(
+    who: sec.Principal = Depends(auth),
     subset: str | None = None,
     level: str | None = Query(None, pattern="^(normal|warning|critical)$"),
     limit: int = Query(50, ge=1, le=500),
@@ -244,7 +290,7 @@ def engines(
         rows = [dict(r) for r in c.execute(q).mappings().all()]
     seen, items = set(), []
     for r in rows:  # one row per engine even if both paths predicted the same cycle
-        if r["engine_key"] in seen:
+        if r["engine_key"] in seen or not who.can_see(r["engine_key"]):
             continue
         seen.add(r["engine_key"])
         r["level"] = (r.pop("alert_state") or {}).get("level", "normal")
@@ -258,13 +304,15 @@ def engines(
     }
 
 
-@app.get("/v1/engines/{engine_key:path}/history", dependencies=[Depends(auth)])
+@app.get("/v1/engines/{engine_key:path}/history")
 def history(
     engine_key: str,
+    who: sec.Principal = Depends(auth),
     cycle_from: int = Query(1, ge=1),
     cycle_to: int | None = Query(None, ge=1),
     max_points: int = Query(500, ge=1, le=2000),
 ):
+    _check_engine(who, engine_key)
     cond = [t.predictions.c.engine_key == engine_key, t.predictions.c.cycle >= cycle_from]
     if cycle_to:
         cond.append(t.predictions.c.cycle <= cycle_to)
@@ -316,15 +364,15 @@ def history(
     }
 
 
-@app.get("/v1/predictions/{prediction_id}/explanation", dependencies=[Depends(auth)])
-def explanation(prediction_id: str, method: str = "tree_shap"):
+@app.get("/v1/predictions/{prediction_id}/explanation")
+def explanation(prediction_id: str, method: str = "auto", who: sec.Principal = Depends(auth)):
     with state.db.connect() as c:
         pred = (
             c.execute(select(t.predictions).where(t.predictions.c.prediction_id == prediction_id))
             .mappings()
             .first()
         )
-        if pred is None:
+        if pred is None or not who.can_see(pred["engine_key"]):
             raise HTTPException(404, "prediction not found")
         row = (
             c.execute(
@@ -358,8 +406,9 @@ def explanation(prediction_id: str, method: str = "tree_shap"):
     }
 
 
-@app.get("/v1/alerts", dependencies=[Depends(auth)])
+@app.get("/v1/alerts")
 def list_alerts(
+    who: sec.Principal = Depends(auth),
     severity: str | None = None,
     engine_key: str | None = None,
     status: str | None = None,
@@ -377,7 +426,11 @@ def list_alerts(
     if cycle_from:
         q = q.where(t.alerts.c.cycle >= cycle_from)
     with state.db.connect() as c:
-        items = [dict(r) for r in c.execute(q.limit(limit).offset(offset)).mappings().all()]
+        if who.machine or who.role == "admin":
+            items = [dict(r) for r in c.execute(q.limit(limit).offset(offset)).mappings().all()]
+        else:  # scope by the engineer's engine patterns, then page
+            rows = c.execute(q.limit(20000)).mappings().all()
+            items = [dict(r) for r in rows if who.can_see(r["engine_key"])][offset : offset + limit]
     return {"offset": offset, "limit": limit, "items": items}
 
 
@@ -420,8 +473,10 @@ def _run_replay(replay_id: str, req: ReplayRequest, kafka: str) -> None:
         )
 
 
-@app.post("/v1/replays", status_code=202, dependencies=[Depends(auth)])
-def start_replay(req: ReplayRequest, background: BackgroundTasks):
+@app.post("/v1/replays", status_code=202)
+def start_replay(
+    req: ReplayRequest, background: BackgroundTasks, who: sec.Principal = Depends(auth)
+):
     """Start a replay of C-MAPSS trajectories into Kafka (demo control; no labels are sent)."""
     kafka = _settings()["kafka"]
     if not kafka:
@@ -435,6 +490,7 @@ def start_replay(req: ReplayRequest, background: BackgroundTasks):
                 replay_id=rid, config=req.model_dump(), events_sent=0, status="running"
             )
         )
+        sec.audit(c, who.username, "replay.start", rid, req.model_dump())
     background.add_task(_run_replay, rid, req, kafka)
     return {"replay_id": rid, "status": "running"}
 
@@ -450,3 +506,212 @@ def list_replays(limit: int = Query(20, ge=1, le=200)):
             .all()
         )
     return {"items": [dict(r) for r in rows]}
+
+
+# ---------------------------------------------------------------- M12: engineer UI support
+class LoginIn(BaseModel):
+    username: str = Field(min_length=1, max_length=64)
+    password: str = Field(min_length=1, max_length=256)
+
+
+@app.post("/v1/auth/login")
+def auth_login(body: LoginIn):
+    try:
+        return sec.login(state.db, body.username, body.password)
+    except sec.LoginError as exc:
+        raise HTTPException(401, str(exc)) from None
+
+
+@app.post("/v1/auth/logout", status_code=204)
+def auth_logout(authorization: str = Header(...), who: sec.Principal = Depends(person)):
+    sec.logout(state.db, authorization.partition(" ")[2].strip(), who.username)
+
+
+@app.get("/v1/me")
+def me(who: sec.Principal = Depends(person)):
+    return who.public()
+
+
+@app.get("/v1/audit")
+def my_audit(who: sec.Principal = Depends(person), limit: int = Query(50, ge=1, le=500)):
+    """The signed-in engineer's own recent actions (admins see everyone's)."""
+    q = select(t.audit_log).order_by(t.audit_log.c.id.desc()).limit(limit)
+    if who.role != "admin":
+        q = q.where(t.audit_log.c.username == who.username)
+    with state.db.connect() as c:
+        return {"items": [dict(r) for r in c.execute(q).mappings().all()]}
+
+
+class AckIn(BaseModel):
+    note: str = Field("", max_length=1000)
+
+
+@app.post("/v1/alerts/{alert_id}/ack")
+def ack_alert(alert_id: str, body: AckIn, who: sec.Principal = Depends(person)):
+    with state.db.begin() as c:
+        row = c.execute(select(t.alerts).where(t.alerts.c.alert_id == alert_id)).mappings().first()
+        if row is None or not who.can_see(row["engine_key"]):
+            raise HTTPException(404, "alert not found")
+        if row["status"] == "acknowledged":
+            return {"alert_id": alert_id, "status": "acknowledged", "changed": False}
+        c.execute(
+            update(t.alerts).where(t.alerts.c.alert_id == alert_id).values(status="acknowledged")
+        )
+        sec.audit(c, who.username, "alert.ack", alert_id, {"note": body.note})
+    return {"alert_id": alert_id, "status": "acknowledged", "changed": True}
+
+
+@app.get("/v1/model")
+def model_summary(who: sec.Principal = Depends(auth)):
+    """The live release in plain terms: what it predicts, how good it was on validation."""
+    if state.processor is None:
+        raise HTTPException(503, state.load_error or "model not loaded")
+    m = state.processor.bundle.manifest
+    hist_path = _settings()["releases"] / "HISTORY.json"
+    import json as _json
+
+    history = _json.loads(hist_path.read_text())[-10:] if hist_path.is_file() else []
+    return {
+        "release_id": m["release_id"],
+        "created_at": m.get("created_at"),
+        "subsets": m.get("subsets"),
+        "rul": {
+            k: m["rul"].get(k)
+            for k in ("family", "kind", "validation", "output", "input", "window", "n_parameters")
+        },
+        "anomaly": {
+            k: m["anomaly"].get(k) for k in ("family", "label", "thresholds", "validation")
+        },
+        "alert_policy": m.get("alert_policy"),
+        "history": history[::-1],
+    }
+
+
+class RetrainIn(BaseModel):
+    reason: str = Field(min_length=3, max_length=1000)
+
+
+@app.post("/v1/retraining", status_code=202)
+def request_retraining(body: RetrainIn, who: sec.Principal = Depends(person)):
+    """Record the request and hand the work to Airflow (DAG ip_engineer_retraining)."""
+    from industrial_pulse.api import retrain
+    from industrial_pulse.utils.runinfo import new_run_id
+
+    with state.db.begin() as c:
+        busy = c.execute(
+            select(t.retrain_requests.c.request_id).where(
+                t.retrain_requests.c.status.in_(
+                    ["queued", "training", "awaiting_approval", "promoting"]
+                )
+            )
+        ).first()
+        if busy:
+            raise HTTPException(409, f"request {busy[0]} is still open; finish it first")
+        rid = new_run_id("retrain")
+        c.execute(
+            insert(t.retrain_requests).values(
+                request_id=rid, requested_by=who.username, reason=body.reason, status="queued"
+            )
+        )
+        sec.audit(c, who.username, "retrain.request", rid, {"reason": body.reason})
+    try:
+        run_id = retrain.trigger_dag("ip_engineer_retraining", {"request_id": rid})
+    except retrain.AirflowError as exc:
+        with state.db.begin() as c:
+            c.execute(
+                update(t.retrain_requests)
+                .where(t.retrain_requests.c.request_id == rid)
+                .values(status="failed", note=str(exc))
+            )
+        raise HTTPException(503, str(exc)) from None
+    with state.db.begin() as c:
+        c.execute(
+            update(t.retrain_requests)
+            .where(t.retrain_requests.c.request_id == rid)
+            .values(airflow_dag="ip_engineer_retraining", airflow_run_id=run_id)
+        )
+    return {"request_id": rid, "status": "queued", "airflow_run_id": run_id}
+
+
+@app.get("/v1/retraining")
+def list_retraining(who: sec.Principal = Depends(auth), limit: int = Query(20, ge=1, le=200)):
+    from industrial_pulse.api import retrain
+
+    retrain.reconcile(state.db)  # surfaces Airflow runs that died before our task code ran
+    q = select(t.retrain_requests).order_by(t.retrain_requests.c.created_at.desc()).limit(limit)
+    with state.db.connect() as c:
+        return {"items": [dict(r) for r in c.execute(q).mappings().all()]}
+
+
+class DecisionIn(BaseModel):
+    decision: Literal["approve", "reject"]
+    note: str = Field("", max_length=1000)
+
+
+@app.post("/v1/retraining/{request_id}/decision")
+def decide_retraining(request_id: str, body: DecisionIn, who: sec.Principal = Depends(person)):
+    from industrial_pulse.api import retrain
+
+    req = retrain.get_request(state.db, request_id)
+    if req is None:
+        raise HTTPException(404, "request not found")
+    if req["status"] != "awaiting_approval":
+        raise HTTPException(409, f"request is {req['status']}, not awaiting approval")
+    if body.decision == "reject":
+        with state.db.begin() as c:
+            c.execute(
+                update(t.retrain_requests)
+                .where(t.retrain_requests.c.request_id == request_id)
+                .values(status="rejected", decided_by=who.username, note=body.note or None)
+            )
+            sec.audit(c, who.username, "retrain.reject", request_id, {"note": body.note})
+        return {"request_id": request_id, "status": "rejected"}
+    with state.db.begin() as c:  # approve: Airflow promotes (canary + rollback)
+        c.execute(
+            update(t.retrain_requests)
+            .where(t.retrain_requests.c.request_id == request_id)
+            .values(status="promoting", decided_by=who.username)
+        )
+        sec.audit(c, who.username, "retrain.approve", request_id, {"note": body.note})
+    try:
+        run_id = retrain.trigger_dag(
+            "ip_engineer_promotion",
+            {"request_id": request_id, "approver": who.username, "note": body.note},
+        )
+    except retrain.AirflowError as exc:
+        with state.db.begin() as c:  # back to the engineer: nothing changed
+            c.execute(
+                update(t.retrain_requests)
+                .where(t.retrain_requests.c.request_id == request_id)
+                .values(status="awaiting_approval", decided_by=None)
+            )
+        raise HTTPException(503, str(exc)) from None
+    with state.db.begin() as c:
+        c.execute(
+            update(t.retrain_requests)
+            .where(t.retrain_requests.c.request_id == request_id)
+            .values(airflow_dag="ip_engineer_promotion", airflow_run_id=run_id)
+        )
+    return {"request_id": request_id, "status": "promoting", "airflow_run_id": run_id}
+
+
+# ---------------------------------------------------------------- engineer console (HTML + HTMX)
+from fastapi.responses import RedirectResponse  # noqa: E402
+from fastapi.staticfiles import StaticFiles  # noqa: E402
+
+from industrial_pulse.web import routes as web  # noqa: E402
+
+app.mount("/static", StaticFiles(directory=web.HERE / "static"), name="static")
+app.include_router(web.router)
+
+
+@app.exception_handler(web.NotSignedIn)
+async def not_signed_in(request: Request, exc: web.NotSignedIn):
+    if request.headers.get("HX-Request"):  # HTMX fragment: send the whole page to the login
+        return web.secure_headers(Response(status_code=204, headers={"HX-Redirect": "/ui/login"}))
+    return web.secure_headers(RedirectResponse("/ui/login", status_code=303))
+
+
+@app.get("/", include_in_schema=False)
+def root():
+    return RedirectResponse("/ui/", status_code=307)
