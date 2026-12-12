@@ -12,5 +12,7 @@
 | `reports/make_report_charts.py` | draws the documentation charts from result files |
 | `reports/draw_engine_diagram.py` | draws the engine diagram |
 | `reports/draw_banner.py` | draws the README banner |
+| `reports/draw_flow_diagram.py` | draws the animated how-it-works diagram |
+| `reports/record_console_tour.py` | records the console tour (GIF, video, pictures and the how-to-use guide) from a running system |
 
 The main training commands are part of the application: `uv run industrial-pulse --help`.

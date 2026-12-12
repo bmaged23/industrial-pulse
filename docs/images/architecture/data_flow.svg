@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500"
+  width="1200" height="500"
+  font-family="Segoe UI, DejaVu Sans, Arial, sans-serif" role="img"
+  aria-label="How IndustrialPulse works: The engine sends its sensor readings after every flight. The readings travel through a live stream to the models. The models estimate the flights left and a warning score. Both are saved. The engineer sees every engine, sorted by which needs attention. One click explains a prediction: which sensors pushed it up or down. The engineer can ask for a new model. It is used only after they approve it.">
+  <style>
+    .head { font-size: 26px; font-weight: 700; fill: #ffffff; }
+    .title { font-size: 18px; font-weight: 700; fill: #ffffff; text-anchor: middle; }
+    .sub { font-size: 13px; fill: #a9b8d1; text-anchor: middle; }
+    .number { font-size: 20px; font-weight: 700; fill: #0e1726; text-anchor: middle; }
+    .caption { font-size: 21px; fill: #ffffff; }
+  </style>
+  <rect width="1200" height="500" rx="16" fill="#0e1726"/>
+  <text x="30" y="56" class="head">How it works</text>
+  <path d="M220 162 H260" fill="none" stroke="#338ced" stroke-width="2" opacity="0.45"/><circle r="5" fill="#338ced"><animateMotion dur="1.6s" begin="-0.00s" repeatCount="indefinite" path="M220 162 H260"/></circle><circle r="5" fill="#338ced"><animateMotion dur="1.6s" begin="-0.53s" repeatCount="indefinite" path="M220 162 H260"/></circle><circle r="5" fill="#338ced"><animateMotion dur="1.6s" begin="-1.07s" repeatCount="indefinite" path="M220 162 H260"/></circle><path d="M460 162 H500" fill="none" stroke="#338ced" stroke-width="2" opacity="0.45"/><circle r="5" fill="#338ced"><animateMotion dur="1.6s" begin="-0.00s" repeatCount="indefinite" path="M460 162 H500"/></circle><circle r="5" fill="#338ced"><animateMotion dur="1.6s" begin="-0.53s" repeatCount="indefinite" path="M460 162 H500"/></circle><circle r="5" fill="#338ced"><animateMotion dur="1.6s" begin="-1.07s" repeatCount="indefinite" path="M460 162 H500"/></circle><path d="M700 162 H740" fill="none" stroke="#f47230" stroke-width="2" opacity="0.45"/><circle r="5" fill="#f47230"><animateMotion dur="1.6s" begin="-0.00s" repeatCount="indefinite" path="M700 162 H740"/></circle><circle r="5" fill="#f47230"><animateMotion dur="1.6s" begin="-0.53s" repeatCount="indefinite" path="M700 162 H740"/></circle><circle r="5" fill="#f47230"><animateMotion dur="1.6s" begin="-1.07s" repeatCount="indefinite" path="M700 162 H740"/></circle><path d="M940 162 H980" fill="none" stroke="#2fb67c" stroke-width="2" opacity="0.45"/><circle r="5" fill="#2fb67c"><animateMotion dur="1.6s" begin="-0.00s" repeatCount="indefinite" path="M940 162 H980"/></circle><circle r="5" fill="#2fb67c"><animateMotion dur="1.6s" begin="-0.53s" repeatCount="indefinite" path="M940 162 H980"/></circle><circle r="5" fill="#2fb67c"><animateMotion dur="1.6s" begin="-1.07s" repeatCount="indefinite" path="M940 162 H980"/></circle><path d="M840 204 V290 M940 332 H1100 V204" fill="none" stroke="#2fb67c" stroke-width="2" opacity="0.45"/><circle r="5" fill="#2fb67c"><animateMotion dur="2.6s" begin="-0.00s" repeatCount="indefinite" path="M840 204 V290"/></circle><circle r="5" fill="#2fb67c"><animateMotion dur="2.6s" begin="-0.87s" repeatCount="indefinite" path="M840 204 V290"/></circle><circle r="5" fill="#2fb67c"><animateMotion dur="2.6s" begin="-1.73s" repeatCount="indefinite" path="M840 204 V290"/></circle><circle r="5" fill="#2fb67c"><animateMotion dur="2.6s" begin="-0.43s" repeatCount="indefinite" path="M940 332 H1100 V204"/></circle><circle r="5" fill="#2fb67c"><animateMotion dur="2.6s" begin="-1.30s" repeatCount="indefinite" path="M940 332 H1100 V204"/></circle><circle r="5" fill="#2fb67c"><animateMotion dur="2.6s" begin="-2.17s" repeatCount="indefinite" path="M940 332 H1100 V204"/></circle><path d="M1050 204 V250 H600 V290 M600 290 V204" fill="none" stroke="#a07df0" stroke-width="2" opacity="0.45"/><circle r="5" fill="#a07df0"><animateMotion dur="3.0s" begin="-0.00s" repeatCount="indefinite" path="M1050 204 V250 H600 V290"/></circle><circle r="5" fill="#a07df0"><animateMotion dur="3.0s" begin="-1.00s" repeatCount="indefinite" path="M1050 204 V250 H600 V290"/></circle><circle r="5" fill="#a07df0"><animateMotion dur="3.0s" begin="-2.00s" repeatCount="indefinite" path="M1050 204 V250 H600 V290"/></circle><circle r="5" fill="#a07df0"><animateMotion dur="3.0s" begin="-0.50s" repeatCount="indefinite" path="M600 290 V204"/></circle><circle r="5" fill="#a07df0"><animateMotion dur="3.0s" begin="-1.50s" repeatCount="indefinite" path="M600 290 V204"/></circle><circle r="5" fill="#a07df0"><animateMotion dur="3.0s" begin="-2.50s" repeatCount="indefinite" path="M600 290 V204"/></circle>
+  
+  <rect x="20" y="120" width="200" height="84" rx="12" fill="#18243a" stroke="#33425c"/>
+  <rect x="20" y="120" width="200" height="84" rx="12" fill="none" stroke="#338ced"
+        stroke-width="3.5" opacity="0">
+    <animate attributeName="opacity" values="1;0;0;0;0;0" calcMode="discrete" dur="24s"
+             repeatCount="indefinite"/>
+  </rect>
+  <text x="120.0" y="156" class="title">Engine</text>
+  <text x="120.0" y="181" class="sub">21 sensors, every flight</text>
+  <rect x="260" y="120" width="200" height="84" rx="12" fill="#18243a" stroke="#33425c"/>
+  <rect x="260" y="120" width="200" height="84" rx="12" fill="none" stroke="#338ced"
+        stroke-width="3.5" opacity="0">
+    <animate attributeName="opacity" values="1;1;0;0;0;0" calcMode="discrete" dur="24s"
+             repeatCount="indefinite"/>
+  </rect>
+  <text x="360.0" y="156" class="title">Live stream</text>
+  <text x="360.0" y="181" class="sub">Kafka or the web API</text>
+  <rect x="500" y="120" width="200" height="84" rx="12" fill="#18243a" stroke="#33425c"/>
+  <rect x="500" y="120" width="200" height="84" rx="12" fill="none" stroke="#f47230"
+        stroke-width="3.5" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0;0;1" calcMode="discrete" dur="24s"
+             repeatCount="indefinite"/>
+  </rect>
+  <text x="600.0" y="156" class="title">Prediction models</text>
+  <text x="600.0" y="181" class="sub">life left + warning score</text>
+  <rect x="740" y="120" width="200" height="84" rx="12" fill="#18243a" stroke="#33425c"/>
+  <rect x="740" y="120" width="200" height="84" rx="12" fill="none" stroke="#338ced"
+        stroke-width="3.5" opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;1;0" calcMode="discrete" dur="24s"
+             repeatCount="indefinite"/>
+  </rect>
+  <text x="840.0" y="156" class="title">Database</text>
+  <text x="840.0" y="181" class="sub">every reading and answer</text>
+  <rect x="980" y="120" width="200" height="84" rx="12" fill="#18243a" stroke="#33425c"/>
+  <rect x="980" y="120" width="200" height="84" rx="12" fill="none" stroke="#2fb67c"
+        stroke-width="3.5" opacity="0">
+    <animate attributeName="opacity" values="0;0;0;1;1;1" calcMode="discrete" dur="24s"
+             repeatCount="indefinite"/>
+  </rect>
+  <text x="1080.0" y="156" class="title">Engineer's screen</text>
+  <text x="1080.0" y="181" class="sub">charts, alerts, reasons</text>
+  <rect x="740" y="290" width="200" height="84" rx="12" fill="#18243a" stroke="#33425c"/>
+  <rect x="740" y="290" width="200" height="84" rx="12" fill="none" stroke="#2fb67c"
+        stroke-width="3.5" opacity="0">
+    <animate attributeName="opacity" values="0;0;0;0;1;0" calcMode="discrete" dur="24s"
+             repeatCount="indefinite"/>
+  </rect>
+  <text x="840.0" y="326" class="title">Explainer</text>
+  <text x="840.0" y="351" class="sub">which sensors mattered</text>
+  <rect x="500" y="290" width="200" height="84" rx="12" fill="#18243a" stroke="#33425c"/>
+  <rect x="500" y="290" width="200" height="84" rx="12" fill="none" stroke="#a07df0"
+        stroke-width="3.5" opacity="0">
+    <animate attributeName="opacity" values="0;0;0;0;0;1" calcMode="discrete" dur="24s"
+             repeatCount="indefinite"/>
+  </rect>
+  <text x="600.0" y="326" class="title">Retraining</text>
+  <text x="600.0" y="351" class="sub">builds and tests a new model</text>
+  <rect x="24" y="420" width="1152" height="64" rx="12" fill="#18243a"/>
+  
+  <g opacity="1">
+    <animate attributeName="opacity" values="1;0;0;0;0;0" calcMode="discrete" dur="24s"
+             repeatCount="indefinite"/>
+    <circle cx="62" cy="452" r="20" fill="#338ced"/>
+    <text x="62" y="459" class="number">1</text>
+    <text x="98" y="459" class="caption">The engine sends its sensor readings after every flight.</text>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;0;0;0;0" calcMode="discrete" dur="24s"
+             repeatCount="indefinite"/>
+    <circle cx="62" cy="452" r="20" fill="#338ced"/>
+    <text x="62" y="459" class="number">2</text>
+    <text x="98" y="459" class="caption">The readings travel through a live stream to the models.</text>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;1;0;0;0" calcMode="discrete" dur="24s"
+             repeatCount="indefinite"/>
+    <circle cx="62" cy="452" r="20" fill="#f47230"/>
+    <text x="62" y="459" class="number">3</text>
+    <text x="98" y="459" class="caption">The models estimate the flights left and a warning score. Both are saved.</text>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;0;1;0;0" calcMode="discrete" dur="24s"
+             repeatCount="indefinite"/>
+    <circle cx="62" cy="452" r="20" fill="#2fb67c"/>
+    <text x="62" y="459" class="number">4</text>
+    <text x="98" y="459" class="caption">The engineer sees every engine, sorted by which needs attention.</text>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;0;0;1;0" calcMode="discrete" dur="24s"
+             repeatCount="indefinite"/>
+    <circle cx="62" cy="452" r="20" fill="#2fb67c"/>
+    <text x="62" y="459" class="number">5</text>
+    <text x="98" y="459" class="caption">One click explains a prediction: which sensors pushed it up or down.</text>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;0;0;0;1" calcMode="discrete" dur="24s"
+             repeatCount="indefinite"/>
+    <circle cx="62" cy="452" r="20" fill="#a07df0"/>
+    <text x="62" y="459" class="number">6</text>
+    <text x="98" y="459" class="caption">The engineer can ask for a new model. It is used only after they approve it.</text>
+  </g>
+</svg>

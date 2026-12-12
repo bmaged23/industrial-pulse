@@ -27,28 +27,16 @@ Built on NASA's **simulated** C-MAPSS data as a research prototype.
 
 ## Demo
 
-![Engineer console tour: sign-in, fleet, engine, retraining approval, model and activity pages](docs/images/demo/engineer_console_tour.gif)
+A guided tour for an engineer, no programming needed: sign in, check the engines, ask why, handle an alert and
+approve a new model.
 
-The engineer sees remaining life and a warning score per engine, gets each prediction explained in plain words,
-handles alerts and approves retraining. [Console guide](docs/guides/engineer-console.md)
+![Step-by-step tour of the engineer console, with a highlight and a plain explanation on every step](docs/images/demo/engineer_console_tour.gif)
+
+[**Watch as a video**](docs/images/demo/engineer_tour.mp4) (you can pause it) · [**Step-by-step guide with pictures**](docs/guides/how-to-use.md) · [Technical console guide](docs/guides/engineer-console.md)
 
 ## How it works
 
-```mermaid
-flowchart LR
-  S[Engine sensors] --> K[Kafka]
-  S --> A[FastAPI]
-  K --> W[Stream workers]
-  W --> M[Models: remaining life + early warning]
-  A --> M
-  M --> DB[(PostgreSQL)]
-  DB --> UI[Engineer console]
-  DB --> X[Explainer worker]
-  UI --> AF[Airflow: retrain, check, approve]
-  AF --> M
-  A --> P[Prometheus and Grafana]
-  W --> P
-```
+![Animated diagram: engine readings flow through the live stream to the models, the database and the engineer's screen](docs/images/architecture/data_flow.svg)
 
 <details>
 <summary><b>The monitored engine and its 21 sensors</b></summary>
@@ -153,15 +141,6 @@ migrations/             database schema changes
 dashboard/              older internal Streamlit view
 ```
 </details>
-
-## Honest limits
-
-- The data is simulated. Nothing here says how a real engine behaves.
-- Models were compared with 3 seeds; differences under about 1 RMSE are not meaningful.
-- Load tests ran once per setting on one laptop; repeated capacity figures differ by up to 30 %.
-- The early-warning label is a stand-in (30 cycles or less remaining), not a recorded fault.
-
-[Model card](docs/cards/model-card.md)
 
 ## About me
 
