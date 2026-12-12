@@ -142,7 +142,9 @@ services:
       AIRFLOW_PASSWORD: ${AIRFLOW_PASSWORD:?set AIRFLOW_PASSWORD in .env}
       COOKIE_SECURE: ${COOKIE_SECURE:-0}   # 1 behind HTTPS; 0 only for http://127.0.0.1
     ports: ["127.0.0.1:${API_PORT:-8000}:8000"]
-    tmpfs: ["/tmp/prometheus"]   # empty again on every restart, as the metrics library requires
+    # empty again on every restart, as the metrics library requires. mode=1777: without it a restarted
+    # container gets a root-only mount and the non-root app cannot write there.
+    tmpfs: ["/tmp/prometheus:mode=1777"]
     networks: [backend, edge]
     depends_on:
       migrate: {condition: service_completed_successfully}
