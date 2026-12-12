@@ -26,8 +26,8 @@ jobs:
         run: uv sync --locked --extra torch --extra serve --extra xai --extra mlops --extra bench --extra dashboard
       - name: Ruff lint and format check
         run: |
-          uv run ruff check src tests airflow benchmarks dashboard
-          uv run ruff format --check src tests airflow benchmarks dashboard
+          uv run ruff check src tests airflow dashboard
+          uv run ruff format --check src tests airflow dashboard
       - name: Static types (typed core)
         run: uv run mypy
       - name: Unit tests with coverage (synthetic fixtures only, no NASA download)

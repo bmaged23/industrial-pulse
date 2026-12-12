@@ -1,7 +1,7 @@
 """Parse and validate the original C-MAPSS text files and compute RUL labels.
 
 Sensor names stay as IDs (sensor_01..sensor_21); physical quantities are documented in
-docs/data_card.md only where the dataset documentation supports them.
+docs/cards/data-card.md only where the dataset documentation supports them.
 """
 
 from __future__ import annotations

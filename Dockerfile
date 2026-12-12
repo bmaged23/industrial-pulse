@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-# Multi-stage build. Base images are pinned by digest (recorded in docs/release.md).
+# Multi-stage build. Base images are pinned by digest.
 #   runtime: API, Kafka worker, outbox, explain worker, replay, dashboard, bootstrap. Includes CPU
 #            PyTorch + captum: the served RUL model is the Task 1 Transformer. No dev tools.
 #   train:   runtime + the full XAI extras (LIME) for one-shot research jobs

@@ -1,0 +1,4 @@
+model,Frozen,LoRA,Fully fine-tuned
+Chronos-2,30.2192,30.043,27.5326
+TimesFM 3.0,30.5897,30.7096,31.9854
+Timestral,29.6161,28.8194,28.1187

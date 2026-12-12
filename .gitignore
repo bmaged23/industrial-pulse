@@ -36,14 +36,11 @@ artifacts/
 .vscode/
 logs/
 
-# Colab hand-off bundle (generated)
-colab/*.tar.gz
 
 # retraining experiment: tracking database, artifacts and per-run work dirs are regenerated
 results/retraining/*/mlflow.db
 results/retraining/*/mlflow_artifacts/
 results/retraining/*/work/
 
-# Drive-upload staging parts and bulky per-row result tables (regenerable; summaries stay tracked)
-colab/bundle_part_*
+# Bulky per-row result tables (regenerable; summaries stay tracked)
 results/**/*.parquet

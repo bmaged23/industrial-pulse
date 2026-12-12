@@ -23,10 +23,10 @@ jobs:
         run: uv export --locked --no-hashes --all-extras --no-emit-project -o requirements-audit.txt
       - name: Dependency vulnerability audit (pip-audit)
         # PYSEC-2026-2447 (diskcache 5.6.3): no fixed release yet; it comes in only through DVC
-        # (optional mlops extra) for the local DVC cache. Accepted risk, recorded in STATUS.md.
+        # (optional mlops extra) for the local DVC cache. Accepted risk, recorded in docs/development/status.md.
         # PYSEC-2026-4403 to 4406 (orjson 3.13.0, 2026-12-12): no fixed release (3.13.0 is the
         # latest); orjson also comes in only through DVC (dvc-data, sqltrie) and this project never
-        # passes untrusted input to it. Accepted risk, recorded in STATUS.md.
+        # passes untrusted input to it. Accepted risk, recorded in docs/development/status.md.
         run: >-
           uvx pip-audit --requirement requirements-audit.txt --disable-pip --no-deps
           --ignore-vuln PYSEC-2026-2447

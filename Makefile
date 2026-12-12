@@ -33,7 +33,7 @@ demo:             ## core Docker Compose demo
 	docker compose up --build -d
 
 benchmark:
-	@echo "Streaming benchmark is added in milestone M8; see STATUS.md"
+	@echo "Streaming benchmark is added in milestone M8; see docs/development/status.md"
 
 stop:
 	docker compose down

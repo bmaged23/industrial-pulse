@@ -1,0 +1,12 @@
+# Model card: remaining-life and early-warning models
+
+[Back to the main README](../../README.md)
+
+- **Intended use:** a research prototype that predicts remaining useful life (cycles) and an early-warning anomaly score for simulated turbofan engines, served through an API, a streaming worker and a dashboard. Not for real maintenance decisions.
+- **Models:** tabular XGBoost/LightGBM on rolling-window features (windows 5/10/20/30, mean/std/slope), per-regime or global normalisation; LSTM and Transformer encoder over 30-cycle windows; anomaly classifier trained on a proxy label (RUL at most 30). Release bundles pair a RUL model, an anomaly model, thresholds and an alert policy, with checksums.
+- **Training data:** C-MAPSS training engines only (see [data card](data-card.md)). Seeds 42, 123, 2026.
+- **Performance:** see the [remaining-life evaluation](../evaluation/remaining-life.md). Validation RMSE 22 to 31 cycles depending on subset (Transformer). Official test RMSE (terminal endpoints): 14.9 to 25.1 depending on subset and best model ([remaining life](../evaluation/remaining-life.md)).
+- **Known weaknesses:** (1) accuracy drops sharply on a new operating-condition domain unless the model is retrained (RMSE 51 vs 29 on FD002 engines, [retraining](../evaluation/retraining.md)); (2) FD004 NASA score is worse with regime normalisation even though RMSE is better; (3) the anomaly label is a proxy for degradation, not a recorded fault; (4) single-event inference takes about 40 ms on CPU for the served Transformer, and 50 to 120 ms for tabular models, where feature computation dominates; (5) on the official FD001 test, XGBoost (14.9 RMSE) beat the Transformer. The Transformer was chosen on validation, where it won on all four subsets ([remaining life](../evaluation/remaining-life.md)).
+- **Served model:** the FD001 Transformer (267,265 parameters, 30-cycle window) with its Task 1 tuned hyperparameters. Validation RMSE 21.8 on FD001, and the official test was not rescored for this release. Explanations use Integrated Gradients against a healthy reference window. The early-warning score is the LightGBM proxy-label classifier ([console guide](../guides/engineer-console.md)).
+- **Serving safeguards:** a release must pass an online/offline parity check (1e-5), accuracy, latency and size gates before promotion; rollbacks are recorded.
+- **Limits:** 3 seeds; simulated data.

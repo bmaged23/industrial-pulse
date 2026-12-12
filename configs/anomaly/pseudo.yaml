@@ -31,7 +31,7 @@ pseudo:
   min_purity: 0.8
   min_val_coverage: 0.1
   # macro-F1 over both classes with abstentions counted as misses (changed from accuracy
-  # after the development smoke run selected a degenerate healthy-only labeller; see STATUS.md)
+  # after the development smoke run selected a degenerate healthy-only labeller; see docs/development/status.md)
   selection_metric: macro_f1
   weight_schemes: [0.3, 0.5, 0.7, confidence]
   max_pseudo_mass_ratio: 3.0

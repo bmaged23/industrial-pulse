@@ -175,7 +175,7 @@ def explain_cmd(
         ..., exists=True, file_okay=False, help="Frozen Task 1 tabular run"
     ),
     seq_run: Path = typer.Option(None, exists=True, file_okay=False, help="Task 1 sequence run"),
-    output_dir: Path = typer.Option(None, help="Default: results/xai"),
+    output_dir: Path = typer.Option(None, help="Default: results/explanations"),
     data_root: Path = typer.Option(None),
 ) -> None:
     """Task 3: SHAP/permutation/PDP/ICE/LIME/IG/occlusion and the sensor-selection study."""
