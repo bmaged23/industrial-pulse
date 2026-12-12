@@ -1,0 +1,19 @@
+12:28:03 F1 worker kill: stream 1,500 events at 30/s (ns 1063)
+12:28:18 F1: SIGKILL industrial-pulse-worker-2 (airflow=exited api=running bootstrap=exited dashboard=running explainer=running kafka=running migrate=exited outbox=running postgres=running redis=running replay=running topics=exited worker=running worker=running )
+12:28:39 F1: start industrial-pulse-worker-2 again
+12:29:37 F1 integrity: {"sent": 1500, "predictions": 1500, "distinct_events": 1500, "sensor_readings": 1500, "lost": 0, "stored_twice": 0, "engines_with_gaps": 0, "ok": true}
+12:30:27 F2 broker kill: stream 1,500 events at 30/s (ns 1064)
+12:30:42 F2: SIGKILL industrial-pulse-kafka-1
+12:30:52 F2: start industrial-pulse-kafka-1 again
+12:32:41 F2 integrity: {"sent": 1500, "predictions": 1500, "distinct_events": 1500, "sensor_readings": 1500, "lost": 0, "stored_twice": 0, "engines_with_gaps": 0, "ok": true} (airflow=exited api=running bootstrap=exited dashboard=running explainer=running kafka=running migrate=exited outbox=running postgres=running redis=running topics=exited worker=running worker=running )
+12:33:50 F3 database outage: Kafka ns 1065 and HTTP ns 1066, 10 events/s each for 90 s
+12:34:15 F3: stop postgres
+12:34:57 F3: start postgres (airflow=exited api=running bootstrap=exited dashboard=running explainer=running kafka=running migrate=exited outbox=running postgres=exited redis=running replay=running topics=exited worker=running worker=running )
+12:36:08 F3 Kafka integrity: {"sent": 900, "predictions": 900, "distinct_events": 900, "sensor_readings": 900, "lost": 0, "stored_twice": 0, "engines_with_gaps": 0, "ok": true}
+12:36:09 F3 services after: airflow=exited api=running bootstrap=exited dashboard=running explainer=running kafka=running migrate=exited outbox=running postgres=running redis=running topics=exited worker=running worker=running 
+12:36:09 F4 poison messages
+12:36:17 F4: {"sent": {"bad_json": 5, "schema_invalid": 5, "late": 5, "duplicate": 5}, "dlq_added": 15, "dlq_expected": 15, "predictions_before": 3050, "predictions_after": 3050, "lag_after": {"lag": 0, "waited_s": 0.1}, "ok": true}
+12:36:17 F5 redelivery of the F1 batch
+12:36:32 F5: drained in 10 s
+12:36:38 F5 integrity: {"sent": 1500, "predictions": 1500, "distinct_events": 1500, "sensor_readings": 1500, "lost": 0, "stored_twice": 0, "engines_with_gaps": 0, "ok": true}
+12:36:38 done: results/benchmark/failures-20261212T102657Z-indexed (airflow=exited api=running bootstrap=exited dashboard=running explainer=running kafka=running migrate=exited outbox=running postgres=running redis=running topics=exited worker=running worker=running )

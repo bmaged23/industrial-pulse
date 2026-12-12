@@ -1,9 +1,9 @@
 label,run,stored,sent,throughput,p50,p95,p99,drain,backlog
-kafka_burst_1w,"Kafka, 1 worker, burst of 2,000",2000,2000.0,15.08,68593.4,126523.6,131384.2,132.61,2000
-kafka_burst_2w,"Kafka, 2 workers, burst of 2,000",2000,2000.0,26.04,33900.8,68592.0,75305.4,76.77,2000
-kafka_burst_4w,"Kafka, 4 workers, burst of 2,000",2000,2000.0,26.68,37491.5,69787.6,73490.2,74.94,2000
-sync_closed_50,"HTTP, 2 API processes, 50 clients, closed loop",1605,,26.0,1514.7,3180.4,4836.2,2.61,50
-kafka_steady_15,"Steady 15 events/s: Kafka, 2 workers",1800,1800.0,15.0,65.5,144.8,319.3,0.07,9
-sync_steady_15,"Steady 15 events/s: HTTP, 2 API processes",1799,,15.2,571.5,1255.7,2095.9,1.04,42
-kafka_over_60,"Overload 60 events/s for 60 s: Kafka, 2 workers",3600,3600.0,16.96,66928.3,145424.3,150585.2,152.31,2450
-sync_over_60,"Overload 60 events/s for 60 s: HTTP, 2 API processes",1163,,18.14,5054.0,6080.8,6612.9,5.05,100
+kafka_burst_1w,"Kafka, 1 worker, burst of 2,000",2000,2000.0,18.56,55575.9,102106.8,106356.6,107.74,2000
+kafka_burst_2w,"Kafka, 2 workers, burst of 2,000",2000,2000.0,27.85,28500.5,65624.1,70550.6,71.78,2000
+kafka_burst_4w,"Kafka, 4 workers, burst of 2,000",2000,2000.0,45.91,16451.4,39488.3,42485.8,43.53,2000
+sync_closed_50,"HTTP, 2 API processes, 50 clients, closed loop",2118,,35.02,1222.6,1902.7,1979.6,1.46,50
+kafka_steady_15,"Steady 15 events/s: Kafka, 2 workers",1800,1800.0,15.0,54.6,137.2,498.2,0.07,13
+sync_steady_15,"Steady 15 events/s: HTTP, 2 API processes",1800,,15.27,328.1,621.2,780.6,0.56,20
+kafka_over_60,"Overload 60 events/s for 60 s: Kafka, 2 workers",3600,3600.0,33.25,18863.3,44891.9,47367.0,48.3,1422
+sync_over_60,"Overload 60 events/s for 60 s: HTTP, 2 API processes",2124,,34.45,2651.9,3054.7,3286.9,2.78,100

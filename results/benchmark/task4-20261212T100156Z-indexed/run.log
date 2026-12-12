@@ -1,0 +1,17 @@
+12:02:26 kafka_burst_1w: prime 50 engines (ns 1054)
+12:03:53 kafka_burst_1w: measured Kafka run --cycles 40
+12:06:05 kafka_burst_2w: prime 50 engines (ns 1055)
+12:06:51 kafka_burst_2w: measured Kafka run --cycles 40
+12:08:28 kafka_burst_4w: prime 50 engines (ns 1056)
+12:08:59 kafka_burst_4w: measured Kafka run --cycles 40
+12:10:17 sync_closed_50: prime 50 engines (ns 1057)
+12:11:04 sync_closed_50: Locust 50 users, 0/s each, 60s
+12:12:15 kafka_steady_15: prime 100 engines (ns 1058)
+12:13:42 kafka_steady_15: measured Kafka run --rate 15 --duration 120
+12:15:52 sync_steady_15: prime 100 engines (ns 1059)
+12:17:09 sync_steady_15: Locust 100 users, 0.15/s each, 120s
+12:19:20 kafka_over_60: prime 100 engines (ns 1060)
+12:20:41 kafka_over_60: measured Kafka run --rate 60 --duration 60
+12:22:37 sync_over_60: prime 100 engines (ns 1061)
+12:23:54 sync_over_60: Locust 100 users, 0.6/s each, 60s
+12:25:03 done: results/benchmark/task4-20261212T100156Z-indexed

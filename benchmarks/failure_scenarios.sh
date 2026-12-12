@@ -53,11 +53,13 @@ bench kafka --engines 50 --ns "$ns" --tag "k$ns" --rate 30 --duration 50 --stall
   --label f1_worker_kill >"$OUT/f1_worker_kill.json" &
 gen=$!
 sleep 15
-log "F1: SIGKILL ${P}-worker-1 ($(states))"
-docker kill -s KILL "${P}-worker-1" >/dev/null
+# Worker numbers change when containers are recreated, so pick one that is running
+w1=$(docker ps --filter "name=${P}-worker-" --format '{{.Names}}' | sort | sed -n 1p)
+log "F1: SIGKILL $w1 ($(states))"
+docker kill -s KILL "$w1" >/dev/null
 sleep 20
-log "F1: start ${P}-worker-1 again"
-docker start "${P}-worker-1" >/dev/null
+log "F1: start $w1 again"
+docker start "$w1" >/dev/null
 wait "$gen"
 check integrity --ns "$ns" --sent 1500 >"$OUT/f1_integrity.json"
 F1_NS=$ns
