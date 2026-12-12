@@ -73,4 +73,7 @@ Simulated-data research prototype; RUL is in operating cycles.
 - Git: private repo github.com/bmaged23/industrial-pulse, `main` pushed 2026-12-09 (approved).
 - Security audit: PYSEC-2026-2447 in diskcache 5.6.3 (via DVC, optional mlops extra) has no fixed
   release; ignored in `security.yml` as an accepted risk until a fix ships.
+- Security audit, 2026-12-12: PYSEC-2026-4403 to 4406 in orjson 3.13.0 (via DVC, optional mlops
+  extra; 3.13.0 is the latest release and lists no fix); ignored in `security.yml` as an accepted
+  risk (approved by the user). Remove the ignores when a fixed orjson ships.
 - Docker: M0 image/Compose and M7/M8 ran 2026-12-11/12. Docker's disk file lives on C: (about 29 GB); WSL is limited to 8 GB and the page file is on D: (see `docs/streaming-benchmark.md`, run history).
