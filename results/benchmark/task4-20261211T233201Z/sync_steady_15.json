@@ -1,0 +1,1 @@
+{"cmd": "analyze", "label": "sync_steady_15", "ns": 1037, "db": {"n": 1799, "status_counts": {"ok": 1799}, "latency_ms": {"p50": 571.5, "p95": 1255.7, "p99": 2095.9, "max": 2808.3, "mean": 613.2}, "throughput_eps": 15.2, "send_window_s": 117.34, "first_send_to_last_durable_s": 118.38, "drain_after_last_send_s": 1.04, "max_backlog_events": 42}}

@@ -14,6 +14,7 @@ from __future__ import annotations
 import hmac
 import logging
 import os
+import threading
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -52,6 +53,11 @@ class State:
     release_id: str | None = None
     load_error: str | None = None
     watcher: ReleaseWatcher | None = None
+    # One prediction at a time per process. The work is CPU-bound Python (GIL), so running many
+    # requests at once in the thread pool only adds switching cost: under 20 concurrent clients
+    # it doubled the CPU per request. Queued requests wait here instead (see
+    # docs/streaming-benchmark.md); the Kafka worker gets the same behaviour from its serial loop.
+    compute = threading.Lock()
 
 
 state = State()
@@ -236,7 +242,8 @@ def predict(event: SensorEvent) -> PredictionOut:
     """Synchronous comparison path: same processor and persistence as the Kafka worker."""
     if state.processor is None:
         raise HTTPException(503, state.load_error or "model not loaded")
-    res = state.processor.process(event.stamped(), path="sync")
+    with state.compute:
+        res = state.processor.process(event.stamped(), path="sync")
     if PRED is not None:
         PRED.labels(res.status, "sync").inc()
     if res.status == "late":

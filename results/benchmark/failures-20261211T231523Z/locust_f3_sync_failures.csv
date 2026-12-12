@@ -1,0 +1,16 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,POST /v1/predict,"CatchResponseError('HTTP 500: {""error"":{""code"":""internal_error"",""message"":""internal error"",""request_id"":""ad49be0aba844e78b95d76cdf81991c9""}}')",1,2026-12-11T23:23:55Z,2026-12-11T23:23:55Z
+POST,POST /v1/predict,"CatchResponseError('HTTP 500: {""error"":{""code"":""internal_error"",""message"":""internal error"",""request_id"":""cf06d1fa7d714805814f8550bc16cb9d""}}')",1,2026-12-11T23:23:50Z,2026-12-11T23:23:50Z
+POST,POST /v1/predict,"CatchResponseError('HTTP 500: {""error"":{""code"":""internal_error"",""message"":""internal error"",""request_id"":""349a0d38ee9d4fe085bb2c1a8e5215ef""}}')",1,2026-12-11T23:23:50Z,2026-12-11T23:23:50Z
+POST,POST /v1/predict,"CatchResponseError('HTTP 500: {""error"":{""code"":""internal_error"",""message"":""internal error"",""request_id"":""3eede1f88c834184adda6a15f448c383""}}')",1,2026-12-11T23:23:58Z,2026-12-11T23:23:58Z
+POST,POST /v1/predict,"CatchResponseError('HTTP 500: {""error"":{""code"":""internal_error"",""message"":""internal error"",""request_id"":""7399de148d8c440385a4ea1eb1d2616f""}}')",1,2026-12-11T23:23:50Z,2026-12-11T23:23:50Z
+POST,POST /v1/predict,"CatchResponseError('HTTP 500: {""error"":{""code"":""internal_error"",""message"":""internal error"",""request_id"":""d41fe86eb8f14d61be3ffc95577d5f6c""}}')",1,2026-12-11T23:23:55Z,2026-12-11T23:23:55Z
+POST,POST /v1/predict,"CatchResponseError('HTTP 500: {""error"":{""code"":""internal_error"",""message"":""internal error"",""request_id"":""864d899fc2d84de09edf8e853ee77786""}}')",1,2026-12-11T23:23:50Z,2026-12-11T23:23:50Z
+POST,POST /v1/predict,"CatchResponseError('HTTP 500: {""error"":{""code"":""internal_error"",""message"":""internal error"",""request_id"":""2c22910cb20a45b3a729ae658a479fd1""}}')",1,2026-12-11T23:23:50Z,2026-12-11T23:23:50Z
+POST,POST /v1/predict,"CatchResponseError('HTTP 500: {""error"":{""code"":""internal_error"",""message"":""internal error"",""request_id"":""a7eea2271d7b423384be62c3f6ad8a1d""}}')",1,2026-12-11T23:23:50Z,2026-12-11T23:23:50Z
+POST,POST /v1/predict,"CatchResponseError('HTTP 500: {""error"":{""code"":""internal_error"",""message"":""internal error"",""request_id"":""83ba4cc785634d3a9babb2431e43c41d""}}')",1,2026-12-11T23:23:50Z,2026-12-11T23:23:50Z
+POST,POST /v1/predict,"CatchResponseError('HTTP 500: {""error"":{""code"":""internal_error"",""message"":""internal error"",""request_id"":""15f46797ff494fa89101bd7de11e0df3""}}')",1,2026-12-11T23:23:50Z,2026-12-11T23:23:50Z
+POST,POST /v1/predict,"CatchResponseError('HTTP 500: {""error"":{""code"":""internal_error"",""message"":""internal error"",""request_id"":""a15a0151f34040cebbf218aa726ff48f""}}')",1,2026-12-11T23:23:50Z,2026-12-11T23:23:50Z
+POST,POST /v1/predict,"CatchResponseError('HTTP 500: {""error"":{""code"":""internal_error"",""message"":""internal error"",""request_id"":""da29bb736df6448dbcf1373fdd952f2e""}}')",1,2026-12-11T23:23:58Z,2026-12-11T23:23:58Z
+POST,POST /v1/predict,"CatchResponseError('HTTP 500: {""error"":{""code"":""internal_error"",""message"":""internal error"",""request_id"":""abf950f30679444eabf2cebb745ea7c4""}}')",1,2026-12-11T23:23:50Z,2026-12-11T23:23:50Z
+POST,POST /v1/predict,CatchResponseError('HTTP 0: '),118,2026-12-11T23:24:01Z,2026-12-11T23:24:35Z

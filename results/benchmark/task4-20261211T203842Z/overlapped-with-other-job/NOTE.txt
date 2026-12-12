@@ -1,0 +1,2 @@
+Discarded. These steady-load files (second attempt, 23:07-23:15) overlapped another job (video annotation, 23:00-23:15)
+on the same laptop. The pair was repeated a third time with a host-activity recorder (host_activity.csv).

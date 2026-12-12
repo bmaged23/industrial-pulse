@@ -29,6 +29,8 @@ x-app: &app
 services:
   postgres:
     image: postgres:16.16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+    # commit timestamps let the Task 4 benchmark time "event sent -> prediction durable" exactly
+    command: ["postgres", "-c", "track_commit_timestamp=on"]
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       APP_DB_NAME: ${APP_DB_NAME:-industrial_pulse}
@@ -94,6 +96,7 @@ services:
     <<: *app
     command: ["alembic", "upgrade", "head"]
     restart: "no"
+    healthcheck: {disable: true}   # one-shot job; the image's check probes the API port
     depends_on:
       postgres: {condition: service_healthy}
 
@@ -111,12 +114,14 @@ services:
         industrial-pulse release build --config configs/mlops/release_transformer.yaml --if-missing
     networks: [backend, egress]
     restart: "no"
+    healthcheck: {disable: true}
     deploy: {resources: {limits: {cpus: "2.0", memory: 3g}}}
 
   topics:
     <<: *app
     command: ["industrial-pulse", "stream", "init", "--partitions", "6"]
     restart: "no"
+    healthcheck: {disable: true}
     depends_on:
       kafka: {condition: service_healthy}
 
@@ -127,6 +132,10 @@ services:
     environment:
       <<: *app-env
       AIRFLOW_URL: http://airflow:8080
+      # One PyTorch/OpenMP thread per process: the default pool (6 threads here) spins between
+      # requests and, with 2 uvicorn workers on 2 CPUs, doubled the CPU cost per request
+      # (150 -> 72 ms, measured in docs/streaming-benchmark.md).
+      OMP_NUM_THREADS: "1"
       AIRFLOW_USER: ${AIRFLOW_USER:-ip-console}
       AIRFLOW_PASSWORD: ${AIRFLOW_PASSWORD:?set AIRFLOW_PASSWORD in .env}
       COOKIE_SECURE: ${COOKIE_SECURE:-0}   # 1 behind HTTPS; 0 only for http://127.0.0.1
@@ -146,6 +155,9 @@ services:
   worker:
     <<: *app
     command: ["industrial-pulse", "stream", "worker", "--group", "ip-worker"]
+    environment:
+      <<: *app-env
+      OMP_NUM_THREADS: "1"   # see the api service
     depends_on:
       api: {condition: service_healthy}
     healthcheck: {disable: true}
@@ -188,6 +200,7 @@ services:
     entrypoint: ["industrial-pulse", "stream", "replay"]
     command: ["--subset", "FD001", "--engines", "10"]
     restart: "no"
+    healthcheck: {disable: true}
     depends_on:
       topics: {condition: service_completed_successfully}
 

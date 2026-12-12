@@ -1,0 +1,1 @@
+{"cmd": "prime", "label": "", "ns": 1002, "producer": {"events_sent": 1550, "send_seconds": 0.15, "achieved_send_rate": 10611.95, "generator_max_behind_s": 0.0, "unflushed": 0}, "completion": {"stored": 1550, "complete": true, "waited_s": 116.0}}

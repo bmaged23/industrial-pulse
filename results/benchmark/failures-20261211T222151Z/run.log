@@ -1,0 +1,14 @@
+00:25:04 F1 worker kill: stream 1,500 events at 30/s (ns 1022)
+00:25:21 F1: SIGKILL industrial-pulse-worker-1 (airflow=exited api=running bootstrap=exited dashboard=running explainer=running kafka=running migrate=exited outbox=running postgres=running redis=running replay=running topics=exited worker=running worker=running )
+00:25:42 F1: start industrial-pulse-worker-1 again
+00:28:19 F1 integrity: {"sent": 1500, "predictions": 1500, "distinct_events": 1500, "sensor_readings": 1500, "lost": 0, "stored_twice": 0, "engines_with_gaps": 0, "ok": true}
+00:30:58 F2 broker kill: stream 1,500 events at 30/s (ns 1023)
+00:31:13 F2: SIGKILL industrial-pulse-kafka-1
+00:31:24 F2: start industrial-pulse-kafka-1 again
+00:35:32 F2 integrity: {"sent": 1500, "predictions": 1500, "distinct_events": 1500, "sensor_readings": 1500, "lost": 0, "stored_twice": 0, "engines_with_gaps": 0, "ok": true} (airflow=exited api=running bootstrap=exited dashboard=running explainer=running kafka=running migrate=exited outbox=running postgres=running redis=running topics=exited worker=running worker=running )
+00:39:45 F3 database outage: Kafka ns 1024 and HTTP ns 1025, 10 events/s each for 90 s
+00:40:10 F3: stop postgres
+00:40:57 F3: start postgres (airflow=exited api=running bootstrap=exited dashboard=running explainer=running kafka=running migrate=exited outbox=running postgres=exited redis=running replay=running topics=exited worker=running worker=running )
+00:43:08 F3 Kafka integrity: {"sent": 900, "predictions": 900, "distinct_events": 900, "sensor_readings": 900, "lost": 0, "stored_twice": 0, "engines_with_gaps": 0, "ok": true}
+00:43:09 F3 services after: airflow=exited api=running bootstrap=exited dashboard=running explainer=running kafka=running migrate=exited outbox=running postgres=running redis=running topics=exited worker=running worker=running 
+00:43:09 F4 poison messages

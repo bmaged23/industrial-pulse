@@ -1,0 +1,1 @@
+{"cmd": "kafka", "label": "kafka_burst_1w", "ns": 1005, "engines": 50, "target_rate": 0.0, "duration": 0.0, "producer": {"events_sent": 2000, "send_seconds": 0.55, "achieved_send_rate": 3641.42, "generator_max_behind_s": 0.0, "unflushed": 0}, "completion": {"stored": 0, "complete": false, "waited_s": 120.6}, "db": {"n": 0}}

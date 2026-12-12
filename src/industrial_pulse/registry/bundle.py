@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import pickle
+import warnings
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -25,9 +26,28 @@ from industrial_pulse.data.cmapss import SENSOR_COLS, SETTING_COLS
 from industrial_pulse.features.pipeline import FeaturePipeline
 from industrial_pulse.utils.runinfo import file_hash, utc_now, write_json
 
+# LightGBM >= 4.6 reports `feature_names_in_` even when fitted on a plain array, so scikit-learn
+# warns on every array prediction although the columns are aligned (the pipeline orders them).
+warnings.filterwarnings(
+    "ignore", message="X does not have valid feature names", category=UserWarning
+)
+
 
 class BundleError(RuntimeError):
     pass
+
+
+def _serve_single_threaded(model: Any) -> None:
+    """Serving predicts one row per event, so a thread pool only adds start-up and spin cost,
+    and spinning threads steal CPU from the other process sharing the container. Training-time
+    settings such as LightGBM `n_jobs=4` are therefore reset to 1 thread for serving."""
+    get = getattr(model, "get_params", None)
+    if get is None:
+        return
+    params = get()
+    for name in ("n_jobs", "nthread", "num_threads"):
+        if params.get(name) not in (None, 1):
+            model.set_params(**{name: 1})
 
 
 def _verified_pickle(path: Path, sha: str):
@@ -99,6 +119,9 @@ class ModelBundle:
         anom_model = _verified_pickle(
             directory / art["anomaly_model"]["file"], art["anomaly_model"]["sha256"]
         )
+        _serve_single_threaded(anom_model)
+        if m["rul"].get("input", "features") != "window":
+            _serve_single_threaded(rul_model)
         b = cls(m, rul_pipe, rul_model, anom_pipe, anom_scaler, anom_model, directory)
         b.validate()
         return b

@@ -13,10 +13,10 @@ and what is not.
 | RUL models (tabular and LSTM/Transformer) | `src/industrial_pulse/training/` | `industrial-pulse train rul --config configs/rul/...` |
 | Anomaly and pseudo-label study | `training/anomaly_experiment.py` | `industrial-pulse experiment anomaly --config configs/anomaly/...` |
 | Explanations (SHAP, LIME, permutation, PDP, Integrated Gradients, occlusion); results in [`docs/explanations.md`](docs/explanations.md) | `src/industrial_pulse/xai/` | `industrial-pulse explain --config configs/xai/default.yaml --rul-run <run> --seq-run <run>` |
-| Streaming (Kafka, outbox, workers), API, dashboard | `streaming/`, `api/`, `dashboard/` | `docker compose up` (not yet verified) |
+| Streaming (Kafka, outbox, workers), API, dashboard | `streaming/`, `api/`, `dashboard/` | `docker compose up` (run and benchmarked 2026-12-11, see below) |
 | Engineer console (HTML + HTMX; sign-in, scoped engines, alerts, explanations, retraining with Airflow) | `src/industrial_pulse/web/`, `airflow/dags/ip_engineer_retraining.py` | `http://127.0.0.1:8000/ui/`, see [`docs/engineer-console.md`](docs/engineer-console.md) |
 | Retraining policies, gates, releases, Airflow DAGs | `src/industrial_pulse/mlops/`, `airflow/` | `industrial-pulse experiment retraining --config configs/mlops/policies.yaml` |
-| CI/CD | `.github/workflows/` | written; has not run on GitHub |
+| CI/CD | `.github/workflows/` | runs on GitHub on every push (CI and Security green on `25ec2b1`) |
 
 ## Results in one paragraph
 
@@ -47,8 +47,19 @@ uv run industrial-pulse data fetch && uv run industrial-pulse data prepare
 
 Training on all subsets is slow on a laptop. The longer runs used Kaggle CPU and a Colab T4; `benchmarks/kaggle_runner.py` adds timestamped stage logs and a resource monitor to those notebooks.
 
+## Streaming: Kafka vs synchronous HTTP
+
+Measured on the Docker stack (details, method and incidents in [`docs/streaming-benchmark.md`](docs/streaming-benchmark.md)):
+
+![Capacity, steady-load latency and overload](docs/images/streaming_benchmark.png)
+
+- Equal compute gives equal capacity (about 26 to 36 events/s for two workers or two API processes); Kafka scales out with workers until Postgres is the limit.
+- At 15 events/s Kafka's median latency is 66 to 100 ms against 487 to 572 ms for HTTP. At 60 events/s Kafka accepts everything and catches up later; the HTTP clients are held back.
+- Worker killed, broker killed, database down, bad/late/duplicate messages and a replayed batch: no event lost or stored twice.
+- The benchmark found four serving problems, including a missing index that made each event slower as the table grew (19 to 29 events/s once fixed).
+
 ## Honest limits
 
-Simulated data; 3 seeds; the official test was scored once per frozen run; Compose, Kafka benchmark and failure scenarios have not been run; nothing has run in CI. See [`docs/model-card.md`](docs/model-card.md) and [`docs/data-card.md`](docs/data-card.md).
+Simulated data; 3 seeds; the official test was scored once per frozen run; the Kafka benchmark's capacity numbers were measured before a database index fix and are due a rerun (see [`docs/streaming-benchmark.md`](docs/streaming-benchmark.md)); the Prometheus/Grafana profile has not been checked against the running stack. See [`docs/model-card.md`](docs/model-card.md) and [`docs/data-card.md`](docs/data-card.md).
 
 Code licence: [MIT](LICENSE). The C-MAPSS data has its own terms (see `docs/data-card.md`).

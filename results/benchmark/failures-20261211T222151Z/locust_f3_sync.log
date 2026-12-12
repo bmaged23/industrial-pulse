@@ -1,0 +1,88 @@
+[2026-12-12 00:39:54,045] DESKTOP-FGI2E31/INFO/locust.main: Starting Locust 2.48.0
+[2026-12-12 00:39:54,047] DESKTOP-FGI2E31/INFO/locust.main: Run time limit set to 90 seconds
+[2026-12-12 00:39:54,050] DESKTOP-FGI2E31/INFO/locust.runners: Ramping to 30 users at a rate of 10.00 per second
+[2026-12-12 00:39:56,066] DESKTOP-FGI2E31/INFO/locust.runners: All users spawned: {"VirtualEngine": 30} (30 total users)
+[2026-12-12 00:41:17,962] DESKTOP-FGI2E31/INFO/locust.main: --run-time limit reached, shutting down
+[2026-12-12 00:41:18,141] DESKTOP-FGI2E31/INFO/locust.main: Shutting down (exit code 1)
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+POST     POST /v1/predict                                                                 358  211(58.94%) |   6478      67   10049   7100 |    4.26        2.51
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                       358  211(58.94%) |   6478      67   10049   7100 |    4.26        2.51
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+POST     POST /v1/predict                                                                     7100  10000  10000  10000  10000  10000  10000  10000  10000  10000  10000    358
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                           7100  10000  10000  10000  10000  10000  10000  10000  10000  10000  10000    358
+
+Error report
+# occurrences      Error                                                                                               
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"258841a253a34ec89368fc3de83ac49a"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"3b5e10bd49a14a3f8e1745e4e90570df"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"944338443afa4099961204cb4894bffd"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"acbf9d44e509418d80b3d8702341ecf2"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"c6ea4e238db34929b9d0010abcfe51b7"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"ac054d47ba1e4de985aae978516eb2e5"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"06c9c9762401430b977941a0dddeb8e0"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"da640dc280b14139b1f0ee6bb91c80eb"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"fd576e7d75b749f2b305915658a0f266"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"1a5ea82d816748bb870f17415186ead6"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"eac68e03548443acbda6b66a7e570bee"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"c14866a6d9164c5bb0ccf2bbc39e4daf"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"cd8e898e15be4bb998b3a896fb62f401"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"b73f3a2ecd2847adb50bb0e42819c066"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"c1050fe3d32443c18e0a924a8f2002d4"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"4151ee61a2cf4991ae4d14d78966b28c"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"10af6802f2af47a281c18c7569f7c03e"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"31e67d0eb7244686b6a9e11ca75626d8"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"00b772571a1f46038785ac7d67c35beb"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"b498a4d3f54940908d9cf7298a73b996"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"b50a525dd98149d280a1f3d4c48d1979"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"8a0513c8dd1c42c49b39e6ae4cf8bc73"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"56b09bcf33664afc855dc1c7368c5c07"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"32c86260e0d241edab4f21846a3ef44d"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"b564a25d81c04829ad5b5e32a77886e6"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"17e135196cf3496aa6bdc813ee27e52f"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"d8c5f00015e342e58bed7844dd3d0de0"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"b9903edc9110442b90321a1eaa3c6b23"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"f4e261a4a55c4411abdda452d469a7e3"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"4afde329f4304798a3135764b7882c0e"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"80474a29d8ee455f8c88cbdb5ec259a5"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"e8166e044e7046a894a12d3dcc14c45b"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"3bca6faa936b4976ba073cbc73b27936"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"b5660c1a5eba4e2292204b87f84ff56d"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"b84a68dc36f946b4947774eff9300575"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"f0bd7960500541f78832026c565bfe6e"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"9fb846a4d85849809a3c09bf75dbfe42"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"ea0657d712654d5493e6c90d0ae0660b"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"b35df97af0854f8fb0c3560ad0d689ce"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"efa2d175c1de4899a070d6f2fd7df0a1"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"51a72087065b4fcc850fae3631d99678"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"848d5dbfaab94345b44796cb0ad46159"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"b37699ccaa4d47c0905c3ed62a6f4f17"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"9ad553428bba443fb34c474354e5e9a6"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"f35e947495ab4766b54de4eb0947c3ef"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"04b5cca4dba34f6c91c7ecfc43bf632c"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"1d56d16ebd7147bfa7ed78f4387a2323"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"c2287530bc264ba08aa4de7df50cfbcc"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"f2236d18e6ca42e59cdc236a0429667f"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"fab4e5b607b4444296e9ee8bf8b5de65"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"cd6dc562e5f34862b6112359410429b3"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"0cc324aae0cc420dadf6499b2917e20c"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"4e83248335cf4749863b2f43c0d5cf93"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"018086553dc34d02821d680f8d10c908"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"cf1dee108e4c444e8f2dd577fb2fca80"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"e1161067ebba4bf69edc6c1deb40d4c0"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"17cd96da1ec14f35a27b331fd7ab5baa"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"20a35dd46444494084b18297025fda58"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"f1080261bf0c4357af087c92727d6092"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"f79ac3d28c964695bcbe27711a80ed9f"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"0da57f12081b4126ae18569f160b005d"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"4580f82cd352480c92082f3119912044"}}
+1                  POST POST /v1/predict: HTTP 500: {"error":{"code":"internal_error","message":"internal error","request_id":"ba0ad7fecc9e4d27be5df6435884973b"}}
+148                POST POST /v1/predict: HTTP 0:                                                                      
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+

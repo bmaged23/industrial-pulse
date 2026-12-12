@@ -1,0 +1,4 @@
+First failure run (2026-12-11, 00:25-00:45 local). All integrity checks passed. The host was slower than
+during the benchmark (about 12 events/s with both workers up, against 30+ later), so recovery times are
+upper bounds. F4/F5 were run by hand after a fault in the lag check (fixed); see docs/streaming-benchmark.md.
+A second, instrumented run is in the newer failures-* folder.

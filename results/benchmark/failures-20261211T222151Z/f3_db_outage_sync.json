@@ -1,0 +1,1 @@
+{"cmd": "analyze", "label": "f3_db_outage_sync", "ns": 1025, "db": {"n": 270, "status_counts": {"ok": 270}, "latency_ms": {"p50": 6014.9, "p95": 37022.8, "p99": 42153.9, "max": 43985.8, "mean": 13066.6}, "throughput_eps": 3.09, "send_window_s": 83.81, "first_send_to_last_durable_s": 87.41, "drain_after_last_send_s": 3.61, "max_backlog_events": 97}}

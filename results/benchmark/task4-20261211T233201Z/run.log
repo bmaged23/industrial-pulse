@@ -1,0 +1,18 @@
+01:32:32 kafka_burst_1w: prime 50 engines (ns 1032)
+01:34:22 kafka_burst_1w: measured Kafka run --cycles 40
+01:36:59 kafka_burst_2w: prime 50 engines (ns 1033)
+01:37:59 kafka_burst_2w: measured Kafka run --cycles 40
+01:39:39 kafka_burst_4w: prime 50 engines (ns 1034)
+01:40:27 kafka_burst_4w: measured Kafka run --cycles 40
+01:42:16 sync_closed_50: prime 50 engines (ns 1035)
+01:43:20 sync_closed_50: Locust 50 users, 0/s each, 60s
+01:44:32 kafka_steady_15: prime 100 engines (ns 1036)
+01:46:34 kafka_steady_15: measured Kafka run --rate 15 --duration 120
+01:48:43 sync_steady_15: prime 100 engines (ns 1037)
+01:51:27 sync_steady_15: Locust 100 users, 0.15/s each, 120s
+01:53:27 sync_steady_15: load generator exited with code 1 (failed requests are counted in the results)
+01:53:37 kafka_over_60: prime 100 engines (ns 1038)
+01:56:15 kafka_over_60: measured Kafka run --rate 60 --duration 60
+01:59:55 sync_over_60: prime 100 engines (ns 1039)
+02:02:41 sync_over_60: Locust 100 users, 0.6/s each, 60s
+02:03:49 done: results/benchmark/task4-20261211T233201Z

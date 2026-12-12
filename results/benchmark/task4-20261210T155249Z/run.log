@@ -1,0 +1,9 @@
+17:53:20 kafka_burst_1w: prime 50 engines (ns 1000)
+17:55:06 kafka_burst_1w: measured Kafka run --cycles 40
+17:57:38 kafka_burst_2w: prime 50 engines (ns 1001)
+17:58:27 kafka_burst_2w: measured Kafka run --cycles 40
+18:00:11 kafka_burst_4w: prime 50 engines (ns 1002)
+18:02:21 kafka_burst_4w: measured Kafka run --cycles 40
+18:06:29 sync_closed_50: prime 50 engines (ns 1003)
+18:08:11 sync_closed_50: Locust 50 users, 0/s each, 60s
+18:09:25 kafka_steady_15: prime 100 engines (ns 1004)

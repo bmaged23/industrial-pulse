@@ -1,0 +1,5 @@
+02:09:48 kafka_burst_2w: prime 50 engines (ns 1043)
+02:10:32 kafka_burst_2w: measured Kafka run --cycles 40
+02:11:50 sync_closed_50: prime 50 engines (ns 1044)
+02:12:36 sync_closed_50: Locust 50 users, 0/s each, 60s
+02:13:44 done: results/benchmark/task4-20261212T000928Z-after-index-fix

@@ -77,6 +77,10 @@ predictions = Table(
     UniqueConstraint("engine_key", "cycle", "release_id", "path", name="uq_prediction_logical"),
     Index("ix_predictions_engine_cycle", "engine_key", "cycle"),
     Index("ix_predictions_created", "created_at"),
+    # The processor looks an event up by id twice per event (duplicate check). Without this index
+    # that is a full scan of the table, so the cost per event grew with the table: 19 -> 29
+    # events/s on 168k rows once added (docs/streaming-benchmark.md).
+    Index("ix_predictions_event_id", "event_id"),
 )
 
 explanations = Table(

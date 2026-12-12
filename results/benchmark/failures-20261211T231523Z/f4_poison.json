@@ -1,0 +1,1 @@
+{"sent": {"bad_json": 5, "schema_invalid": 5, "late": 5, "duplicate": 5}, "dlq_added": 15, "dlq_expected": 15, "predictions_before": 3050, "predictions_after": 3050, "lag_after": {"lag": 0, "waited_s": 1.2}, "ok": true}
