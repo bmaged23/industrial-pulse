@@ -253,10 +253,14 @@ not real plant traffic. Workers exit when they lose the consumer-group session f
 45 s session timeout and rely on Docker's restart policy; an in-process rejoin would shorten the
 broker-failure stall (about 77 s in F2) and is the obvious next improvement.
 
+Windows logged "low virtual memory" warnings on this laptop during the final run (its page file was
+smaller than configured). The recorded host load stayed normal, but this is one more reason to read
+the capacity numbers as approximate.
+
 ## Next steps
 
 1. Let a worker rejoin its consumer group in the same process instead of exiting, to shorten the
    broker-failure stall.
 2. Replace the pandas rolling features with a NumPy path (about two thirds of the prediction time).
 3. Repeat each configuration several times to put a spread on the capacity numbers.
-4. Check the monitoring profile (Prometheus and Grafana) against this stack.
+4. Route the Prometheus alerts to a pager or chat (they are only evaluated today).

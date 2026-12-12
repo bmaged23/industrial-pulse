@@ -16,6 +16,7 @@ from typing import Any
 import pandas as pd
 from sqlalchemy import Engine, select, update
 
+from industrial_pulse.metrics import PREDICTIONS
 from industrial_pulse.storage import schema as t
 from industrial_pulse.streaming.events import TOPICS, stable_event_id
 from industrial_pulse.streaming.processor import StreamProcessor
@@ -193,6 +194,7 @@ def run_worker(
         stats[res.status] += 1
         if WORKER_EVENTS is not None:
             WORKER_EVENTS.labels(res.status).inc()
+            PREDICTIONS.labels(res.status, "kafka").inc()
             if res.status in ("ok", "warmup"):
                 lag = (datetime.now(UTC) - parsed.event_time).total_seconds()
                 WORKER_E2E.observe(max(lag, 0.0))

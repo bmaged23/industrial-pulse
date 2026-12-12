@@ -136,10 +136,13 @@ services:
       # requests and, with 2 uvicorn workers on 2 CPUs, doubled the CPU cost per request
       # (150 -> 72 ms, measured in docs/streaming-benchmark.md).
       OMP_NUM_THREADS: "1"
+      # The 2 uvicorn processes write their metrics here and /metrics adds them up
+      PROMETHEUS_MULTIPROC_DIR: /tmp/prometheus
       AIRFLOW_USER: ${AIRFLOW_USER:-ip-console}
       AIRFLOW_PASSWORD: ${AIRFLOW_PASSWORD:?set AIRFLOW_PASSWORD in .env}
       COOKIE_SECURE: ${COOKIE_SECURE:-0}   # 1 behind HTTPS; 0 only for http://127.0.0.1
     ports: ["127.0.0.1:${API_PORT:-8000}:8000"]
+    tmpfs: ["/tmp/prometheus"]   # empty again on every restart, as the metrics library requires
     networks: [backend, edge]
     depends_on:
       migrate: {condition: service_completed_successfully}
@@ -272,17 +275,18 @@ services:
 
   # ---- monitoring profile -----------------------------------------------------------------------
   prometheus:
-    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    image: prom/prometheus:v3.16.0-distroless@sha256:e8b8fb0e336fe0affce6f9ea347b11d24975465fd3ba8119420186679c3efd5f
     profiles: [monitoring]
     volumes:
       - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./infra/prometheus/rules.yml:/etc/prometheus/rules.yml:ro
       - prom-data:/prometheus
+    secrets: [metrics_token]
     networks: [backend]
     restart: unless-stopped
 
   grafana:
-    image: grafana/grafana:12.4.16@sha256:982fa6bf18cc38280a30bf08c3b673486067d4805b25a9d4756688a689a993c7
+    image: grafana/grafana:12.4.16-ubuntu@sha256:419850d0a812d18ebfaa7e21ed01ebea852a0aec03b02a9c8784970d3fb20d08
     profiles: [monitoring]
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}
@@ -311,3 +315,7 @@ volumes:
   prom-data:
   grafana-data:
   mlflow-artifacts:
+
+secrets:
+  metrics_token:
+    environment: METRICS_TOKEN

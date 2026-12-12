@@ -6,6 +6,9 @@ rule_files:
 scrape_configs:
   - job_name: api
     metrics_path: /metrics
+    # METRICS_TOKEN from .env, mounted by Compose as a secret file
+    authorization: {credentials_file: /run/secrets/metrics_token}
     static_configs: [{targets: ["api:8000"]}]
   - job_name: worker
-    static_configs: [{targets: ["worker:9100"]}]
+    # One DNS record per replica: a static "worker:9100" would scrape only one of them
+    dns_sd_configs: [{names: ["worker"], type: A, port: 9100}]

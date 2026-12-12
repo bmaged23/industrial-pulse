@@ -14,6 +14,7 @@ from __future__ import annotations
 import hmac
 import logging
 import os
+import secrets
 import threading
 import time
 import uuid
@@ -30,6 +31,7 @@ from sqlalchemy.exc import IntegrityError
 
 from industrial_pulse.api import security as sec
 from industrial_pulse.config import data_dir, project_root
+from industrial_pulse.metrics import PREDICTIONS as PRED
 from industrial_pulse.registry.bundle import ModelBundle, ReleaseWatcher, current_release
 from industrial_pulse.storage import schema as t
 from industrial_pulse.streaming.events import PredictionOut, SensorEvent
@@ -42,9 +44,8 @@ try:
 
     REQS = Counter("ip_http_requests_total", "HTTP requests", ["route", "status"])
     LAT = Histogram("ip_http_latency_seconds", "HTTP latency", ["route"])
-    PRED = Counter("ip_predictions_total", "Predictions by status", ["status", "path"])
 except ImportError:  # pragma: no cover
-    REQS = LAT = PRED = None
+    REQS = LAT = None
 
 
 class State:
@@ -442,13 +443,26 @@ def list_alerts(
 
 
 @app.get("/metrics")
-def metrics(token: str | None = None):
+def metrics(request: Request, token: str | None = None):
     expected = _settings()["metrics_token"]
-    if expected and token != expected:
-        raise HTTPException(403, "metrics token required")
+    if expected:
+        # Prometheus sends the token as a bearer header; ?token= also works for a manual look
+        bearer = request.headers.get("authorization", "").removeprefix("Bearer ").strip()
+        given = (bearer, token or "")
+        if not any(secrets.compare_digest(g.encode(), expected.encode()) for g in given):
+            raise HTTPException(403, "metrics token required")
     if REQS is None:
         raise HTTPException(501, "prometheus_client not installed")
-    return PlainTextResponse(generate_latest().decode(), media_type=CONTENT_TYPE_LATEST)
+    if os.environ.get("PROMETHEUS_MULTIPROC_DIR"):
+        # Several uvicorn processes: add up their counters, or each scrape sees only one of them
+        from prometheus_client import CollectorRegistry, multiprocess
+
+        registry = CollectorRegistry()
+        multiprocess.MultiProcessCollector(registry)
+        data = generate_latest(registry)
+    else:
+        data = generate_latest()
+    return PlainTextResponse(data.decode(), media_type=CONTENT_TYPE_LATEST)
 
 
 class ReplayRequest(BaseModel):

@@ -9,7 +9,7 @@ groups:
         labels: {severity: critical}
         annotations: {summary: "API target is down"}
       - alert: WorkerDown
-        expr: up{job="worker"} == 0
+        expr: absent(up{job="worker"} == 1)
         for: 1m
         labels: {severity: critical}
         annotations: {summary: "Streaming worker target is down"}

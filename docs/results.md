@@ -91,4 +91,5 @@ Sources: `results/benchmark/task4-20261212T100156Z-indexed/` (full run on the in
 | Failure scenarios (worker kill, broker kill, database down, poison messages, redelivery) | 0 lost, 0 stored twice, 0 gaps in all five |
 | Missing `predictions.event_id` index (found by the benchmark) | 19.1 events/s without it, 28.2 to 29.5 with it, on 168,000 rows |
 
-Each configuration was run once on one laptop. The Prometheus/Grafana profile is not checked yet.
+Each configuration was run once on one laptop. The Prometheus/Grafana profile was checked on 2026-12-12
+(`docs/images/grafana_dashboard.png`).

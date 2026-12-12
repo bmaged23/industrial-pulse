@@ -58,8 +58,16 @@ Measured on the Docker stack (details, method and incidents in [`docs/streaming-
 - Worker killed, broker killed, database down, bad/late/duplicate messages and a replayed batch: no event lost or stored twice.
 - The benchmark found four serving problems, including a missing index that made each event slower as the table grew (19 to 29 events/s once fixed).
 
+## Monitoring
+
+Set `GRAFANA_ADMIN_PASSWORD` in `.env`, run `docker compose --profile monitoring up -d`, and open `http://127.0.0.1:3000`. Prometheus reads the API (both processes) and every Kafka worker, and Grafana shows the dashboard below. Alert rules are evaluated in Prometheus; nothing is sent to a pager or chat.
+
+![Grafana dashboard during 10 events/s on each path](docs/images/grafana_dashboard.png)
+
+*Checked on 2026-12-12 with 10 events/s on each path on one laptop. It shows that the charts work; it is not a benchmark.*
+
 ## Honest limits
 
-Simulated data; 3 seeds; the official test was scored once per frozen run; the Kafka benchmark ran once per configuration on one laptop, and repeated capacity measurements differ by up to 30 % (see [`docs/streaming-benchmark.md`](docs/streaming-benchmark.md)); the Prometheus/Grafana profile has not been checked against the running stack. See [`docs/model-card.md`](docs/model-card.md) and [`docs/data-card.md`](docs/data-card.md).
+Simulated data; 3 seeds; the official test was scored once per frozen run; the Kafka benchmark ran once per configuration on one laptop, and repeated capacity measurements differ by up to 30 % (see [`docs/streaming-benchmark.md`](docs/streaming-benchmark.md)). See [`docs/model-card.md`](docs/model-card.md) and [`docs/data-card.md`](docs/data-card.md).
 
 Code licence: [MIT](LICENSE). The C-MAPSS data has its own terms (see `docs/data-card.md`).
