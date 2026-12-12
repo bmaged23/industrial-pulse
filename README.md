@@ -1,42 +1,36 @@
-# IndustrialPulse
+<a id="top"></a>
 
-**Predictive maintenance for turbofan engines: how long does each engine have left, and why does the model think so?**
+![IndustrialPulse: predictive maintenance for turbofan engines](docs/images/banner.png)
+
+<div align="center">
+
+**How many flight cycles does each engine have left, and why does the model think so?**
 
 [![CI](https://github.com/bmaged23/industrial-pulse/actions/workflows/ci.yml/badge.svg)](https://github.com/bmaged23/industrial-pulse/actions/workflows/ci.yml)
 [![Security](https://github.com/bmaged23/industrial-pulse/actions/workflows/security.yml/badge.svg)](https://github.com/bmaged23/industrial-pulse/actions/workflows/security.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-green)](LICENSE)
 
-IndustrialPulse predicts how many flight cycles a turbofan engine has left before it fails, raises an early
-warning, and explains both. It is a complete system, not only a model: live streaming with Kafka, a web console
-for the engineer, automated retraining with human approval, monitoring, and tests that kill parts of the system
-to check that nothing is lost. It is built on NASA's **simulated** C-MAPSS data as a research prototype.
+[Demo](#demo) · [Results](#results) · [Run it](#run-it) · [API](#api) · [Docker](#docker) · [About me](#about-me)
 
-Built by **Bola Maged** ([@bmaged23](https://github.com/bmaged23)).
+</div>
+
+A complete predictive maintenance system, not only a model: live streaming, a web console for the engineer,
+retraining that a person approves, monitoring, and tests that kill parts of it to check nothing is lost.
+Built on NASA's **simulated** C-MAPSS data as a research prototype.
+
+## Highlights
+
+| **14.9 to 25.1** | **0 lost** | **55 ms** | **51 → 29** |
+|:---:|:---:|:---:|:---:|
+| cycles of error (RMSE) on the official test, by subset | events lost or stored twice in 5 failure tests | typical delay from sensor to stored result with Kafka, at 15 events/s | error on new engines after retraining |
+
+## Demo
 
 ![Engineer console tour: sign-in, fleet, engine, retraining approval, model and activity pages](docs/images/demo/engineer_console_tour.gif)
 
-## Contents
-
-| Section | What you find there | Full page |
-|---|---|---|
-| [The engine](#the-engine) | what is being monitored | [data card](docs/cards/data-card.md) |
-| [How it works](#how-it-works) | the parts and how data flows | |
-| [Training](#training) | models and learning curves | [training scripts](scripts/README.md) |
-| [Evaluation](#evaluation) | measured results | [evaluation pages](docs/evaluation/README.md) |
-| [API](#api) | endpoints with a real example | [API guide](docs/guides/api.md) |
-| [Engineer console](#engineer-console) | the web UI | [console guide](docs/guides/engineer-console.md) |
-| [Docker](#docker) | images and services | [Docker guide](docs/guides/docker.md) |
-| [Quick start](#quick-start) and [settings](#settings) | run it | [settings guide](docs/guides/settings.md) |
-| [Monitoring](#monitoring) | Grafana dashboard | [monitoring guide](docs/guides/monitoring.md) |
-| [Testing](#testing) | unit, load and failure tests | [tests](tests/README.md) |
-
-## The engine
-
-![Schematic of the simulated turbofan with the places its 21 sensors measure](docs/images/engine/turbofan_sensors.png)
-
-Every cycle, each engine reports 3 operating settings and 21 sensors. The four data subsets (FD001 to FD004)
-differ in operating conditions (1 or 6) and fault modes (1 or 2). See the [data card](docs/cards/data-card.md).
+The engineer sees remaining life and a warning score per engine, gets each prediction explained in plain words,
+handles alerts and approves retraining. [Console guide](docs/guides/engineer-console.md)
 
 ## How it works
 
@@ -56,59 +50,56 @@ flowchart LR
   W --> P
 ```
 
-## Training
+<details>
+<summary><b>The monitored engine and its 21 sensors</b></summary>
 
-Three model families predict remaining useful life: gradient boosting (XGBoost, LightGBM) on rolling-window
-features, and an LSTM and a Transformer on 30-cycle windows. Each sequence model is trained with 3 seeds and
-stops early on validation error.
+![Schematic of the simulated turbofan with the places its sensors measure](docs/images/engine/turbofan_sensors.png)
 
-![Training loss and validation error per epoch, LSTM and Transformer on FD001](docs/images/charts/training_curves_fd001.png)
+[Data card](docs/cards/data-card.md)
+</details>
 
-*Thick line: mean of the 3 seeds while all are still training. Thin lines: single seeds.*
-
-```bash
-uv run industrial-pulse train rul --config configs/rul/baselines.yaml       # tabular models, FD001
-uv run industrial-pulse train rul --config configs/rul/sequence_fd001.yaml  # LSTM and Transformer
-```
-
-Longer runs used Kaggle CPU and a Colab T4: see [training scripts](scripts/README.md).
-
-## Evaluation
+## Results
 
 | Question | Measured answer | Details |
 |---|---|---|
-| Which model predicts remaining life best? | Official test RMSE in cycles: XGBoost best on FD001 (14.9) and FD003 (17.0); Transformer best on FD002 (25.1) and FD004 (24.8) | [remaining life](docs/evaluation/remaining-life.md) |
-| Can it warn early without labels? | Only moderately: average precision 0.64 to 0.76; pseudo-labels did not help | [anomaly detection](docs/evaluation/anomaly-detection.md) |
-| What does the model look at? | Sensor 11 is in every model's top 5; the latest 5 cycles matter most | [explanations](docs/evaluation/explanations.md) |
-| Are large pretrained models better? | No: the best fine-tuned one scores 23.4 / 27.5 RMSE against the Transformer's 22.4 / 25.8 (validation FD001 / FD002) | [foundation models](docs/evaluation/foundation-models.md) |
-| Does retraining help when conditions change? | Yes: error on new engines falls from 51 to about 29 RMSE | [retraining](docs/evaluation/retraining.md) |
-| Kafka or plain HTTP? | Similar capacity; at 15 events/s Kafka's median delay is 55 ms against 328 ms; under overload Kafka loses nothing | [streaming](docs/evaluation/streaming-and-failures.md) |
-| Does it survive failures? | 5 failure tests: nothing lost, nothing stored twice | [streaming](docs/evaluation/streaming-and-failures.md) |
+| Which model predicts remaining life best? | XGBoost on FD001 and FD003, Transformer on FD002 and FD004 | [remaining life](docs/evaluation/remaining-life.md) |
+| Can it warn early without labels? | Only moderately; pseudo-labels did not help | [anomaly detection](docs/evaluation/anomaly-detection.md) |
+| Are large pretrained models better? | No, and they are far larger | [foundation models](docs/evaluation/foundation-models.md) |
+| Does retraining help when conditions change? | Yes, the error falls from 51 to about 29 | [retraining](docs/evaluation/retraining.md) |
+| Kafka or plain HTTP? | Similar capacity; Kafka answers sooner and loses nothing under overload | [streaming](docs/evaluation/streaming-and-failures.md) |
 
 ![Official test error by subset](docs/images/charts/remaining_life_test.png)
 
+<details>
+<summary><b>Learning curves, retraining and load test charts</b></summary>
+
+![Training loss and validation error per epoch](docs/images/charts/training_curves_fd001.png)
+
 ![Error on new engines over time under three retraining policies](docs/images/charts/retraining_error_over_time.png)
 
-![Capacity, delay at steady load and behaviour under overload, Kafka and HTTP](docs/images/charts/streaming_load_test.png)
+![Kafka against HTTP: capacity, delay and overload](docs/images/charts/streaming_load_test.png)
+</details>
 
-Splits are by engine, never by row. The official test set was scored once per frozen model.
+Splits are by engine, never by row. The official test was scored once per frozen model.
+[All evaluations](docs/evaluation/README.md)
+
+## Run it
+
+```bash
+cp .env.example .env              # replace every password
+docker compose up -d --build      # first start downloads the data and trains the model
+docker compose exec api industrial-pulse users add --username engineer1 --name 'Engineer One' --engine 'FD001/test/00*'
+```
+
+Then open `http://127.0.0.1:8000/ui/`.
 
 ## API
 
-Interactive documentation is at `http://127.0.0.1:8000/docs`. Programs send `X-API-Key`; engineers sign in and
-send a bearer token.
+Predict, engines, explanations, alerts, replay, retraining and health endpoints, with interactive
+documentation at `/docs`. [API guide](docs/guides/api.md)
 
-| Area | Endpoints |
-|---|---|
-| Predict | `POST /v1/predict` |
-| Engines | `GET /v1/engines`, `GET /v1/engines/{engine}/history` |
-| Explain | `GET /v1/predictions/{id}/explanation` |
-| Alerts | `GET /v1/alerts`, `POST /v1/alerts/{id}/ack` |
-| Replay through Kafka | `POST /v1/replays`, `GET /v1/replays` |
-| Model and retraining | `GET /v1/model`, `POST /v1/retraining`, `GET /v1/retraining`, `POST /v1/retraining/{id}/decision` |
-| Health and metrics | `GET /healthz`, `GET /readyz`, `GET /metrics` |
-
-A real answer from the running system, after one engine had sent 100 cycles:
+<details>
+<summary><b>A real answer from <code>POST /v1/predict</code></b></summary>
 
 ```json
 {
@@ -123,85 +114,31 @@ A real answer from the running system, after one engine had sent 100 cycles:
   "duplicate": false
 }
 ```
-
-Request format and all endpoints: [API guide](docs/guides/api.md).
-
-## Engineer console
-
-Remaining life and warning score per engine, a plain-language explanation of each prediction, alerts, streaming
-replays, and retraining that an engineer must approve. Sign-in, per-engine access, CSRF protection, a strict
-content security policy and an audit log. Server-rendered HTML with HTMX.
-
-| Fleet overview | One engine |
-|---|---|
-| ![Fleet overview](docs/images/console/overview.png) | ![Engine page](docs/images/console/engine.png) |
-
-More screens: [console guide](docs/guides/engineer-console.md).
+</details>
 
 ## Docker
 
-| Image | Built from | Size on disk | Purpose |
-|---|---|---|---|
-| `industrial-pulse` | [`Dockerfile`](Dockerfile) | 3.9 GB | API, console, workers, dashboard, setup jobs |
-| `industrial-pulse-airflow` | [`infra/airflow/Dockerfile`](infra/airflow/Dockerfile) | 6.7 GB | retraining pipelines |
-
-[`compose.yaml`](compose.yaml) adds PostgreSQL, Kafka and Redis, plus Prometheus and Grafana on request.
-The image is **not yet published on Docker Hub**; today you build it locally. See the
-[Docker guide](docs/guides/docker.md) and the prepared [Docker Hub overview](docs/guides/docker-hub-overview.md).
-
-## Quick start
-
-```bash
-cp .env.example .env        # then replace every password
-docker compose up -d --build
-```
-
-Create a sign-in for the console (you are asked for the password):
-
-```bash
-docker compose exec api industrial-pulse users add --username engineer1 --name 'Engineer One' --engine 'FD001/test/00*'
-```
-
-Open `http://127.0.0.1:8000/ui/`. The first start downloads the data and trains the served model, which takes a
-few minutes. Without Docker:
-
-```bash
-uv sync                                  # Python 3.12, CPU PyTorch
-uv run pytest -q -m "not real_data"
-uv run industrial-pulse data fetch && uv run industrial-pulse data prepare
-```
+Two images built from this repository (app 3.9 GB, Airflow 6.7 GB), run with PostgreSQL, Kafka and Redis by
+[`compose.yaml`](compose.yaml). Not yet published on Docker Hub. [Docker guide](docs/guides/docker.md)
 
 ## Settings
 
-| File | What it sets |
-|---|---|
-| `.env` (copy of [`.env.example`](.env.example), never committed) | passwords, API keys, ports |
-| [`compose.yaml`](compose.yaml) | which services run and their limits |
-| [`configs/`](configs/README.md) | data preparation, model training, explanations, release and retraining rules |
+Passwords, keys and ports live in `.env`; model and release settings in [`configs/`](configs/README.md).
+[Settings guide](docs/guides/settings.md)
 
-Every variable is explained in the [settings guide](docs/guides/settings.md).
+## Monitoring and testing
 
-## Monitoring
+Prometheus and Grafana come with `--profile monitoring` ([monitoring guide](docs/guides/monitoring.md)).
+Unit, integration, end-to-end, load and failure tests are in [`tests/`](tests/README.md).
 
-```bash
-docker compose --profile monitoring up -d   # Grafana on http://127.0.0.1:3000
-```
+<details>
+<summary><b>Grafana dashboard</b></summary>
 
-![Grafana dashboard during 10 events per second on each path](docs/images/monitoring/grafana_dashboard.png)
+![Grafana dashboard](docs/images/monitoring/grafana_dashboard.png)
+</details>
 
-## Testing
-
-| Kind | Where | What it checks |
-|---|---|---|
-| Unit | `tests/unit/` | data, features, metrics, models, gates |
-| Integration | `tests/integration/` | API, console, stream processor, retraining |
-| End to end | `tests/e2e/` | the whole pipeline on synthetic data |
-| Load | `tests/load/` | Kafka against HTTP on the Docker stack |
-| Failure | `tests/failure/` | workers, broker and database killed; bad and repeated messages |
-
-See [tests](tests/README.md).
-
-## Project structure
+<details>
+<summary><b>Project structure</b></summary>
 
 ```text
 src/industrial_pulse/   application code (data, training, API, streaming, console, MLOps)
@@ -215,6 +152,7 @@ infra/                  Airflow image, Postgres, Prometheus and Grafana setup
 migrations/             database schema changes
 dashboard/              older internal Streamlit view
 ```
+</details>
 
 ## Honest limits
 
@@ -223,9 +161,12 @@ dashboard/              older internal Streamlit view
 - Load tests ran once per setting on one laptop; repeated capacity figures differ by up to 30 %.
 - The early-warning label is a stand-in (30 cycles or less remaining), not a recorded fault.
 
-More in the [model card](docs/cards/model-card.md).
+[Model card](docs/cards/model-card.md)
 
-## Licence and author
+## About me
 
-Code: [MIT](LICENSE). The C-MAPSS data has its own terms (see the [data card](docs/cards/data-card.md)).
-Author: **Bola Maged**.
+**Bola Maged** · [GitHub @bmaged23](https://github.com/bmaged23)
+
+Code: [MIT licence](LICENSE). The C-MAPSS data has its own terms ([data card](docs/cards/data-card.md)).
+
+<div align="right"><a href="#top">Back to top</a></div>

@@ -11,5 +11,6 @@
 | `training/kaggle_runner.py` | adds stage logs and a resource monitor to Kaggle notebooks |
 | `reports/make_report_charts.py` | draws the documentation charts from result files |
 | `reports/draw_engine_diagram.py` | draws the engine diagram |
+| `reports/draw_banner.py` | draws the README banner |
 
 The main training commands are part of the application: `uv run industrial-pulse --help`.
