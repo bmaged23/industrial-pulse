@@ -6,6 +6,8 @@
 
 **How many flight cycles does each engine have left, and why does the model think so?**
 
+Built by **Bola Maged**, AI Engineer · [LinkedIn](https://www.linkedin.com/in/bola-maged-012a3b425/) · [GitHub](https://github.com/bmaged23)
+
 [![CI](https://github.com/bmaged23/industrial-pulse/actions/workflows/ci.yml/badge.svg)](https://github.com/bmaged23/industrial-pulse/actions/workflows/ci.yml)
 [![Security](https://github.com/bmaged23/industrial-pulse/actions/workflows/security.yml/badge.svg)](https://github.com/bmaged23/industrial-pulse/actions/workflows/security.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
@@ -159,7 +161,10 @@ dashboard/              older internal Streamlit view
 
 ## About me
 
-**Bola Maged** · [GitHub @bmaged23](https://github.com/bmaged23)
+**Bola Maged**, AI Engineer. I build and deploy AI systems: machine learning, computer vision, LLM and RAG
+systems and multilingual speech, from preparing data and tuning models to APIs and deployment.
+
+[LinkedIn](https://www.linkedin.com/in/bola-maged-012a3b425/) · [GitHub @bmaged23](https://github.com/bmaged23) · [My other projects](https://github.com/bmaged23?tab=repositories)
 
 Code: [MIT licence](LICENSE). The C-MAPSS data has its own terms ([data card](docs/cards/data-card.md)).
 

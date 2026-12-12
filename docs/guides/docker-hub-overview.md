@@ -133,4 +133,4 @@ Remaining life, official NASA test set, RMSE in cycles (lower is better):
 - A research prototype on NASA's **simulated** C-MAPSS engine data. Not for real maintenance or safety decisions.
 - Made to run on your own machine: the ports listen on `127.0.0.1` only. Do not expose it to the internet as it is.
 - Passwords and keys are read from your `.env` file; none are stored in the images.
-- MIT licence. Built by **Bola Maged** ([GitHub](https://github.com/bmaged23)).
+- MIT licence. Built by **Bola Maged**, AI Engineer ([LinkedIn](https://www.linkedin.com/in/bola-maged-012a3b425/), [GitHub](https://github.com/bmaged23)).
