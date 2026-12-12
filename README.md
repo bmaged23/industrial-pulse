@@ -106,8 +106,23 @@ documentation at `/docs`. [API guide](docs/guides/api.md)
 
 ## Docker
 
-Two images built from this repository (app 3.9 GB, Airflow 6.7 GB), run with PostgreSQL, Kafka and Redis by
-[`compose.yaml`](compose.yaml). Not yet published on Docker Hub. [Docker guide](docs/guides/docker.md)
+| Image on Docker Hub | What it runs | Size on disk |
+|---|---|---|
+| [**bmaged23/industrial-pulse**](https://hub.docker.com/r/bmaged23/industrial-pulse) | API, engineer console, workers, dashboard | 3.9 GB |
+| [**bmaged23/industrial-pulse-airflow**](https://hub.docker.com/r/bmaged23/industrial-pulse-airflow) | retraining pipelines | 6.7 GB |
+
+To use the published images instead of building them:
+
+```bash
+docker pull bmaged23/industrial-pulse:0.1.0
+docker pull bmaged23/industrial-pulse-airflow:0.1.0
+docker tag bmaged23/industrial-pulse:0.1.0 industrial-pulse:local
+docker tag bmaged23/industrial-pulse-airflow:0.1.0 industrial-pulse-airflow:local
+cp .env.example .env              # replace every password
+docker compose up -d
+```
+
+PostgreSQL, Kafka and Redis come from [`compose.yaml`](compose.yaml). [Docker guide](docs/guides/docker.md)
 
 ## Settings
 

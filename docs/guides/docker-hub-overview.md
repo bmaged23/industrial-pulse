@@ -1,37 +1,36 @@
 # IndustrialPulse
 
-> Draft of the Docker Hub overview page for `bmaged23/industrial-pulse`. The image is not published yet.
+**Predictive maintenance for turbofan engines:** remaining-life prediction, early warning and explanations.
 
-**Predictive maintenance for turbofan engines:** remaining-life prediction, early warning and explanations,
-served by a REST API, Kafka workers and a web console for the engineer.
+This image runs the REST API and engineer console, the Kafka stream worker, the outbox publisher, the explanation worker, the dashboard and the setup jobs (the command chooses). Python 3.12, CPU PyTorch, non-root user.
 
-Source, documentation and results: https://github.com/bmaged23/industrial-pulse
+Companion image: `bmaged23/industrial-pulse-airflow` (retraining pipelines).
 
-## What is in the image
+Source code, documentation, demo video and results: https://github.com/bmaged23/industrial-pulse
 
-One image, several roles, chosen by the command: API and console, stream worker, outbox publisher,
-explanation worker, dashboard and setup jobs. Python 3.12, CPU PyTorch, runs as a non-root user.
+## Run the whole system
 
-## Run it
-
-The image needs PostgreSQL, Kafka and Redis, so start it with the project's Compose file:
+The images need PostgreSQL, Kafka and Redis, so start them with the project's Compose file:
 
 ```bash
 git clone https://github.com/bmaged23/industrial-pulse.git
 cd industrial-pulse
+docker pull bmaged23/industrial-pulse:0.1.0
+docker pull bmaged23/industrial-pulse-airflow:0.1.0
+docker tag bmaged23/industrial-pulse:0.1.0 industrial-pulse:local
+docker tag bmaged23/industrial-pulse-airflow:0.1.0 industrial-pulse-airflow:local
 cp .env.example .env     # replace every password
 docker compose up -d
 ```
 
-Console: http://127.0.0.1:8000/ui/ . API documentation: http://127.0.0.1:8000/docs .
+- Engineer console: http://127.0.0.1:8000/ui/
+- API documentation: http://127.0.0.1:8000/docs
+
+The first start downloads the NASA data and trains the model, which takes a few minutes.
 
 ## Tags
 
-`latest` and version numbers such as `1.0.0`.
-
-## Configuration
-
-Set through environment variables; see the settings guide in the repository.
+`0.1.0`, `latest`
 
 ## Notes
 

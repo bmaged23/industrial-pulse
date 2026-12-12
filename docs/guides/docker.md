@@ -2,6 +2,13 @@
 
 [Back to the main README](../../README.md)
 
+## Published images
+
+- [bmaged23/industrial-pulse](https://hub.docker.com/r/bmaged23/industrial-pulse)
+- [bmaged23/industrial-pulse-airflow](https://hub.docker.com/r/bmaged23/industrial-pulse-airflow)
+
+Tags: `0.1.0` and `latest`. How to run them instead of building: see the [main README](../../README.md#docker).
+
 ## Images
 
 | Image | Dockerfile | Size on disk | Used by |
