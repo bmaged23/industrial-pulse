@@ -68,10 +68,10 @@ You need Docker and about 15 GB of free disk.
 ```bash
 git clone https://github.com/bmaged23/industrial-pulse.git
 cd industrial-pulse
-docker pull bmaged23/industrial-pulse:0.1.0
-docker pull bmaged23/industrial-pulse-airflow:0.1.0
-docker tag bmaged23/industrial-pulse:0.1.0 industrial-pulse:local
-docker tag bmaged23/industrial-pulse-airflow:0.1.0 industrial-pulse-airflow:local
+docker pull bmaged23/industrial-pulse:0.2.0
+docker pull bmaged23/industrial-pulse-airflow:0.2.0
+docker tag bmaged23/industrial-pulse:0.2.0 industrial-pulse:local
+docker tag bmaged23/industrial-pulse-airflow:0.2.0 industrial-pulse-airflow:local
 cp .env.example .env        # replace every password
 docker compose up -d
 ```
@@ -120,8 +120,9 @@ Remaining life, official NASA test set, RMSE in cycles (lower is better):
 
 | Tag | Meaning |
 |---|---|
+| `0.2.0` | console for engineers without programming knowledge: likely range, engine diagram, simulator, Help |
 | `0.1.0` | first published version |
-| `latest` | newest version (currently 0.1.0) |
+| `latest` | newest version (currently 0.2.0) |
 
 ## Documentation
 
