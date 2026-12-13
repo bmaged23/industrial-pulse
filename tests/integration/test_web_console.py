@@ -164,7 +164,28 @@ def test_reconcile_leaves_rows_alone_when_airflow_is_down(web, monkeypatch):
     assert "Queued in Airflow" in c.get("/ui/partials/retraining").text
 
 
-def test_start_fresh_erases_only_my_engines_and_needs_the_tick(web):
+def test_start_fresh_waits_until_readings_stop_arriving(web):
+    c, state, df, engines, _, _ = web
+    _feed(c, df, engines[0])
+    _, hx = _sign_in(c)
+    assert "Still working on the readings" in c.get("/ui/live").text
+    r = c.post("/ui/live/reset", data={"sure": "yes"}, headers=hx)
+    assert "Readings are still arriving" in r.text
+    assert f"/ui/engines/{engines[0]}" in c.get("/ui/").text  # nothing erased
+
+
+def test_start_fresh_waits_for_the_queue(web, monkeypatch):
+    c, state, df, engines, _, _ = web
+    monkeypatch.setattr("industrial_pulse.api.app.RESET_QUIET_S", 0.0)
+    monkeypatch.setattr("industrial_pulse.api.app.queued_readings", lambda: 7)
+    _feed(c, df, engines[0])
+    _, hx = _sign_in(c)
+    r = c.post("/ui/live/reset", data={"sure": "yes"}, headers=hx)
+    assert "Readings are still arriving" in r.text
+
+
+def test_start_fresh_erases_only_my_engines_and_needs_the_tick(web, monkeypatch):
+    monkeypatch.setattr("industrial_pulse.api.app.RESET_QUIET_S", 0.0)
     c, state, df, engines, _, _ = web
     for key in engines[:2]:
         _feed(c, df, key)
@@ -180,3 +201,10 @@ def test_start_fresh_erases_only_my_engines_and_needs_the_tick(web):
     assert "You erased the played history" in c.get("/ui/activity").text
     _feed(c, df, engines[0])  # playing the same readings again must work
     assert f"/ui/engines/{engines[0]}" in c.get("/ui/").text
+
+
+def test_an_engine_with_zero_flights_left_comes_first():
+    from industrial_pulse.web.routes import _soonest
+
+    engines = [{"rul_pred": v} for v in (13.0, None, 0.0, 14.0)]
+    assert [e["rul_pred"] for e in sorted(engines, key=_soonest)] == [0.0, 13.0, 14.0, None]

@@ -32,7 +32,8 @@ Open it at `http://127.0.0.1:8000/ui/` after `docker compose up`.
   4 % of the time and above the upper one 12 %. The lower side was made more cautious after seeing test
   results, so treat that figure as optimistic. Healthy engines get only "at least N flights".
 - **Start fresh** (Simulator) erases the readings, estimates and alerts of the signed-in engineer's engines
-  so that Play shows them arriving again. It is a demo control and does not belong in a real system.
+  so that Play shows them arriving again. It refuses while readings are still being sent or wait in Kafka, so that a
+  history is never rebuilt from the middle. It is a demo control and does not belong in a real system.
 
 ## Access control
 

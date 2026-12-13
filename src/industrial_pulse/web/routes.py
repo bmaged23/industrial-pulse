@@ -180,12 +180,24 @@ def logout(request: Request, csrf: str = Form("")):
 
 
 # ---------------------------------------------------------------- overview (Tasks 1 + 2)
+def _soonest(engine: dict[str, Any]) -> float:
+    """Sort key inside a level. 0 flights is the most urgent, not a missing value."""
+    left = _num(engine.get("rul_pred"))
+    return math.inf if left is None else left
+
+
+def _score_lines(warning: float, critical: float) -> list[tuple[float, str, str]]:
+    if warning == critical:  # one label instead of two printed over each other
+        return [(critical, "alarm", charts.CRIT)]
+    return [(warning, "warning", charts.WARN), (critical, "critical", charts.CRIT)]
+
+
 def _fleet(who: sec.Principal) -> dict[str, Any]:
     data = api().engines(who=who, subset=None, level=None, limit=500, offset=0)
     order = {"critical": 0, "warning": 1, "normal": 2}
     items = sorted(
         data["items"],
-        key=lambda e: (order.get(e["level"], 3), _num(e.get("rul_pred")) or 1e9),
+        key=lambda e: (order.get(e["level"], 3), _soonest(e)),
     )
     counts = {k: sum(1 for e in items if e["level"] == k) for k in LEVELS}
     # the range of the version that made each estimate, so both pages agree
@@ -239,10 +251,7 @@ def engine_page(request: Request, engine_key: str):
         title=f"Early-warning score, {engine_key}",
         y_label="Warning score",
         color=charts.ANOMALY,
-        thresholds=[
-            (float(thr["warning"]), "warning", charts.WARN),
-            (float(thr.get("critical", thr["warning"])), "critical", charts.CRIT),
-        ],
+        thresholds=_score_lines(float(thr["warning"]), float(thr.get("critical", thr["warning"]))),
         y_max=1.0,
     )
     alerts = a.list_alerts(
@@ -264,7 +273,7 @@ def engine_page(request: Request, engine_key: str):
         engine_key=engine_key,
         VERDICTS=VERDICTS,
         likely=_range(latest["rul_pred"], latest["release_id"]) if latest else None,
-        alarm=_alarm(latest, thr, pol),
+        alarm=_alarm(latest, thr, pol, level or "normal"),
         latest=latest,
         level=level or "normal",
         rul_svg=rul_svg,
@@ -298,7 +307,7 @@ VERDICTS = {
 }
 
 
-def _alarm(latest, thresholds: dict[str, float], policy: dict) -> dict[str, str]:
+def _alarm(latest, thresholds: dict[str, float], policy: dict, level: str) -> dict[str, str]:
     """The near-failure alarm in words. It is a different signal from the remaining life."""
     if not latest:
         return {"word": "—", "note": ""}
@@ -306,7 +315,13 @@ def _alarm(latest, thresholds: dict[str, float], policy: dict) -> dict[str, str]
     ringing = score >= float(thresholds["warning"])
     word = "Ringing" if ringing else "Rising" if score >= 0.3 else "Quiet"
     note = ""
-    if not ringing and float(latest["rul_pred"]) <= float(policy.get("warning_rul", 50)):
+    rings = int(policy.get("persistence", 3))
+    if ringing and level != "critical":
+        note = (
+            f"The near-failure alarm has started ringing. After {rings} flights in a row this "
+            "engine is marked as needing attention now. Do not wait for that to plan a check."
+        )
+    elif not ringing and float(latest["rul_pred"]) <= float(policy.get("warning_rul", 50)):
         note = (
             f"Flagged because fewer than {policy.get('warning_rul', 50):.0f} flights are left. "
             "The near-failure alarm is a second check that reacts only in about the last 30."
@@ -438,7 +453,8 @@ def _live() -> dict[str, Any]:
     import json as _json
 
     body = _json.loads(ready.body)
-    return {"ready": body, "replays": a.list_replays(limit=10)["items"]}
+    replays = a.list_replays(limit=10)["items"]
+    return {"ready": body, "replays": replays, "arriving": a.readings_arriving()}
 
 
 @router.get("/live", response_class=HTMLResponse)
@@ -484,8 +500,11 @@ def live_reset(request: Request, sure: str = Form("")):
     if sure != "yes":
         error = "Tick the box first to confirm that the history may be erased."
     else:
-        n = api().reset_simulation(who=who)["engines"]
-        flash = f"Started fresh: the history of {n} engines was erased. Press Play."
+        try:
+            n = api().reset_simulation(who=who)["engines"]
+            flash = f"Started fresh: the history of {n} engines was erased. Press Play."
+        except HTTPException as exc:
+            error = str(exc.detail)
     return partial(request, "partials/live_status.html", flash=flash, error=error, **_live())
 
 

@@ -1,6 +1,7 @@
 {% extends "base.html" %}
+{% from "partials/names.html" import engine_name %}
 {% block title %}{{ engine_key }}{% endblock %}
-{% block heading %}<a class="crumb" href="/ui/">Overview</a> <span class="crumb-sep">/</span> <span class="mono">{{ engine_key }}</span>{% endblock %}
+{% block heading %}<a class="crumb" href="/ui/">Overview</a> <span class="crumb-sep">/</span> {{ engine_name(engine_key) }} <span class="muted small mono">{{ engine_key }}</span>{% endblock %}
 {% block sub %}How this engine is doing, what to do about it, and why the computer thinks so.{% endblock %}
 {% block headmeta %}{% set cls, icon, label = LEVELS.get(level, LEVELS["normal"]) %}<span class="badge lg {{ cls }}"><span aria-hidden="true">{{ icon }}</span> {{ label }}</span>{% endblock %}
 {% block content %}
@@ -8,7 +9,8 @@
 {% if latest %}<section class="verdict {{ v.cls }}">
   <span class="verdict-face" aria-hidden="true">{{ v.face }}</span>
   <div><h2>{{ v.title }}</h2>
-    <p>This engine has about <b>{{ "%.0f" | format(latest.rul_pred) }} flights</b> left.</p>
+    {% if latest.rul_pred < 0.5 %}<p>The estimate is <b>0 flights</b> left: this engine <b>may fail at any time</b>.</p>
+    {% else %}<p>This engine has about <b>{{ "%.0f" | format(latest.rul_pred) }} flights</b> left.</p>{% endif %}
     {% if likely %}<p class="range"><b>{{ likely.text }}.</b> Plan around the lower number: {{ likely.low }}. An estimate, not a guarantee.</p>{% else %}<p class="range">An estimate, not a guarantee.</p>{% endif %}
     <p>{{ v.next }}</p>{% if alarm.note %}<p class="small">{{ alarm.note }}</p>{% endif %}</div>
   {% if alerts %}<a class="btn" href="/ui/alerts">See alerts</a>{% endif %}

@@ -262,3 +262,9 @@ input:focus, select:focus { outline: none; border-color: var(--brand); box-shado
 .engine-card .range { margin: -2px 0 8px; }
 .confirm { display: flex; align-items: center; gap: 8px; margin: 10px 0; flex-direction: row; }
 .confirm input { width: auto; margin: 0; }
+
+/* narrow screens: wide tables shrink, and scroll inside their card if they still do not fit */
+.request, .compare, details.tech { overflow-x: auto; min-width: 0; }
+@media (max-width: 500px) {
+  table.compact th, table.compact td { padding-left: 4px; padding-right: 4px; overflow-wrap: anywhere; }
+}

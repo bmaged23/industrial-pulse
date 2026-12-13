@@ -20,7 +20,7 @@ import time
 import uuid
 from collections.abc import Mapping
 from contextlib import asynccontextmanager
-from datetime import UTC
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
 
@@ -36,7 +36,7 @@ from industrial_pulse.config import data_dir, project_root
 from industrial_pulse.metrics import PREDICTIONS as PRED
 from industrial_pulse.registry.bundle import ModelBundle, ReleaseWatcher, current_release
 from industrial_pulse.storage import schema as t
-from industrial_pulse.streaming.events import PredictionOut, SensorEvent
+from industrial_pulse.streaming.events import TOPICS, PredictionOut, SensorEvent
 from industrial_pulse.streaming.processor import StreamProcessor
 
 log = logging.getLogger(__name__)
@@ -471,10 +471,63 @@ def releases_dir() -> Path:
     return _settings()["releases"]
 
 
+RESET_QUIET_S = 20.0
+
+
+def queued_readings() -> int:
+    """Readings sent to Kafka that the workers have not finished yet (0 without Kafka)."""
+    kafka = _settings()["kafka"]
+    if not kafka:
+        return 0
+    from confluent_kafka import Consumer, TopicPartition
+
+    topic = TOPICS["sensor"]
+    group = os.environ.get("KAFKA_GROUP", "ip-worker")
+    consumer = Consumer(
+        {"bootstrap.servers": kafka, "group.id": group, "enable.auto.commit": False}
+    )  # never subscribes, so it does not join the workers' group
+    try:
+        found = consumer.list_topics(topic, timeout=5).topics[topic].partitions
+        waiting = 0
+        for done in consumer.committed([TopicPartition(topic, p) for p in found], timeout=5):
+            low, high = consumer.get_watermark_offsets(done, timeout=5)
+            waiting += max(0, high - (done.offset if done.offset >= 0 else low))
+        return waiting
+    finally:
+        consumer.close()
+
+
+def readings_arriving() -> bool:
+    """True while readings are being sent or still wait to be worked through. A replay is "done"
+    once it is SENT; the workers may need minutes more."""
+    if any(r["status"] == "running" for r in list_replays(limit=10)["items"]):
+        return True
+    try:
+        if queued_readings():
+            return True
+    except Exception:  # cannot tell, so do not risk erasing under a backlog
+        log.warning("could not read the Kafka backlog", exc_info=True)
+        return True
+    # readings can also arrive over HTTP, without Kafka
+    newest = (
+        select(t.sensor_readings.c.ingest_time).order_by(t.sensor_readings.c.id.desc()).limit(1)
+    )
+    with state.db.connect() as c:
+        last = c.execute(newest).scalar()
+    if last is None:
+        return False
+    if last.tzinfo is None:  # SQLite drops the zone; the values are stored in UTC
+        last = last.replace(tzinfo=UTC)
+    return (datetime.now(UTC) - last).total_seconds() < RESET_QUIET_S
+
+
 @app.post("/v1/simulator/reset")
 def reset_simulation(who: sec.Principal = Depends(person)):
     """Demo control: erase the played history of the engines this engineer is responsible for, so
     a replay shows them arriving again. Audit records are kept."""
+    # erasing now would leave the queued readings to rebuild the history from the middle
+    if readings_arriving():
+        raise HTTPException(409, "Readings are still arriving. Wait a minute and try again.")
     with state.db.begin() as c:
         mine = [k for k in c.execute(select(t.engines.c.engine_key)).scalars() if who.can_see(k)]
         if mine:

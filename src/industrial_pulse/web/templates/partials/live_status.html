@@ -12,6 +12,7 @@
 </section>
 <section class="card">
   <div class="card-head"><h2>What has been played</h2></div>
+  {% if arriving %}<p class="next-step warn"><span><b>Still working on the readings.</b> Engine cards and alerts keep changing until this message goes away.</span></p>{% endif %}
   {% for r in replays[:4] %}
   <div class="flight">
     {% if r.status == "done" %}<span class="badge ok"><span aria-hidden="true">✔</span> Done</span>{% elif r.status == "running" %}<span class="badge info"><span class="spinner sm" aria-hidden="true"></span> Playing</span>{% else %}<span class="badge crit"><span aria-hidden="true">✖</span> Stopped</span>{% endif %}

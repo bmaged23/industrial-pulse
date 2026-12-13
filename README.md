@@ -128,10 +128,10 @@ documentation at `/docs`. [API guide](docs/guides/api.md)
 To use the published images instead of building them:
 
 ```bash
-docker pull bmaged23/industrial-pulse:0.2.0
-docker pull bmaged23/industrial-pulse-airflow:0.2.0
-docker tag bmaged23/industrial-pulse:0.2.0 industrial-pulse:local
-docker tag bmaged23/industrial-pulse-airflow:0.2.0 industrial-pulse-airflow:local
+docker pull bmaged23/industrial-pulse:0.2.1
+docker pull bmaged23/industrial-pulse-airflow:0.2.1
+docker tag bmaged23/industrial-pulse:0.2.1 industrial-pulse:local
+docker tag bmaged23/industrial-pulse-airflow:0.2.1 industrial-pulse-airflow:local
 cp .env.example .env              # replace every password
 docker compose up -d
 ```
