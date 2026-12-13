@@ -8,6 +8,8 @@ IndustrialPulse predicts the remaining life of turbofan engines, warns early and
 It is a complete system: live streaming, a web console for the engineer, retraining that a person approves,
 and monitoring. Companion image for retraining: [`bmaged23/industrial-pulse-airflow`](https://hub.docker.com/r/bmaged23/industrial-pulse-airflow).
 
+**[Read the engineering case study](https://bmaged23.github.io/industrial-pulse/)**: the architecture, the decisions and trade-offs, and what failed.
+
 | **14.9 to 25.1** | **0 lost** | **55 ms** | **51 → 29** |
 |:---:|:---:|:---:|:---:|
 | cycles of error (RMSE) on the official test | events lost or stored twice in 5 failure tests | typical delay with Kafka at 15 events/s | error on new engines after retraining |

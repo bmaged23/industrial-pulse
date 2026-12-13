@@ -6,6 +6,8 @@
 tests it against the one in use, waits for an engineer's approval, and only then switches over.
 Main image (API, console, workers): [`bmaged23/industrial-pulse`](https://hub.docker.com/r/bmaged23/industrial-pulse).
 
+**[Read the engineering case study](https://bmaged23.github.io/industrial-pulse/)**: the architecture, the decisions and trade-offs, and what failed.
+
 ## The pipeline
 
 ![Request, train, check, approve, go live](https://raw.githubusercontent.com/bmaged23/industrial-pulse/main/docs/images/architecture/retraining_pipeline.gif)
