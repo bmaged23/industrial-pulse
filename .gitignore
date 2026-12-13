@@ -44,3 +44,4 @@ results/retraining/*/work/
 
 # Bulky per-row result tables (regenerable; summaries stay tracked)
 results/**/*.parquet
+.devcontainer/login.txt
