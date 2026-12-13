@@ -40,15 +40,11 @@ engine, reading its charts, asking why, handling an alert, and approving a new m
 
 ## How it works
 
+Each engine is a simulated turbofan that reports 21 sensors after every flight ([data card](docs/cards/data-card.md)):
+
+![The monitored turbofan engine and the eight places its 21 sensors measure](docs/images/engine/turbofan_sensors.gif)
+
 ![Animated diagram: engine readings flow through the live stream to the models, the database and the engineer's screen](docs/images/architecture/data_flow.svg)
-
-<details>
-<summary><b>The monitored engine and its 21 sensors</b></summary>
-
-![Schematic of the simulated turbofan with the places its sensors measure](docs/images/engine/turbofan_sensors.gif)
-
-[Data card](docs/cards/data-card.md)
-</details>
 
 ## Results
 
