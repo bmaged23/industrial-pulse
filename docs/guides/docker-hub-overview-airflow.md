@@ -8,7 +8,7 @@ Main image (API, console, workers): [`bmaged23/industrial-pulse`](https://hub.do
 
 ## The pipeline
 
-![Request, train, check, approve, go live](https://raw.githubusercontent.com/bmaged23/industrial-pulse/main/docs/images/architecture/retraining_pipeline.png)
+![Request, train, check, approve, go live](https://raw.githubusercontent.com/bmaged23/industrial-pulse/main/docs/images/architecture/retraining_pipeline.gif)
 
 ## The seven release checks
 
@@ -50,9 +50,9 @@ The first two are ready from the start. The others stay paused until you switch 
 Yes, when conditions change. On engines from a new operating condition the error fell from 51 to about 29 cycles.
 Retraining only on drift was as accurate as retraining on a timetable, but used 2.6 times more training time.
 
-![Error on new engines over time under three retraining policies](https://raw.githubusercontent.com/bmaged23/industrial-pulse/main/docs/images/charts/retraining_error_over_time.png)
+![Error on new engines over time under three retraining policies](https://raw.githubusercontent.com/bmaged23/industrial-pulse/main/docs/images/charts/retraining_error_over_time.gif)
 
-![Training cost per policy](https://raw.githubusercontent.com/bmaged23/industrial-pulse/main/docs/images/charts/retraining_cost.png)
+![Training cost per policy](https://raw.githubusercontent.com/bmaged23/industrial-pulse/main/docs/images/charts/retraining_cost.gif)
 
 ## Inside the image
 

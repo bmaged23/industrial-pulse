@@ -14,6 +14,8 @@
 | `reports/draw_banner.py` | draws the README banner |
 | `reports/draw_flow_diagram.py` | draws the animated how-it-works diagram |
 | `reports/draw_hub_images.py` | draws the pictures for the Docker Hub pages |
-| `reports/record_console_tour.py` | records the console tour (GIF, video, pictures and the how-to-use guide) from a running system |
+| `reports/record_console_tour.py` | takes the step pictures and writes the how-to-use guide, from a running system |
+| `reports/record_console_video.py` | screen-records an engineer using the console (GIF and video) |
+| `reports/animate_charts.py` | draws the animated charts and engine diagram |
 
 The main training commands are part of the application: `uv run industrial-pulse --help`.

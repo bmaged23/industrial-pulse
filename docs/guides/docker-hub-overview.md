@@ -14,7 +14,7 @@ and monitoring. Companion image for retraining: [`bmaged23/industrial-pulse-airf
 
 ## See it working
 
-![Step-by-step tour of the engineer console](https://raw.githubusercontent.com/bmaged23/industrial-pulse/main/docs/images/demo/engineer_console_tour.gif)
+![Screen recording of an engineer using the console](https://raw.githubusercontent.com/bmaged23/industrial-pulse/main/docs/images/demo/engineer_console_tour.gif)
 
 ## How it works
 
@@ -100,11 +100,11 @@ Remaining life, official NASA test set, RMSE in cycles (lower is better):
 | FD003 | 19.35 | 17.38 | **16.96** |
 | FD004 | **24.80** | 25.98 | 26.73 |
 
-![Official test error by subset](https://raw.githubusercontent.com/bmaged23/industrial-pulse/main/docs/images/charts/remaining_life_test.png)
+![Official test error by subset](https://raw.githubusercontent.com/bmaged23/industrial-pulse/main/docs/images/charts/remaining_life_test.gif)
 
-![Training loss and validation error per epoch](https://raw.githubusercontent.com/bmaged23/industrial-pulse/main/docs/images/charts/training_curves_fd001.png)
+![Training loss and validation error per epoch](https://raw.githubusercontent.com/bmaged23/industrial-pulse/main/docs/images/charts/training_curves_fd001.gif)
 
-![Kafka against HTTP: capacity, delay and overload](https://raw.githubusercontent.com/bmaged23/industrial-pulse/main/docs/images/charts/streaming_load_test.png)
+![Kafka against HTTP: capacity, delay and overload](https://raw.githubusercontent.com/bmaged23/industrial-pulse/main/docs/images/charts/streaming_load_test.gif)
 
 ## Monitoring
 
@@ -112,7 +112,7 @@ Remaining life, official NASA test set, RMSE in cycles (lower is better):
 
 ## The monitored engine
 
-![Simulated turbofan and where its 21 sensors measure](https://raw.githubusercontent.com/bmaged23/industrial-pulse/main/docs/images/engine/turbofan_sensors.png)
+![Simulated turbofan and where its 21 sensors measure](https://raw.githubusercontent.com/bmaged23/industrial-pulse/main/docs/images/engine/turbofan_sensors.gif)
 
 ## Tags
 

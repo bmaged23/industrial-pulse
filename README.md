@@ -13,13 +13,15 @@ Built by **Bola Maged**, AI Engineer · [LinkedIn](https://www.linkedin.com/in/b
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-green)](LICENSE)
 
-[Demo](#demo) · [Results](#results) · [Run it](#run-it) · [API](#api) · [Docker](#docker) · [About me](#about-me)
+[**Case study**](https://bmaged23.github.io/industrial-pulse/) · [Demo](#demo) · [Results](#results) · [Monitoring](#monitoring) · [Run it](#run-it) · [API](#api) · [Docker](#docker) · [About me](#about-me)
 
 </div>
 
 A complete predictive maintenance system, not only a model: live streaming, a web console for the engineer,
 retraining that a person approves, monitoring, and tests that kill parts of it to check nothing is lost.
 Built on NASA's **simulated** C-MAPSS data as a research prototype.
+
+**Read the [engineering case study](https://bmaged23.github.io/industrial-pulse/):** the architecture, the decisions and trade-offs, and what failed.
 
 ## Highlights
 
@@ -29,12 +31,12 @@ Built on NASA's **simulated** C-MAPSS data as a research prototype.
 
 ## Demo
 
-A guided tour for an engineer, no programming needed: sign in, check the engines, ask why, handle an alert and
-approve a new model.
+A screen recording of an engineer working in the console: signing in, sending engine data in, opening the worst
+engine, reading its charts, asking why, handling an alert, and approving a new model. No programming needed.
 
-![Step-by-step tour of the engineer console, with a highlight and a plain explanation on every step](docs/images/demo/engineer_console_tour.gif)
+![Screen recording of an engineer using the console](docs/images/demo/engineer_console_tour.gif)
 
-[**Watch as a video**](docs/images/demo/engineer_tour.mp4) (you can pause it) · [**Step-by-step guide with pictures**](docs/guides/how-to-use.md) · [Technical console guide](docs/guides/engineer-console.md)
+[**Full video**](docs/images/demo/engineer_tour.mp4) (sharper, and you can pause it) · [**Step-by-step guide with pictures**](docs/guides/how-to-use.md) · [Technical console guide](docs/guides/engineer-console.md)
 
 ## How it works
 
@@ -43,7 +45,7 @@ approve a new model.
 <details>
 <summary><b>The monitored engine and its 21 sensors</b></summary>
 
-![Schematic of the simulated turbofan with the places its sensors measure](docs/images/engine/turbofan_sensors.png)
+![Schematic of the simulated turbofan with the places its sensors measure](docs/images/engine/turbofan_sensors.gif)
 
 [Data card](docs/cards/data-card.md)
 </details>
@@ -58,20 +60,33 @@ approve a new model.
 | Does retraining help when conditions change? | Yes, the error falls from 51 to about 29 | [retraining](docs/evaluation/retraining.md) |
 | Kafka or plain HTTP? | Similar capacity; Kafka answers sooner and loses nothing under overload | [streaming](docs/evaluation/streaming-and-failures.md) |
 
-![Official test error by subset](docs/images/charts/remaining_life_test.png)
+![Official test error by subset](docs/images/charts/remaining_life_test.gif)
 
 <details>
 <summary><b>Learning curves, retraining and load test charts</b></summary>
 
-![Training loss and validation error per epoch](docs/images/charts/training_curves_fd001.png)
+![Training loss and validation error per epoch](docs/images/charts/training_curves_fd001.gif)
 
-![Error on new engines over time under three retraining policies](docs/images/charts/retraining_error_over_time.png)
+![Error on new engines over time under three retraining policies](docs/images/charts/retraining_error_over_time.gif)
 
-![Kafka against HTTP: capacity, delay and overload](docs/images/charts/streaming_load_test.png)
+![Kafka against HTTP: capacity, delay and overload](docs/images/charts/streaming_load_test.gif)
 </details>
 
 Splits are by engine, never by row. The official test was scored once per frozen model.
 [All evaluations](docs/evaluation/README.md)
+
+## Monitoring
+
+The whole pipeline is watched live: Prometheus collects the numbers from the API and every worker, and Grafana
+shows request rate, latency, delay from sensor to stored result, worker outcomes, predictions per second and errors.
+
+![Grafana dashboard with live traffic](docs/images/monitoring/grafana_dashboard.png)
+
+```bash
+docker compose --profile monitoring up -d   # then open http://127.0.0.1:3000
+```
+
+[Monitoring guide](docs/guides/monitoring.md)
 
 ## Run it
 
@@ -131,16 +146,9 @@ PostgreSQL, Kafka and Redis come from [`compose.yaml`](compose.yaml). [Docker gu
 Passwords, keys and ports live in `.env`; model and release settings in [`configs/`](configs/README.md).
 [Settings guide](docs/guides/settings.md)
 
-## Monitoring and testing
+## Testing
 
-Prometheus and Grafana come with `--profile monitoring` ([monitoring guide](docs/guides/monitoring.md)).
 Unit, integration, end-to-end, load and failure tests are in [`tests/`](tests/README.md).
-
-<details>
-<summary><b>Grafana dashboard</b></summary>
-
-![Grafana dashboard](docs/images/monitoring/grafana_dashboard.png)
-</details>
 
 <details>
 <summary><b>Project structure</b></summary>

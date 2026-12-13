@@ -1,6 +1,6 @@
 # How to use the engineer console
 
-[Back to the main README](../../README.md) | [Watch as a video](../images/demo/engineer_tour.mp4)
+[Back to the main README](../../README.md) | [Watch the screen recording](../images/demo/engineer_tour.mp4)
 
 For engineers. No programming is needed: you only use a web page.
 Someone technical starts the system once and gives you a username and password

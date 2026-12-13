@@ -1,18 +1,16 @@
-"""Record the step-by-step tour of the engineer console from a running system.
+"""Take the step-by-step pictures of the engineer console from a running system.
 
 Start the stack, create a sign-in that may see engines FD001/test/03*, then:
 
     TOUR_PASSWORD=... uv run --with playwright python scripts/reports/record_console_tour.py
 
-Writes the numbered screenshots, the animated GIF, an MP4 and docs/guides/how-to-use.md.
+Writes the numbered screenshots and docs/guides/how-to-use.md (the video is
+recorded by record_console_video.py).
 `CHROME=/path/to/chrome` uses an existing browser instead of Playwright's own.
 """
 
 import base64
 import os
-import shutil
-import subprocess
-import tempfile
 from html import escape
 from pathlib import Path
 
@@ -20,7 +18,6 @@ from playwright.sync_api import Page, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
 FRAMES = ROOT / "docs" / "images" / "tour"
-DEMO = ROOT / "docs" / "images" / "demo"
 GUIDE = ROOT / "docs" / "guides" / "how-to-use.md"
 URL = os.environ.get("TOUR_URL", "http://127.0.0.1:8000/ui")
 USER = os.environ.get("TOUR_USER", "demo.engineer")
@@ -258,31 +255,12 @@ def run_tour(page: Page, password: str) -> list[tuple[str, str, str, float]]:
     return t.steps
 
 
-def write_video(steps: list[tuple[str, str, str, float]]) -> None:
-    with tempfile.TemporaryDirectory() as tmp:
-        lines = [f"file '{FRAMES / name}'\nduration {seconds}" for name, _, _, seconds in steps]
-        lines.append(f"file '{FRAMES / steps[-1][0]}'")
-        playlist = Path(tmp) / "frames.txt"
-        playlist.write_text("\n".join(lines), encoding="utf-8")
-        ffmpeg = [shutil.which("ffmpeg") or "ffmpeg", "-y", "-loglevel", "error"]
-        source = ["-f", "concat", "-safe", "0", "-i", str(playlist)]
-        subprocess.run(
-            [*ffmpeg, *source, "-vf", "fps=10,format=yuv420p", str(DEMO / "engineer_tour.mp4")],
-            check=True,
-        )
-        gif_filter = "scale=1100:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse"
-        subprocess.run(
-            [*ffmpeg, *source, "-vf", gif_filter, str(DEMO / "engineer_console_tour.gif")],
-            check=True,
-        )
-
-
 def write_guide(steps: list[tuple[str, str, str, float]]) -> None:
     parts = [
         "# How to use the engineer console",
         "",
         "[Back to the main README](../../README.md) | "
-        "[Watch as a video](../images/demo/engineer_tour.mp4)",
+        "[Watch the screen recording](../images/demo/engineer_tour.mp4)",
         "",
         "For engineers. No programming is needed: you only use a web page.",
         "Someone technical starts the system once and gives you a username and password",
@@ -300,7 +278,6 @@ def write_guide(steps: list[tuple[str, str, str, float]]) -> None:
 def main() -> None:
     password = os.environ["TOUR_PASSWORD"]
     FRAMES.mkdir(parents=True, exist_ok=True)
-    DEMO.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=os.environ.get("CHROME"))
         # the console's strict content policy would block the highlight and caption overlay
@@ -309,7 +286,6 @@ def main() -> None:
         page.set_default_timeout(60_000)
         steps = run_tour(page, password)
         browser.close()
-    write_video(steps)
     write_guide(steps)
 
 

@@ -2,9 +2,9 @@
 
 [Back to the main README](../../README.md) | [All evaluations](README.md)
 
-![Sensor importance of the tabular model](../images/charts/explain_sensor_importance.png)
+![Sensor importance of the tabular model](../images/charts/explain_sensor_importance.gif)
 
-![Which sensors and cycles move the Transformer](../images/charts/explain_transformer_heatmap.png)
+![Which sensors and cycles move the Transformer](../images/charts/explain_transformer_heatmap.gif)
 
 
 All numbers come from one run on the real FD001 models, `results/explanations/xai-fd001-20261210T014059Z-0c4195/`. It took 165 s on CPU and was run on

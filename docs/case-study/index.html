@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overview · IndustrialPulse case study</title><meta name="description" content="Predictive maintenance for turbofan engines: an engineering case study.">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><div class="in"><h1>IndustrialPulse: an engineering case study</h1>
+<p>Predictive maintenance for turbofan engines · <a href="https://www.linkedin.com/in/bola-maged-012a3b425/">Bola Maged</a>, AI Engineer · <a href="https://github.com/bmaged23/industrial-pulse">GitHub</a></p><nav><a class="on" href="index.html">Overview</a><a class="" href="architecture.html">Architecture</a><a class="" href="modelling.html">Modelling</a><a class="" href="production.html">Production and reliability</a><a class="" href="lessons.html">Lessons and limits</a></nav></div></header>
+<main><section><h2>Overview</h2>
+<p class="lead">A turbofan engine sends 21 sensor readings after every flight. IndustrialPulse estimates how many flights it has left, raises an early warning, explains the estimate, and keeps doing so live, with retraining that a person approves.</p>
+<div class="stats">
+<div><b>14.9 to 25.1</b><span>cycles of error (RMSE) on the official test, by subset</span></div>
+<div><b>0 lost</b><span>events lost or stored twice in 5 failure tests</span></div>
+<div><b>55 ms</b><span>median delay to a stored prediction with Kafka at 15 events/s</span></div>
+<div><b>51 &rarr; 29</b><span>error on new operating conditions after retraining</span></div>
+</div>
+<h3>The problem</h3>
+<p>Maintenance by calendar replaces healthy parts and still misses early failures. The useful question is per engine: how long has this one got, and can the answer be trusted enough to act on? The data here is NASA's <b>simulated</b> C-MAPSS set, so this is a research prototype.</p>
+<h3>What was built</h3>
+<ul><li>Models for remaining life and early warning, with explanations.</li><li>A live pipeline: Kafka, workers, a REST API and PostgreSQL.</li><li>A web console for the engineer responsible for the engines.</li><li>Retraining with automatic release checks and human approval.</li><li>Monitoring, plus load and failure tests.</li></ul>
+<h3>See it working</h3>
+<figure><img loading="lazy" src="../images/demo/engineer_console_tour.gif" alt="Screen recording: an engineer checks the fleet, opens an engine, asks why, handles an alert and approves a new model"><figcaption>Screen recording: an engineer checks the fleet, opens an engine, asks why, handles an alert and approves a new model</figcaption></figure><p><a href="../images/demo/engineer_tour.mp4">Watch the full video</a> · <a href="https://github.com/bmaged23/industrial-pulse">Source code</a> · <a href="https://hub.docker.com/r/bmaged23/industrial-pulse">Docker images</a></p></section><div class="pager"><span></span><a href="architecture.html">Architecture &rarr;</a></div></main></body></html>

@@ -27,11 +27,20 @@ STAGES = [
 ]
 
 
-def retraining_html() -> str:
+def look(n: int, active: int | None, colour: str) -> str:
+    """The step being shown glows; later steps are dimmed."""
+    if active is None:
+        return ""
+    if n == active:
+        return f"box-shadow:0 0 0 4px {colour}66;transform:translateY(-6px)"
+    return "opacity:.35" if n > active else ""
+
+
+def retraining_html(active: int | None = None) -> str:
     cards = "<div class='arrow'>&#10140;</div>".join(
-        f"<div class='card' style='border-color:{colour}'><b style='color:{colour}'>{title}</b>"
-        f"<span>{line}</span></div>"
-        for title, line, colour in STAGES
+        f"<div class='card' style='border-color:{colour};{look(n, active, colour)}'>"
+        f"<b style='color:{colour}'>{title}</b><span>{line}</span></div>"
+        for n, (title, line, colour) in enumerate(STAGES)
     )
     return f"""<style>
       body {{ margin:0; width:1200px; height:300px; background:#0e1726; color:#fff;
@@ -88,6 +97,28 @@ def main() -> None:
         slide = browser.new_page(viewport={"width": 1200, "height": 300})  # not the SVG document
         slide.set_content(retraining_html())
         slide.screenshot(path=IMAGES / "retraining_pipeline.png")
+        with tempfile.TemporaryDirectory() as tmp:
+            for n, active in enumerate([*range(len(STAGES)), None]):
+                slide.set_content(retraining_html(active))
+                slide.screenshot(path=Path(tmp) / f"f{n}.png")
+            subprocess.run(
+                [
+                    shutil.which("ffmpeg") or "ffmpeg",
+                    "-y",
+                    "-loglevel",
+                    "error",
+                    "-framerate",
+                    "0.8",
+                    "-i",
+                    str(Path(tmp) / "f%d.png"),
+                    "-loop",
+                    "0",
+                    "-final_delay",
+                    "300",
+                    str(IMAGES / "retraining_pipeline.gif"),
+                ],
+                check=True,
+            )
         browser.close()
 
 

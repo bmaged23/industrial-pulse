@@ -2,9 +2,9 @@
 
 [Back to the main README](../../README.md) | [All evaluations](README.md)
 
-![Foundation models on FD001](../images/charts/foundation_models_fd001.png)
+![Foundation models on FD001](../images/charts/foundation_models_fd001.gif)
 
-![Foundation models on FD002](../images/charts/foundation_models_fd002.png)
+![Foundation models on FD002](../images/charts/foundation_models_fd002.gif)
 
 
 Before settling on the small from-scratch models we checked whether pretrained time-series foundation models do better. Timestral 209M, Chronos-2 and TimesFM 3.0 read the same 30-cycle sensor windows (one embedding per sensor) and a head predicts RUL. Each was tried frozen (ridge head, Kaggle CPU), with LoRA, and fully fine-tuned (MLP head, Kaggle T4). Same split, features, normalisation, RUL cap (125) and validation endpoints as the LSTM/Transformer. Validation only: the official test set was not used, because no foundation model won on validation.

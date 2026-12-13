@@ -31,7 +31,7 @@ are printed by `tests/load/summarize_results.py` from the result files; nothing 
 6. **The benchmark found and fixed four problems in the serving path** (below). The fourth, a
    missing database index, made every event more expensive as the table grew.
 
-![Capacity, steady-load latency and overload on the Docker stack](../images/charts/streaming_load_test.png)
+![Capacity, steady-load latency and overload on the Docker stack](../images/charts/streaming_load_test.gif)
 
 *Full run on the indexed database. Left: events stored per second, from the first send to the last
 commit. Middle: end-to-end latency at a steady 15 events/s. Right: events accepted when 60/s were

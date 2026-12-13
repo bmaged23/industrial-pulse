@@ -26,7 +26,8 @@ def mirrored(x0, x1, top0, top1, inner=0.0):
     return [(x0, inner + top0), (x1, inner + top1), (x1, inner - top1), (x0, inner - top0)]
 
 
-def main() -> None:
+def draw(highlight: int | None = None):
+    """The diagram; `highlight` marks one measuring station (used by the animation)."""
     fig, ax = plt.subplots(figsize=(12, 6.8))
     ax.set_xlim(0, 120)
     ax.set_ylim(-37, 31)
@@ -73,7 +74,11 @@ def main() -> None:
     for n, point, marker in stations:
         ax.plot([point[0], marker[0]], [point[1], marker[1]], color=P.INK, linewidth=0.8)
         ax.add_patch(Circle(point, 0.6, color=P.INK, zorder=4))
-        ax.add_patch(Circle(marker, 2.2, facecolor="#ffffff", edgecolor=P.INK, zorder=5))
+        on = n == highlight
+        if on:  # ring on the engine and a filled marker
+            ax.add_patch(Circle(point, 2.6, fill=False, edgecolor="#f47230", lw=3, zorder=4))
+        face = "#f47230" if on else "#ffffff"
+        ax.add_patch(Circle(marker, 2.8 if on else 2.2, facecolor=face, edgecolor=P.INK, zorder=5))
         ax.text(*marker, str(n), ha="center", va="center", fontsize=9, weight="bold", zorder=6)
 
     ax.add_patch(
@@ -94,13 +99,18 @@ def main() -> None:
         "8  Fuel and bleed air: s12, s16, s17, s20, s21",
     ]
     for i, (a, b) in enumerate(zip(left, right, strict=True)):
-        ax.text(1, -28 - 2.4 * i, a, fontsize=9.5, color=P.INK, va="center")
-        ax.text(58, -28 - 2.4 * i, b, fontsize=9.5, color=P.INK, va="center")
+        for x, text, n in ((1, a, i + 1), (58, b, i + 5)):
+            style = {"color": "#c2440e", "weight": "bold"} if n == highlight else {"color": P.INK}
+            ax.text(x, -28 - 2.4 * i, text, fontsize=9.5, va="center", **style)
     ax.set_title(
         "The monitored engine: a simulated turbofan and its 21 sensors (s1 to s21)", loc="left"
     )
+    return fig
+
+
+def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    fig.savefig(OUT / "turbofan_sensors.png")
+    draw().savefig(OUT / "turbofan_sensors.png")
 
 
 if __name__ == "__main__":

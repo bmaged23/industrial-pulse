@@ -2,7 +2,7 @@
 
 [Back to the main README](../../README.md)
 
-![The simulated engine and its sensors](../images/engine/turbofan_sensors.png)
+![The simulated engine and its sensors](../images/engine/turbofan_sensors.gif)
 
 - **What:** simulated run-to-failure engine data. Per cycle: 3 operating settings and 21 sensors. Four subsets differ in operating conditions (1 or 6) and fault modes (1 or 2).
 - **Source:** NASA PCoE data repository, Zenodo record 15346912 (`CMAPSSData.zip`, MD5 `79a22f36e80606c69d0e9e4da5bb2b7a`, SHA-256 in `docs/development/status.md`). Raw files are not committed.

@@ -16,7 +16,7 @@ Label definition: y = 1 if true RUL is at most 30 cycles (a proxy, not fault ons
 | FD003 | LSTM autoencoder 0.680 | 0.932 | 0.813 | 0.820 | 0.979 |
 | FD004 | isolation forest 0.640 | 0.954 | 0.883 | 0.890 | 0.970 |
 
-![Average precision of the pseudo-label study by subset](../images/charts/anomaly_pseudo_labels.png)
+![Average precision of the pseudo-label study by subset](../images/charts/anomaly_pseudo_labels.gif)
 
 *The vertical axis starts at 0.70, so bar heights exaggerate the gaps; read the printed values.*
 

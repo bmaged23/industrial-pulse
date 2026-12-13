@@ -2,9 +2,9 @@
 
 [Back to the main README](../../README.md) | [All evaluations](README.md)
 
-![Error on new engines over time](../images/charts/retraining_error_over_time.png)
+![Error on new engines over time](../images/charts/retraining_error_over_time.gif)
 
-![Training cost per policy](../images/charts/retraining_cost.png)
+![Training cost per policy](../images/charts/retraining_cost.gif)
 
 
 Run `retraining-policies-20261209T001122Z-eabc8f` (Kaggle CPU, 20 min, 3 seeds). Raw outputs are in

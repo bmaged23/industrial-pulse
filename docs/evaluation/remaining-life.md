@@ -5,11 +5,11 @@
 Split `split-eb9be29b4747` (by engine, 70/15/15, seed 42). Validation figures are means over seeds 42, 123 and 2026.
 RUL is counted in operating cycles.
 
-![Validation error by subset](../images/charts/remaining_life_validation.png)
+![Validation error by subset](../images/charts/remaining_life_validation.gif)
 
-![Official test error by subset](../images/charts/remaining_life_test.png)
+![Official test error by subset](../images/charts/remaining_life_test.gif)
 
-![Learning curves on FD001](../images/charts/training_curves_fd001.png)
+![Learning curves on FD001](../images/charts/training_curves_fd001.gif)
 
 ## Validation (RMSE in cycles, lower is better)
 
