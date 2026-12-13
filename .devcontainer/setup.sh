@@ -29,7 +29,7 @@ login=.devcontainer/login.txt
 if [ ! -f "$login" ]; then
   password="$(random_hex 9)"
   printf '%s\n%s\n' "$password" "$password" | docker compose exec -T api industrial-pulse users add \
-    --username demo.engineer --name "Demo Engineer" --engine 'FD001/test/03*'
+    --username demo.engineer --name "Demo Engineer" --engine 'FD001/test/03*' 2>/dev/null
   printf 'username: demo.engineer\npassword: %s\n' "$password" > "$login"
 fi
 bash .devcontainer/welcome.sh
