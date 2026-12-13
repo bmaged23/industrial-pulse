@@ -2,15 +2,19 @@
 
 Start the stack, create a sign-in that may see engines FD001/test/03*, then:
 
-    TOUR_PASSWORD=... uv run --with playwright python scripts/reports/record_console_tour.py
+    TOUR_PASSWORD=... uv run --with playwright python scripts/reports/record_console_tour.py PART
 
+PART is `before` (with readings in, before asking for a new model) or `after` (while a new model is
+being trained). Neither presses anything that changes the system.
 Writes the numbered screenshots and docs/guides/how-to-use.md (the video is
 recorded by record_console_video.py).
 `CHROME=/path/to/chrome` uses an existing browser instead of Playwright's own.
 """
 
 import base64
+import json
 import os
+import sys
 from html import escape
 from pathlib import Path
 
@@ -51,8 +55,10 @@ FRAME = """<body style="margin:0;width:1280px;font-family:DejaVu Sans,Segoe UI,A
 </div></body>"""
 
 # only the newest retraining request; older ones are hidden in the pictures
-NEWEST = "#retraining article:first-of-type"
-ONLY_NEWEST = "#retraining article:not(:first-of-type) { display: none }"
+NEWEST = "#retraining article.request:first-of-type"
+ONLY_NEWEST = "#retraining article.request ~ details { display: none }"
+SCREENS = ROOT / "docs" / "images" / "console"
+DONE = Path(os.environ.get("TOUR_PARTS", "/tmp/console-tour")) / "steps.json"
 
 
 class Tour:
@@ -85,162 +91,150 @@ class Tour:
         print(number, title, flush=True)
 
 
-def run_tour(page: Page, password: str) -> list[tuple[str, str, str, float]]:
-    t = Tour(page)
+def sign_in(t: Tour, password: str, picture: bool) -> None:
+    page = t.page
     page.goto(f"{URL}/login")
     page.fill("input[name=username]", USER)
     page.fill("input[name=password]", password)
-    t.shot(
-        "Sign in",
-        "Type the username and password you were given, then press Sign in.",
-        "button:has-text('Sign in')",
-    )
+    if picture:
+        page.screenshot(path=SCREENS / "login.png")
+        t.shot(
+            "Sign in",
+            "Type the username and password you were given, then press Sign in.",
+            "button:has-text('Sign in')",
+        )
     page.click("button:has-text('Sign in')")
+    page.wait_for_url(f"{URL}/")
 
+
+def before(t: Tour, password: str) -> None:
+    page = t.page
+    sign_in(t, password, picture=True)
     page.goto(f"{URL}/live")
     t.shot(
-        "Feed in engine readings",
-        "Open Live data. This page shows whether the parts of the system are working.",
+        "No real engines? Use the Simulator",
+        "It plays recorded engine readings in, as if your engines were flying.",
         "a[href='/ui/live']",
     )
-    page.select_option("select[name=subset]", "FD001")
-    page.fill("input[name=engines]", "40")
-    page.fill("input[name=rate]", "40")
     t.shot(
-        "Start a replay",
-        "Press Start replay. It sends recorded engine readings in, as if engines were flying now.",
-        "button:has-text('Start replay')",
+        "Press Play",
+        "Readings start to arrive. With real engines this page is not needed.",
+        "button:has-text('Play')",
     )
-    page.click("button:has-text('Start replay')")
-    page.wait_for_selector("text=Replay started")
-    t.shot(
-        "Readings are arriving",
-        "The system now works on its own. Give it a few minutes to process everything.",
-        "text=Replay started",
-    )
-    page.wait_for_timeout(int(os.environ.get("TOUR_WAIT", "300")) * 1000)
 
     page.goto(f"{URL}/")
-    page.wait_for_selector("table.table tbody tr")
+    page.wait_for_selector(".engine-card")
+    page.screenshot(path=SCREENS / "overview.png")
     t.shot(
         "See all your engines at once",
-        "Red needs action soon, yellow needs watching, green is fine. These are the counts.",
+        "Needs attention now, keep an eye on it, or healthy. These are the counts.",
         ".tiles",
         7,
     )
     t.shot(
-        "Read the list",
-        "Remaining life = flights left before failure. Warning score: 0 is calm, 1 is alarming.",
-        "table.table",
+        "The worst engine comes first",
+        "Each card shows the flights left and the likely range. Click a card to open the engine.",
+        ".engine-card",
+        8,
+    )
+    page.locator(".engine-card").first.click()
+    page.wait_for_selector("#why .why", timeout=180_000)
+    page.screenshot(path=SCREENS / "engine.png")
+    t.shot(
+        "Read the advice",
+        "Flights left, the likely range and the next step. Plan around the lower number.",
+        ".verdict",
         8,
     )
     t.shot(
-        "Open one engine",
-        "Click Details on the engine you want to check.",
-        "table.table tbody tr .link-arrow",
+        "See the reasons",
+        "Which sensor readings took flights off the estimate, in order of how much.",
+        "#why .reasons",
+        8,
     )
-    page.locator("table.table tbody tr .link-arrow").first.click()
-    page.wait_for_selector(".kpis")
     t.shot(
-        "The engine at a glance",
-        "Flights left, warning score, and how many readings this engine has sent.",
-        ".kpis",
-        7,
+        "See them on the engine",
+        "Red takes off the most. It shows what moved the estimate, not which part is broken.",
+        "#why .engine-figure svg",
+        8,
     )
     t.shot(
         "Follow the trend",
-        "The line going down means the engine is wearing out. Move the mouse to read any point.",
+        "A line going down means the engine is wearing out. Move the mouse to read any flight.",
         ".grid-2 .chart-wrap",
         7,
     )
-    t.shot(
-        "Ask why",
-        "Press Explain latest prediction to see what made the system say this.",
-        "button:has-text('Explain latest')",
-    )
-    page.click("button:has-text('Explain latest')")
-    page.wait_for_selector("#why .why", timeout=180_000)
-    t.shot(
-        "Read the reasons",
-        "These sensors pushed the estimate down (worse) or up (better), measured in flights.",
-        "#why",
-        9,
-    )
 
-    page.goto(f"{URL}/alerts?show=open")
-    page.wait_for_selector("table.table, .empty")
+    page.goto(f"{URL}/alerts")
+    page.wait_for_selector("#alerts .alert-card")
     t.shot(
         "Check the alerts",
-        "Every time an engine got worse, an alert was raised. They wait here until someone acts.",
-        "#alerts",
+        "Every time an engine gets worse you get an alert. It waits here until someone acts.",
+        "#alerts .alert-card",
         7,
     )
-    if page.locator("button:has-text('Acknowledge')").count():
-        page.locator("input[name=note]").first.fill("Inspection booked")
-        t.shot(
-            "Say you have seen it",
-            "Write a short note if you like, then press Acknowledge. It does not repair anything.",
-            "button:has-text('Acknowledge')",
-            7,
-        )
-        page.locator("button:has-text('Acknowledge')").first.click()
-        page.wait_for_timeout(1500)
+    page.locator("#alerts .chips label").first.click()
+    t.shot(
+        "Say what you did",
+        "Tick one answer, add a note if you like, then press Mark as done.",
+        "#alerts button:has-text('Mark as done')",
+        7,
+    )
 
     page.goto(f"{URL}/model")
-    page.wait_for_selector(".kpis")
+    page.wait_for_selector(".steps")
     hidden = page.add_style_tag(content="#retraining { display: none }")
+    page.screenshot(path=SCREENS / "model.png")
     t.shot(
         "The model in use",
-        "This is the program making the estimates. Validation error: lower means more accurate.",
-        ".kpis",
+        "The program making the estimates, and how far off it typically is.",
+        ".big-line",
         7,
     )
-    page.fill("input[name=reason]", "New engine data has arrived")
     t.shot(
-        "Ask for a fresh model",
-        "If estimates look wrong, write why and press Request retraining. Nothing changes yet.",
-        "button:has-text('Request retraining')",
+        "Ask it to learn again",
+        "Pick a reason and press Start retraining. Nothing changes until you approve.",
+        "button:has-text('Start retraining')",
         7,
     )
-    page.click("button:has-text('Request retraining')")
     hidden.evaluate("tag => tag.remove()")
+
+
+def after(t: Tour, password: str) -> None:
+    page = t.page
+    sign_in(t, password, picture=False)
+    page.goto(f"{URL}/model")
     page.wait_for_selector(NEWEST)
     page.add_style_tag(content=ONLY_NEWEST)
-    t.shot(
-        "Wait while it learns",
-        "A new model is built and tested in the background. This takes a few minutes.",
-        NEWEST,
-    )
-    page.wait_for_selector(
-        f"{NEWEST} button[value=approve], {NEWEST} header .badge.crit, "
-        f"{NEWEST} header .badge.muted",
-        timeout=900_000,
-    )
-    if page.locator("button[value=approve]").count():
+    if page.locator(f"{NEWEST} .progress").count():
         t.shot(
-            "Check the test results",
-            "The new model was tested against the current one. Every line should say Pass.",
-            f"{NEWEST} table",
-            9,
-        )
-        t.shot(
-            "You decide",
-            "Press Approve and go live to use the new model, or Reject to keep the old one.",
-            "button[value=approve]",
+            "Watch it learn",
+            "The bar shows how far it is and about how long is left. You can leave the page.",
+            NEWEST,
             7,
         )
-        page.click("button[value=approve]")
-        page.wait_for_selector(f"{NEWEST} header .badge:has-text('Live')", timeout=600_000)
-        t.shot("Done", "The new model is now in use. No restart is needed.", NEWEST)
-    else:
+    page.wait_for_selector(f"{NEWEST} .compare", timeout=900_000)
+    page.add_style_tag(content=ONLY_NEWEST)
+    page.screenshot(path=SCREENS / "retraining-approval.png")
+    t.shot(
+        "Compare old and new",
+        "Both were tested on engines they did not learn from. Better or worse is written out.",
+        f"{NEWEST} .compare",
+        9,
+    )
+    if page.locator(f"{NEWEST} button[value=approve]").count():
         t.shot(
-            "The new model was not good enough",
-            "A line says Fail, so the old model stays in use. You do not need to do anything.",
-            NEWEST,
-            9,
+            "You decide",
+            "Approve and go live to use the new model, or Reject to keep the current one.",
+            f"{NEWEST} button[value=approve]",
+            7,
         )
 
+    page.goto(f"{URL}/help")
+    t.shot("Help", "Your daily routine and what every word means.", "a[href='/ui/help']", 7)
     page.goto(f"{URL}/activity")
+    page.wait_for_selector("table")
+    page.screenshot(path=SCREENS / "activity.png")
     t.shot(
         "Everything is recorded",
         "My activity lists what you did and when.",
@@ -252,7 +246,6 @@ def run_tour(page: Page, password: str) -> list[tuple[str, str, str, float]]:
         "Press this button when you finish, especially on a shared computer.",
         "button[title='Sign out']",
     )
-    return t.steps
 
 
 def write_guide(steps: list[tuple[str, str, str, float]]) -> None:
@@ -276,17 +269,27 @@ def write_guide(steps: list[tuple[str, str, str, float]]) -> None:
 
 
 def main() -> None:
+    part = sys.argv[1]
     password = os.environ["TOUR_PASSWORD"]
     FRAMES.mkdir(parents=True, exist_ok=True)
+    DONE.parent.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=os.environ.get("CHROME"))
         # the console's strict content policy would block the highlight and caption overlay
         context = browser.new_context(viewport={"width": 1280, "height": 720}, bypass_csp=True)
         page = context.new_page()
-        page.set_default_timeout(60_000)
-        steps = run_tour(page, password)
+        page.set_default_timeout(90_000)
+        tour = Tour(page)
+        if part == "after":
+            tour.steps = [tuple(x) for x in json.loads(DONE.read_text())]
+        {"before": before, "after": after}[part](tour, password)
         browser.close()
-    write_guide(steps)
+    DONE.write_text(json.dumps(tour.steps))
+    if part == "after":
+        for extra in FRAMES.glob("step-*.png"):
+            if extra.name not in {step[0] for step in tour.steps}:
+                extra.unlink()  # left over from a longer tour
+        write_guide(tour.steps)
 
 
 if __name__ == "__main__":

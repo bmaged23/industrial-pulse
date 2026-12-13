@@ -31,8 +31,9 @@ Built on NASA's **simulated** C-MAPSS data as a research prototype.
 
 ## Demo
 
-A screen recording of an engineer working in the console: signing in, sending engine data in, opening the worst
-engine, reading its charts, asking why, handling an alert, and approving a new model. No programming needed.
+A screen recording of an engineer working in the console: signing in, playing recorded engine readings, opening
+the worst engine, seeing its likely range and the reasons on an engine diagram, handling an alert, and training a
+new model. The engineer compares it with the model in use and decides. No programming needed.
 
 ![Screen recording of an engineer using the console](docs/images/demo/engineer_console_tour.gif)
 

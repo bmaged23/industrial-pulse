@@ -16,10 +16,23 @@ Open it at `http://127.0.0.1:8000/ui/` after `docker compose up`.
 | Task | Where in the console | Backend |
 |---|---|---|
 | 1. Remaining useful life | Overview (all engines) and engine page (trend chart, hover readout) | stream worker → `/v1/predict` → PostgreSQL |
-| 2. Early-warning / anomaly score | Engine page chart with warning and critical lines; Alerts page with acknowledge | alert policy (several cycles in a row) |
-| 3. Explanations | "Explain latest prediction" on the engine page (Integrated Gradients on the Transformer, top reasons in words) | explainer worker, polled until ready |
-| 4. Streaming | Live data page: Kafka / PostgreSQL / model health, start a replay of C-MAPSS test engines into Kafka | Kafka producer, stream worker |
-| 5. Retraining | Model page: request retraining, see the 7 release gates, approve or reject | Airflow DAGs `ip_engineer_retraining`, `ip_engineer_promotion` |
+| 2. Early-warning / anomaly score | Engine page chart with warning and critical lines; Alerts page with "Mark as done" | alert policy (several cycles in a row) |
+| 3. Explanations | "Why this prediction?" on the engine page: top reasons in words and an engine diagram (Integrated Gradients on the Transformer) | explainer worker, polled until ready |
+| 4. Streaming | Simulator page: Play sends C-MAPSS test engines into Kafka; Kafka / PostgreSQL / model health | Kafka producer, stream worker |
+| 5. Retraining | Model page: progress bar with time left, old against new, the 7 release gates, approve or reject | Airflow DAGs `ip_engineer_retraining`, `ip_engineer_promotion` |
+
+## Made for people who do not program
+
+- Plain words: "flights" for cycles, times in the reader's own time zone, and a Help page with the daily routine.
+- **Engine diagram:** eight measuring points coloured by how many flights their sensors took off the estimate.
+  It shows what moved the model's estimate, not which part is damaged.
+- **Likely range** next to every estimate. It is not predicted: it is counted from the model's past errors on
+  the 30 validation and held-out engines, for estimates of a similar size (under 30, 30 to 80, over 80
+  flights): the 5th and 90th percentile. On the official test engines the truth fell below the lower number
+  4 % of the time and above the upper one 12 %. The lower side was made more cautious after seeing test
+  results, so treat that figure as optimistic. Healthy engines get only "at least N flights".
+- **Start fresh** (Simulator) erases the readings, estimates and alerts of the signed-in engineer's engines
+  so that Play shows them arriving again. It is a demo control and does not belong in a real system.
 
 ## Access control
 
@@ -33,7 +46,7 @@ Open it at `http://127.0.0.1:8000/ui/` after `docker compose up`.
 - Headers: a strict Content-Security-Policy (`script-src 'self'`, `style-src 'self'`, `frame-ancestors 'none'`),
   `X-Frame-Options: DENY`, `nosniff`, `no-referrer`.
 - Every action is written to the audit log ("My activity"): sign-in, failed sign-in, alert
-  acknowledgement, replay start, retraining request, approval and rejection.
+  acknowledgement, replay start, Start fresh, retraining request, approval and rejection.
 
 ## The served model: the Task 1 Transformer
 
@@ -62,7 +75,7 @@ LightGBM classifier from Task 2.
 ## Retraining with Airflow
 
 ```
-Request retraining ─► API inserts request (queued) ─► Airflow REST API ─► DAG ip_engineer_retraining
+Start retraining   ─► API inserts request (queued) ─► Airflow REST API ─► DAG ip_engineer_retraining
    builds a candidate release, runs 7 gates against the live model ─► awaiting_approval (or rejected)
 Approve ─► API (promoting) ─► DAG ip_engineer_promotion ─► canary check, atomic switch, rollback on failure
    ─► API and stream worker hot-reload the new release (ReleaseWatcher, no restart)
@@ -91,10 +104,9 @@ Airflow retraining flow have not been re-tested inside Docker.
 |---|---|
 | ![](../images/console/retraining-approval.png) | ![](../images/console/model.png) |
 
-![Audit log](../images/console/activity.png)
+![Activity log](../images/console/activity.png)
 
-Screenshots come from a local run that fed 1,629 real FD001 test-engine readings through the API. No
-engine had crossed a threshold yet, so the alerts list is empty.
+Screenshots come from a local run on simulated NASA C-MAPSS test engines.
 
 ## Limits
 

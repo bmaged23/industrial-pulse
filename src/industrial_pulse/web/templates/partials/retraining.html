@@ -23,7 +23,7 @@
         {% if old[key] is defined and new[key] is defined and old[key] is not none and new[key] is not none %}
         {% set change = new[key] - old[key] %}
         <tr><td>{{ name }}</td><td class="num">{{ "%.1f" | format(old[key] * scale) }}{{ unit }}</td><td class="num">{{ "%.1f" | format(new[key] * scale) }}{{ unit }}</td>
-          <td>{% if (change * scale) | abs < 0.05 %}<span class="badge muted">the same</span>{% elif (change < 0) == lower %}<span class="badge ok">▲ better</span>{% else %}<span class="badge warn">▼ worse</span>{% endif %}</td></tr>
+          <td>{% if "%.1f" | format(old[key] * scale) == "%.1f" | format(new[key] * scale) %}<span class="badge muted">the same</span>{% elif (change < 0) == lower %}<span class="badge ok">▲ better</span>{% else %}<span class="badge warn">▼ worse</span>{% endif %}</td></tr>
         {% endif %}
       {% endfor %}
       </tbody>

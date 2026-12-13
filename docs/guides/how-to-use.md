@@ -14,122 +14,110 @@ Type the username and password you were given, then press Sign in.
 
 ![Sign in](../images/tour/step-01.png)
 
-## 2. Feed in engine readings
+## 2. No real engines? Use the Simulator
 
-Open Live data. This page shows whether the parts of the system are working.
+It plays recorded engine readings in, as if your engines were flying.
 
-![Feed in engine readings](../images/tour/step-02.png)
+![No real engines? Use the Simulator](../images/tour/step-02.png)
 
-## 3. Start a replay
+## 3. Press Play
 
-Press Start replay. It sends recorded engine readings in, as if engines were flying now.
+Readings start to arrive. With real engines this page is not needed.
 
-![Start a replay](../images/tour/step-03.png)
+![Press Play](../images/tour/step-03.png)
 
-## 4. Readings are arriving
+## 4. See all your engines at once
 
-The system now works on its own. Give it a few minutes to process everything.
+Needs attention now, keep an eye on it, or healthy. These are the counts.
 
-![Readings are arriving](../images/tour/step-04.png)
+![See all your engines at once](../images/tour/step-04.png)
 
-## 5. See all your engines at once
+## 5. The worst engine comes first
 
-Red needs action soon, yellow needs watching, green is fine. These are the counts.
+Each card shows the flights left and the likely range. Click a card to open the engine.
 
-![See all your engines at once](../images/tour/step-05.png)
+![The worst engine comes first](../images/tour/step-05.png)
 
-## 6. Read the list
+## 6. Read the advice
 
-Remaining life = flights left before failure. Warning score: 0 is calm, 1 is alarming.
+Flights left, the likely range and the next step. Plan around the lower number.
 
-![Read the list](../images/tour/step-06.png)
+![Read the advice](../images/tour/step-06.png)
 
-## 7. Open one engine
+## 7. See the reasons
 
-Click Details on the engine you want to check.
+Which sensor readings took flights off the estimate, in order of how much.
 
-![Open one engine](../images/tour/step-07.png)
+![See the reasons](../images/tour/step-07.png)
 
-## 8. The engine at a glance
+## 8. See them on the engine
 
-Flights left, warning score, and how many readings this engine has sent.
+Red takes off the most. It shows what moved the estimate, not which part is broken.
 
-![The engine at a glance](../images/tour/step-08.png)
+![See them on the engine](../images/tour/step-08.png)
 
 ## 9. Follow the trend
 
-The line going down means the engine is wearing out. Move the mouse to read any point.
+A line going down means the engine is wearing out. Move the mouse to read any flight.
 
 ![Follow the trend](../images/tour/step-09.png)
 
-## 10. Ask why
+## 10. Check the alerts
 
-Press Explain latest prediction to see what made the system say this.
+Every time an engine gets worse you get an alert. It waits here until someone acts.
 
-![Ask why](../images/tour/step-10.png)
+![Check the alerts](../images/tour/step-10.png)
 
-## 11. Read the reasons
+## 11. Say what you did
 
-These sensors pushed the estimate down (worse) or up (better), measured in flights.
+Tick one answer, add a note if you like, then press Mark as done.
 
-![Read the reasons](../images/tour/step-11.png)
+![Say what you did](../images/tour/step-11.png)
 
-## 12. Check the alerts
+## 12. The model in use
 
-Every time an engine got worse, an alert was raised. They wait here until someone acts.
+The program making the estimates, and how far off it typically is.
 
-![Check the alerts](../images/tour/step-12.png)
+![The model in use](../images/tour/step-12.png)
 
-## 13. Say you have seen it
+## 13. Ask it to learn again
 
-Write a short note if you like, then press Acknowledge. It does not repair anything.
+Pick a reason and press Start retraining. Nothing changes until you approve.
 
-![Say you have seen it](../images/tour/step-13.png)
+![Ask it to learn again](../images/tour/step-13.png)
 
-## 14. The model in use
+## 14. Watch it learn
 
-This is the program making the estimates. Validation error: lower means more accurate.
+The bar shows how far it is and about how long is left. You can leave the page.
 
-![The model in use](../images/tour/step-14.png)
+![Watch it learn](../images/tour/step-14.png)
 
-## 15. Ask for a fresh model
+## 15. Compare old and new
 
-If estimates look wrong, write why and press Request retraining. Nothing changes yet.
+Both were tested on engines they did not learn from. Better or worse is written out.
 
-![Ask for a fresh model](../images/tour/step-15.png)
+![Compare old and new](../images/tour/step-15.png)
 
-## 16. Wait while it learns
+## 16. You decide
 
-A new model is built and tested in the background. This takes a few minutes.
+Approve and go live to use the new model, or Reject to keep the current one.
 
-![Wait while it learns](../images/tour/step-16.png)
+![You decide](../images/tour/step-16.png)
 
-## 17. Check the test results
+## 17. Help
 
-The new model was tested against the current one. Every line should say Pass.
+Your daily routine and what every word means.
 
-![Check the test results](../images/tour/step-17.png)
+![Help](../images/tour/step-17.png)
 
-## 18. You decide
-
-Press Approve and go live to use the new model, or Reject to keep the old one.
-
-![You decide](../images/tour/step-18.png)
-
-## 19. Done
-
-The new model is now in use. No restart is needed.
-
-![Done](../images/tour/step-19.png)
-
-## 20. Everything is recorded
+## 18. Everything is recorded
 
 My activity lists what you did and when.
 
-![Everything is recorded](../images/tour/step-20.png)
+![Everything is recorded](../images/tour/step-18.png)
 
-## 21. Sign out
+## 19. Sign out
 
 Press this button when you finish, especially on a shared computer.
 
-![Sign out](../images/tour/step-21.png)
+![Sign out](../images/tour/step-19.png)

@@ -39,7 +39,7 @@ This is what the engineer sees:
 
 | DAG | Starts when | What it does |
 |---|---|---|
-| `ip_engineer_retraining` | the engineer presses Request retraining | trains a candidate and records the checks |
+| `ip_engineer_retraining` | the engineer presses Start retraining | trains a candidate and records the checks |
 | `ip_engineer_promotion` | the engineer presses Approve | canary test, switch, roll back on failure |
 | `ip_retraining` | triggered by the two below | full pipeline: snapshot, validate, train, evaluate, register, promote |
 | `ip_monitor` | on a schedule you set (`IP_MONITOR_SCHEDULE`) | watches for drift and asks for retraining |
