@@ -18,6 +18,7 @@ import hmac
 import math
 import os
 import re
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -25,9 +26,10 @@ from fastapi import APIRouter, BackgroundTasks, Form, Request
 from fastapi.exceptions import HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
+from markupsafe import Markup
 
 from industrial_pulse.api import security as sec
-from industrial_pulse.web import charts
+from industrial_pulse.web import charts, engine_map, ranges
 
 HERE = Path(__file__).parent
 templates = Jinja2Templates(directory=HERE / "templates")
@@ -186,6 +188,8 @@ def _fleet(who: sec.Principal) -> dict[str, Any]:
         key=lambda e: (order.get(e["level"], 3), _num(e.get("rul_pred")) or 1e9),
     )
     counts = {k: sum(1 for e in items if e["level"] == k) for k in LEVELS}
+    # the range of the version that made each estimate, so both pages agree
+    items = [{**e, "likely": _range(e.get("rul_pred"), e.get("release_id"))} for e in items]
     return {"items": items, "counts": counts}
 
 
@@ -222,7 +226,7 @@ def engine_page(request: Request, engine_key: str):
         [_num(p["rul_pred"]) for p in preds],
         title=f"Predicted remaining life, {engine_key}",
         y_label="Remaining life",
-        unit=" cycles",
+        unit=" flights",
         color=charts.RUL,
         thresholds=[
             (float(pol.get("warning_rul", 50)), "warning", charts.WARN),
@@ -258,6 +262,9 @@ def engine_page(request: Request, engine_key: str):
         who,
         token,
         engine_key=engine_key,
+        VERDICTS=VERDICTS,
+        likely=_range(latest["rul_pred"], latest["release_id"]) if latest else None,
+        alarm=_alarm(latest, thr, pol),
         latest=latest,
         level=level or "normal",
         rul_svg=rul_svg,
@@ -265,7 +272,86 @@ def engine_page(request: Request, engine_key: str):
         alerts=alerts,
         table=preds[-10:][::-1],
         n_readings=len(h["readings"]),
+        **_engine_map([], {}),
     )
+
+
+VERDICTS = {
+    "critical": {
+        "cls": "crit",
+        "face": "🚨",
+        "title": "This engine needs attention now",
+        "next": "Next step: check its alerts and plan an inspection.",
+    },
+    "warning": {
+        "cls": "warn",
+        "face": "👀",
+        "title": "Keep an eye on this engine",
+        "next": "Next step: plan a check soon.",
+    },
+    "normal": {
+        "cls": "ok",
+        "face": "✅",
+        "title": "This engine looks healthy",
+        "next": "Nothing to do right now.",
+    },
+}
+
+
+def _alarm(latest, thresholds: dict[str, float], policy: dict) -> dict[str, str]:
+    """The near-failure alarm in words. It is a different signal from the remaining life."""
+    if not latest:
+        return {"word": "—", "note": ""}
+    score = float(latest["anomaly_score"])
+    ringing = score >= float(thresholds["warning"])
+    word = "Ringing" if ringing else "Rising" if score >= 0.3 else "Quiet"
+    note = ""
+    if not ringing and float(latest["rul_pred"]) <= float(policy.get("warning_rul", 50)):
+        note = (
+            f"Flagged because fewer than {policy.get('warning_rul', 50):.0f} flights are left. "
+            "The near-failure alarm is a second check that reacts only in about the last 30."
+        )
+    return {"word": word, "note": note}
+
+
+def when(value: datetime | None) -> Markup:
+    """A timestamp the browser shows in local time."""
+    if value is None:
+        return Markup("")
+    value = value if value.tzinfo else value.replace(tzinfo=UTC)
+    value = value.astimezone(UTC)
+    return Markup('<time datetime="{}" data-local>{} UTC</time>').format(
+        value.isoformat(), value.strftime("%d %b %H:%M")
+    )
+
+
+templates.env.globals["when"] = when
+
+
+def _range(estimate: float | None, release_id: str | None) -> dict[str, Any] | None:
+    if estimate is None or not release_id:
+        return None
+    return ranges.likely(float(estimate), ranges.offsets_for(api().releases_dir(), release_id))
+
+
+def _engine_map(records: list[dict[str, Any]], readings: dict[str, list[float]]) -> dict[str, Any]:
+    items = engine_map.stations(records, readings)
+    return {
+        "map_svg": engine_map.diagram(items),
+        "points": items if records else [],
+        "some": engine_map.SOME,
+        "strong": engine_map.STRONG,
+    }
+
+
+def _sensor_series(engine_key: str, cycle: int, who: sec.Principal) -> dict[str, list[float]]:
+    """Readings up to the explained cycle, one list per sensor."""
+    history = api().history(engine_key, who=who, cycle_from=1, cycle_to=cycle, max_points=2000)
+    series: dict[str, list[float]] = {}
+    for row in history["readings"]:
+        for n, value in enumerate(row["sensors"], start=1):  # stored as s1..s21
+            series.setdefault(f"sensor_{n:02d}", []).append(float(value))
+    return series
 
 
 @router.get("/partials/explanation/{prediction_id}", response_class=HTMLResponse)
@@ -280,6 +366,7 @@ def explanation_partial(request: Request, prediction_id: str):
     recs = (out.get("payload") or {}).get("records") or []
     for r in recs:
         r["label"] = feature_label(str(r["feature_id"]))
+        r["plain"] = engine_map.plain_name(str(r["feature_id"])) or r["label"]
     top = sorted(recs, key=lambda r: -abs(float(r["signed_attribution"])))[:3]
     return partial(
         request,
@@ -290,6 +377,10 @@ def explanation_partial(request: Request, prediction_id: str):
         baseline=recs[0].get("baseline") if recs else None,
         method=recs[0].get("attribution_method") if recs else None,
         prediction=recs[0].get("prediction") if recs else None,
+        **_engine_map(
+            recs,
+            _sensor_series(recs[0]["engine_id"], recs[0]["cycle"], who) if recs else {},
+        ),
     )
 
 
@@ -319,11 +410,18 @@ def alerts_partial(request: Request, show: str = "open"):
 
 
 @router.post("/alerts/{alert_id}/ack", response_class=HTMLResponse)
-def alerts_ack(request: Request, alert_id: str, note: str = Form(""), show: str = Form("open")):
+def alerts_ack(
+    request: Request,
+    alert_id: str,
+    note: str = Form(""),
+    choice: str = Form(""),
+    show: str = Form("open"),
+):
     who, token = current(request)
     check_csrf(request, token)
     a = api()
-    a.ack_alert(alert_id, a.AckIn(note=note[:1000]), who=who)
+    text = ": ".join(p for p in (choice.strip(), note.strip()) if p)  # picked, typed, or both
+    a.ack_alert(alert_id, a.AckIn(note=text[:1000]), who=who)
     return partial(
         request,
         "partials/alerts_table.html",
@@ -369,7 +467,8 @@ def live_replay(
     try:
         req = a.ReplayRequest(subset=subset, partition="test", engines=engines, rate=rate)
         a.start_replay(req, background, who=who)
-        flash, error = f"Replay started: {engines} {subset} engines into Kafka.", None
+        flash = f"Replay started: {engines} {subset} engines are on their way."
+        error = None
     except HTTPException as exc:
         flash, error = None, str(exc.detail)
     except ValueError as exc:
@@ -377,9 +476,66 @@ def live_replay(
     return partial(request, "partials/live_status.html", flash=flash, error=error, **_live())
 
 
+@router.post("/live/reset", response_class=HTMLResponse)
+def live_reset(request: Request, sure: str = Form("")):
+    who, token = current(request)
+    check_csrf(request, token)
+    flash = error = None
+    if sure != "yes":
+        error = "Tick the box first to confirm that the history may be erased."
+    else:
+        n = api().reset_simulation(who=who)["engines"]
+        flash = f"Started fresh: the history of {n} engines was erased. Press Play."
+    return partial(request, "partials/live_status.html", flash=flash, error=error, **_live())
+
+
 # ---------------------------------------------------------------- model + retraining (Task 5)
+DEFAULT_TRAINING_S, OVERHEAD_S = 300.0, 60.0  # no history yet; queueing and testing
+STAGE_BOUNDS = {0: (1, 5), 1: (5, 12), 2: (12, 88), 3: (88, 97)}  # percent per real stage
+
+
+def _typical_seconds(items: list[dict[str, Any]]) -> float:
+    """How long a retraining usually takes here: the median of the earlier runs."""
+    times = sorted(
+        float(g["value"])
+        for r in items
+        for g in (r.get("gates") or {}).get("gates", [])
+        if g["check"].startswith("Training time") and g["value"] is not None
+    )
+    return (times[len(times) // 2] if times else DEFAULT_TRAINING_S) + OVERHEAD_S
+
+
+def _estimate(step: int, elapsed: float, typical: float) -> dict[str, Any]:
+    """Percent grows with time but stays inside the stage the training has really reached."""
+    low, high = STAGE_BOUNDS.get(step, STAGE_BOUNDS[0])
+    left = typical - elapsed
+    if step >= 3:
+        text = "almost done"
+    elif left > 90:
+        text = f"about {round(left / 60)} minutes left"
+    elif left > 0:
+        text = "less than 2 minutes left"
+    else:
+        text = "taking a little longer than usual"
+    return {
+        "step": step,
+        "percent": int(min(max(100 * elapsed / typical, low), high)),
+        "left": text,
+        "elapsed": f"{int(elapsed // 60)} min {int(elapsed % 60)} s",
+    }
+
+
 def _retraining(who: sec.Principal) -> list[dict[str, Any]]:
-    return api().list_retraining(who=who, limit=10)["items"]
+    items = [dict(r) for r in api().list_retraining(who=who, limit=10)["items"]]
+    typical = _typical_seconds(items)
+    for r in items:
+        if r["status"] in ("queued", "training") and r.get("created_at"):
+            created = r["created_at"]
+            created = created if created.tzinfo else created.replace(tzinfo=UTC)
+            step = ((r.get("gates") or {}).get("progress") or {}).get("step", 0)
+            elapsed = max(0.0, (datetime.now(UTC) - created).total_seconds())
+            r["progress"] = _estimate(step, elapsed, typical)
+    return items
 
 
 @router.get("/model", response_class=HTMLResponse)
@@ -400,13 +556,15 @@ def retraining_partial(request: Request):
 
 
 @router.post("/model/retrain", response_class=HTMLResponse)
-def model_retrain(request: Request, reason: str = Form("")):
+def model_retrain(request: Request, reason: str = Form(""), choice: str = Form("")):
     who, token = current(request)
     check_csrf(request, token)
     a = api()
     flash = error = None
     try:
-        a.request_retraining(a.RetrainIn(reason=reason.strip()), who=who)
+        # a picked reason, typed detail, or both
+        parts = [p for p in (choice.strip(), reason.strip()) if p]
+        a.request_retraining(a.RetrainIn(reason=": ".join(parts)), who=who)
         flash = "Retraining requested. Airflow is training a candidate."
     except HTTPException as exc:
         error = str(exc.detail)
@@ -440,6 +598,12 @@ def model_decision(
 
 
 # ---------------------------------------------------------------- activity (audit)
+@router.get("/help", response_class=HTMLResponse)
+def help_page(request: Request):
+    who, token = current(request)
+    return page(request, "help.html", who, token)
+
+
 @router.get("/activity", response_class=HTMLResponse)
 def activity_page(request: Request):
     who, token = current(request)

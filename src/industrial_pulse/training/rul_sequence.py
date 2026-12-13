@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import logging
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -74,7 +75,9 @@ def fit_sequence(
     device: str,
     max_epochs: int,
     patience: int,
+    progress: Callable[[int, int], None] | None = None,
 ) -> tuple[nn.Module, dict[str, Any]]:
+    """`progress(rounds_done, max_epochs)` is called after every epoch."""
     set_seed(seed)
     model = build_sequence_model(family, data["Xtr"].shape[2], params).to(device)
     opt = torch.optim.AdamW(
@@ -116,6 +119,8 @@ def fit_sequence(
             epoch if val_rmse < best_rmse - 1e-4 else best_epoch,
             time.perf_counter() - t0,
         )
+        if progress:
+            progress(epoch + 1, max_epochs)
         if val_rmse < best_rmse - 1e-4:
             best_rmse, best_epoch, bad = val_rmse, epoch, 0
             best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}

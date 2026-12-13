@@ -1,21 +1,48 @@
 {% extends "base.html" %}
-{% block title %}Live data{% endblock %}
-{% block heading %}Live data{% endblock %}
-{% block sub %}Health of the streaming pipeline: Kafka → stream worker → PostgreSQL → this console.{% endblock %}
+{% block title %}Simulator{% endblock %}
+{% block heading %}Engine simulator{% endblock %}
+{% block sub %}No real engines are connected, so this page pretends: it plays back recorded readings as if your engines were flying.{% endblock %}
 {% block content %}
+<ol class="steps">
+  <li><b>1. You press Play</b><span>Recorded readings start to arrive</span></li>
+  <li><b>2. The system reads them</b><span>It estimates how many flights each engine has left</span></li>
+  <li><b>3. You watch the result</b><span>On <a href="/ui/">Overview</a> and <a href="/ui/alerts">Alerts</a></span></li>
+</ol>
+<div class="next-step warn"><span><b>Already played?</b> Readings the system has are skipped, so playing the same engines again changes nothing on your screens. Use <b>Start fresh</b> below first. In real use this page is not needed: readings arrive by themselves.</span></div>
+<section class="card">
+  <div class="card-head"><h2>Play recorded flights</h2></div>
+  <form hx-post="/ui/live/replay" hx-target="#live" hx-swap="innerHTML">
+    <button class="btn primary big">▶ Play</button>
+    <details class="tech"><summary>Change how many engines, how fast, or which group</summary>
+    <p class="question">How many engines?</p>
+    <div class="chips">
+      {% for n, text in [(10, "A few (10)"), (40, "More (40)"), (100, "All of them (100)")] %}
+      <label class="chip"><input type="radio" name="engines" value="{{ n }}"{% if n == 40 %} checked{% endif %}><span>{{ text }}</span></label>
+      {% endfor %}
+    </div>
+    <p class="question">How fast?</p>
+    <div class="chips">
+      {% for n, text in [(5, "Slow"), (20, "Normal"), (60, "Fast")] %}
+      <label class="chip"><input type="radio" name="rate" value="{{ n }}"{% if n == 20 %} checked{% endif %}><span>{{ text }}</span></label>
+      {% endfor %}
+    </div>
+    <label>Engine group (the model learned from FD001)
+        <select name="subset">{% for s, text in [("FD001", "one flying condition, one kind of wear"), ("FD002", "six flying conditions, one kind of wear"), ("FD003", "one flying condition, two kinds of wear"), ("FD004", "six flying conditions, two kinds of wear")] %}<option value="{{ s }}">{{ s }}: {{ text }}</option>{% endfor %}</select>
+      </label>
+    </details>
+    <p class="fine">The engines are simulated data published by NASA.</p>
+  </form>
+</section>
+<section class="card">
+  <details class="tech"><summary>Start fresh (erase what was played)</summary>
+    <form hx-post="/ui/live/reset" hx-target="#live" hx-swap="innerHTML">
+      <p>This erases the readings, estimates and alerts of <b>your</b> engines, so that Play shows them arriving again. Your activity log stays. <b>It cannot be undone.</b></p>
+      <label class="confirm"><input type="checkbox" name="sure" value="yes"> Yes, erase the history of my engines</label>
+      <button class="btn danger-ghost">Start fresh</button>
+    </form>
+  </details>
+</section>
 <div id="live" hx-get="/ui/partials/live" hx-trigger="every 5s" hx-swap="innerHTML">
   {% include "partials/live_status.html" %}
 </div>
-<section class="card">
-  <div class="card-head"><h2>Replay engine data</h2></div>
-  <p class="muted">Streams recorded C-MAPSS test engines into Kafka as live sensor events (labels are never sent). Use it to demonstrate or test the pipeline.</p>
-  <form class="form-row" hx-post="/ui/live/replay" hx-target="#live" hx-swap="innerHTML">
-    <label>Engine group
-      <select name="subset">{% for s in ["FD001", "FD002", "FD003", "FD004"] %}<option>{{ s }}</option>{% endfor %}</select>
-    </label>
-    <label>Engines<input name="engines" type="number" min="1" max="100" value="10"></label>
-    <label>Events per second<input name="rate" type="number" min="1" max="1000" value="20"></label>
-    <button class="btn primary">Start replay</button>
-  </form>
-</section>
 {% endblock %}

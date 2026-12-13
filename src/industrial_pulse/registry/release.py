@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import pickle
 import shutil
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -71,7 +72,12 @@ def _validation_windows(pipe: FeaturePipeline, frame, window: int, channels: lis
     return X, M, y
 
 
-def train_rul_sequence(frames, cfg: dict[str, Any], seed: int):
+def train_rul_sequence(
+    frames,
+    cfg: dict[str, Any],
+    seed: int,
+    progress: Callable[[int, int], None] | None = None,
+):
     """Sequence RUL model with fixed hyperparameters (Task 1 protocol, no tuning)."""
     import torch
 
@@ -105,6 +111,7 @@ def train_rul_sequence(frames, cfg: dict[str, Any], seed: int):
         "cpu",
         int(cfg.get("max_epochs", 30)),
         int(cfg.get("patience", 5)),
+        progress=progress,
     )
     info = {k: v for k, v in hist.items() if k != "history"}
     return pipe, SequenceRUL(module, family, params, channels, window), info
@@ -196,6 +203,7 @@ def build_release_from_frames(
     release_id: str | None = None,
     extra_fields: dict[str, Any] | None = None,
     activate: bool | None = None,
+    progress: Callable[[int, int], None] | None = None,
 ) -> Path:
     """Train/package a paired release from explicit `train` and `validation` frames.
 
@@ -236,7 +244,7 @@ def build_release_from_frames(
             "target_cap": meta.get("config", {}).get("target_cap", 125),
         }
     elif rcfg.get("train_sequence"):
-        rul_pipe, rul_model, fit_info = train_rul_sequence(frames, rcfg, seed)
+        rul_pipe, rul_model, fit_info = train_rul_sequence(frames, rcfg, seed, progress)
         rul_source = {
             "kind": "sequence_trained_at_build_fixed_params",
             "family": rul_model.family,

@@ -1,0 +1,2 @@
+{# "FD001/test/034" -> "Engine 34"; anything else is shown as it is #}
+{% macro engine_name(key) %}{% set last = key.split("/")[-1] %}{% if last.isdigit() %}Engine {{ last | int }}{% else %}{{ key }}{% endif %}{% endmacro %}

@@ -1,44 +1,54 @@
 {% extends "base.html" %}
 {% block title %}{{ engine_key }}{% endblock %}
 {% block heading %}<a class="crumb" href="/ui/">Overview</a> <span class="crumb-sep">/</span> <span class="mono">{{ engine_key }}</span>{% endblock %}
-{% block sub %}Predicted remaining life, early-warning score and the reasons behind the latest prediction.{% endblock %}
+{% block sub %}How this engine is doing, what to do about it, and why the computer thinks so.{% endblock %}
 {% block headmeta %}{% set cls, icon, label = LEVELS.get(level, LEVELS["normal"]) %}<span class="badge lg {{ cls }}"><span aria-hidden="true">{{ icon }}</span> {{ label }}</span>{% endblock %}
 {% block content %}
+{% set v = VERDICTS.get(level, VERDICTS["normal"]) %}
+{% if latest %}<section class="verdict {{ v.cls }}">
+  <span class="verdict-face" aria-hidden="true">{{ v.face }}</span>
+  <div><h2>{{ v.title }}</h2>
+    <p>This engine has about <b>{{ "%.0f" | format(latest.rul_pred) }} flights</b> left.</p>
+    {% if likely %}<p class="range"><b>{{ likely.text }}.</b> Plan around the lower number: {{ likely.low }}. An estimate, not a guarantee.</p>{% else %}<p class="range">An estimate, not a guarantee.</p>{% endif %}
+    <p>{{ v.next }}</p>{% if alarm.note %}<p class="small">{{ alarm.note }}</p>{% endif %}</div>
+  {% if alerts %}<a class="btn" href="/ui/alerts">See alerts</a>{% endif %}
+</section>{% endif %}
 <section class="kpis">
-  <div class="kpi"><span>Remaining life</span><b>{% if latest %}{{ "%.0f" | format(latest.rul_pred) }}<small> cycles</small>{% else %}—{% endif %}</b></div>
-  <div class="kpi"><span>Warning score</span><b>{% if latest %}{{ "%.2f" | format(latest.anomaly_score) }}{% else %}—{% endif %}</b></div>
-  <div class="kpi"><span>Last cycle</span><b>{{ latest.cycle if latest else "—" }}</b></div>
+  <div class="kpi"><span>Remaining life</span><b>{% if latest %}{{ "%.0f" | format(latest.rul_pred) }}<small> flights</small>{% else %}—{% endif %}</b></div>
+  <div class="kpi"><span>Near-failure alarm (will it fail within 30 flights?)</span><b>{{ alarm.word }}{% if latest %} <small>score {{ "%.2f" | format(latest.anomaly_score) }} of 1</small>{% endif %}</b></div>
+  <div class="kpi"><span>Flights so far</span><b>{{ latest.cycle if latest else "—" }}</b></div>
   <div class="kpi"><span>Readings received</span><b>{{ n_readings }}</b></div>
 </section>
 <div class="grid-2">
   <section class="card">
-    <div class="card-head"><h2>Remaining life</h2><span class="legend"><i class="sw rul"></i>Prediction</span></div>
+    <div class="card-head"><h2>Remaining life: flights left over time</h2><span class="legend"><i class="sw rul"></i>Prediction</span></div>
     <div class="chart-wrap">{{ rul_svg | safe }}<div class="readout" hidden></div></div>
   </section>
   <section class="card">
-    <div class="card-head"><h2>Early-warning score</h2><span class="legend"><i class="sw anom"></i>Score (0–1)</span></div>
+    <div class="card-head"><h2>Early-warning score: the near-failure alarm over time</h2><span class="legend"><i class="sw anom"></i>Score (0–1)</span></div>
     <div class="chart-wrap">{{ anom_svg | safe }}<div class="readout" hidden></div></div>
   </section>
 </div>
 <section class="card">
   <div class="card-head"><h2>Why this prediction?</h2>
-    {% if latest %}<button class="btn" hx-get="/ui/partials/explanation/{{ latest.prediction_id }}" hx-target="#why" hx-swap="innerHTML">Explain latest prediction</button>{% endif %}
   </div>
-  <div id="why"><p class="muted">Shows which sensor signals moved the remaining-life estimate, in cycles. Computed in the background by the explanation worker.</p></div>
+  <div id="why"{% if latest %} hx-get="/ui/partials/explanation/{{ latest.prediction_id }}" hx-trigger="load" hx-swap="innerHTML"{% endif %}><p class="muted">Finding out which sensor readings moved this estimate…</p>
+    {% include "partials/engine_map.html" %}</div>
 </section>
 <div class="grid-2">
   <section class="card">
-    <div class="card-head"><h2>Recent predictions</h2></div>
+    <details class="tech"><summary>Recent estimates, flight by flight</summary>
     <table class="table compact">
-      <thead><tr><th class="num">Cycle</th><th class="num">Remaining life</th><th class="num">Warning score</th><th>Model release</th></tr></thead>
+      <thead><tr><th class="num">Flight</th><th class="num">Flights left</th><th class="num">Alarm score</th><th>Model version</th></tr></thead>
       <tbody>{% for p in table %}<tr><td class="num">{{ p.cycle }}</td><td class="num">{{ "%.1f" | format(p.rul_pred) }}</td><td class="num">{{ "%.3f" | format(p.anomaly_score) }}</td><td class="mono muted small" title="{{ p.release_id }}">…{{ p.release_id[-6:] }}</td></tr>{% else %}<tr><td colspan="4" class="muted">No predictions yet.</td></tr>{% endfor %}</tbody>
     </table>
+    </details>
   </section>
   <section class="card">
     <div class="card-head"><h2>Alerts for this engine</h2><a class="link-arrow" href="/ui/alerts?show=all">All alerts →</a></div>
     {% for a in alerts %}{% set cls, icon, label = LEVELS.get(a.severity, LEVELS["warning"]) %}
       <div class="event"><span class="badge {{ cls }}"><span aria-hidden="true">{{ icon }}</span> {{ label }}</span>
-        <div><b>{{ "Back to " ~ label | lower if a.kind == "cleared" else "Raised to " ~ label | lower }}</b> at cycle {{ a.cycle }}<div class="muted small">{{ "Acknowledged" if a.status == "acknowledged" else "Open" }}</div></div></div>
+        <div><b>{{ "Back to " ~ label | lower if a.kind == "cleared" else "Raised to " ~ label | lower }}</b> at flight {{ a.cycle }}<div class="muted small">{{ "Done" if a.status == "acknowledged" else "Waiting for you" }}</div></div></div>
     {% else %}<p class="muted">No alerts.</p>{% endfor %}
   </section>
 </div>

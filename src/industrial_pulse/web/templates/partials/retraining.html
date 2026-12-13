@@ -1,41 +1,104 @@
 {% set active = requests | selectattr("status", "in", ["queued", "training", "promoting"]) | list %}
-<div{% if active %} hx-get="/ui/partials/retraining" hx-trigger="every 4s" hx-target="#retraining" hx-swap="innerHTML"{% endif %}>
-{% if flash %}<div class="alert-box ok" role="status"><span aria-hidden="true">✔</span> {{ flash }}</div>{% endif %}
-{% if error %}<div class="alert-box crit" role="alert"><span aria-hidden="true">✖</span> {{ error }}</div>{% endif %}
-<section class="card">
-  <div class="card-head"><h2>Retraining requests</h2>{% if active %}<span class="live-dot">Updating</span>{% endif %}</div>
-  {% for r in requests %}{% set cls, label = RETRAIN_STATUS.get(r.status, ("muted", r.status)) %}
-  <article class="request">
-    <header>
-      <span class="badge {{ cls }}">{% if r.status in ["queued", "training", "promoting"] %}<span class="spinner sm" aria-hidden="true"></span>{% endif %} {{ label }}</span>
-      <b>{{ r.reason }}</b>
-      <span class="muted small">by {{ r.requested_by }} · {{ r.created_at.strftime("%d %b %H:%M") if r.created_at else "" }}</span>
-    </header>
-    {% if r.gates and r.gates.gates %}
+{% set PLAIN = {"RMSE": "Estimates are not less accurate", "NASA": "Risky late estimates did not grow", "recall": "Warnings still catch failing engines", "match": "Same answers live as in testing", "Speed": "Fast enough", "size": "Small enough", "time": "Learned in reasonable time"} %}
+{% macro stages(step) %}
+  <ol class="stages">
+    {% for name in ["Reading engine data", "Learning", "Testing the new version", "Going live (after you approve)"] %}
+    <li class="{{ 'done' if step > loop.index else ('now' if step == loop.index else 'next') }}">{{ "✔ " if step > loop.index }}{{ loop.index }}. {{ name }}</li>
+    {% endfor %}
+  </ol>
+{% endmacro %}
+{% macro bar(percent, label) %}
+  <svg class="progress" viewBox="0 0 100 10" preserveAspectRatio="none" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ percent }}" aria-label="{{ label }}"><rect class="track" width="100" height="10"/><rect class="fill" width="{{ percent }}" height="10"/></svg>
+{% endmacro %}
+{% macro compare(r) %}
+  {% if r.gates and r.gates.champion and r.gates.candidate %}
+  {% set old = r.gates.champion %}{% set new = r.gates.candidate %}
+  {% set diff = new.rmse - old.rmse %}
+  <div class="compare">
+    <h3>How the new version did against the one in use</h3>
+    <table class="table compact">
+      <thead><tr><th>Tested on {{ old.n_engines }} engines it did not learn from</th><th class="num">Current</th><th class="num">New</th><th>New is</th></tr></thead>
+      <tbody>
+      {% for key, name, unit, lower, scale in [("rmse", "Typical error of the estimate", " flights", true, 1), ("nasa_score_per_engine", "Risk from late estimates (lower is safer)", "", true, 1), ("recall", "Near-failure flights it warned about", " %", false, 100), ("lead_time_median", "Advance warning", " flights", false, 1)] %}
+        {% if old[key] is defined and new[key] is defined and old[key] is not none and new[key] is not none %}
+        {% set change = new[key] - old[key] %}
+        <tr><td>{{ name }}</td><td class="num">{{ "%.1f" | format(old[key] * scale) }}{{ unit }}</td><td class="num">{{ "%.1f" | format(new[key] * scale) }}{{ unit }}</td>
+          <td>{% if (change * scale) | abs < 0.05 %}<span class="badge muted">the same</span>{% elif (change < 0) == lower %}<span class="badge ok">▲ better</span>{% else %}<span class="badge warn">▼ worse</span>{% endif %}</td></tr>
+        {% endif %}
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="big-line">{% if diff < -0.1 %}<b>The new version is more accurate.</b>{% elif diff > 0.1 %}<b>The new version is slightly less accurate.</b> Keeping the current one is reasonable.{% else %}<b>Both are about as accurate as each other.</b>{% endif %}</p>
+  </div>
+  {% endif %}
+{% endmacro %}
+{% macro checks(r, shown) %}
+  {% if r.gates and r.gates.gates %}
+  {% set failed = r.gates.gates | rejectattr("passed") | list %}
+  <p class="verdict-line {{ 'bad' if failed else 'good' }}">{% if failed %}✖ {{ failed | length }} of {{ r.gates.gates | length }} safety checks failed{% else %}✔ All {{ r.gates.gates | length }} safety checks passed{% endif %}</p>
+  <details class="tech"{% if shown %} open{% endif %}><summary>Show the checks</summary>
     <table class="table compact gates">
       <thead><tr><th>Release check</th><th class="num">Candidate</th><th>Limit</th><th>Result</th></tr></thead>
       <tbody>{% for g in r.gates.gates %}<tr>
-        <td>{{ g.check }}</td>
+        <td>{% for key, text in PLAIN.items() if key in g.check %}{{ text }}{% endfor %}<div class="muted small">{{ g.check }}</div></td>
         <td class="num">{% if g.value is none %}—{% elif "RMSE" in g.check or "NASA" in g.check %}{{ "%+.1f%%" | format(g.value * 100) }}{% elif "Speed" in g.check %}{{ "%.2f×" | format(g.value) }}{% elif "size" in g.check %}{{ "%.1f MB" | format(g.value) }}{% elif "time" in g.check %}{{ "%.0f s" | format(g.value) }}{% else %}{{ "%.3g" | format(g.value) }}{% endif %}</td>
         <td class="muted">{{ g.limit }}</td>
         <td>{% if g.passed %}<span class="badge ok"><span aria-hidden="true">✔</span> Pass</span>{% else %}<span class="badge crit"><span aria-hidden="true">✖</span> Fail</span>{% endif %}</td>
       </tr>{% endfor %}</tbody>
     </table>
     {% if r.gates.champion and r.gates.candidate %}
-    <p class="small muted">Validation RMSE: live {{ "%.2f" | format(r.gates.champion.rmse) }} → candidate {{ "%.2f" | format(r.gates.candidate.rmse) }} cycles.</p>
+    <p class="small muted">Typical error: current model {{ "%.2f" | format(r.gates.champion.rmse) }}, new one {{ "%.2f" | format(r.gates.candidate.rmse) }} flights.</p>
     {% endif %}
-    {% endif %}
-    {% if r.status == "awaiting_approval" %}
-    <form class="form-row" hx-post="/ui/model/retrain/{{ r.request_id }}/decision" hx-target="#retraining" hx-swap="innerHTML">
-      <label class="grow">Note<input name="note" maxlength="1000" placeholder="Optional note for the audit log"></label>
-      <button class="btn primary" name="decision" value="approve">Approve and go live</button>
-      <button class="btn danger-ghost" name="decision" value="reject">Reject</button>
-    </form>
-    {% elif r.note %}<p class="small {{ 'crit-text' if r.status == 'failed' else 'muted' }}">{{ r.note }}</p>{% endif %}
-    {% if r.airflow_run_id and r.status in ["queued", "training", "promoting"] %}<p class="small muted">Airflow run <span class="mono">{{ r.airflow_run_id }}</span> ({{ r.airflow_dag }})</p>{% endif %}
-  </article>
+  </details>
+  {% endif %}
+{% endmacro %}
+{% macro body(r, newest) %}
+  {% set cls, label = RETRAIN_STATUS.get(r.status, ("muted", r.status)) %}
+  <header>
+    <span class="badge {{ cls }}">{% if r.status in ["queued", "training", "promoting"] %}<span class="spinner sm" aria-hidden="true"></span>{% endif %} {{ label }}</span>
+    <b>{{ r.reason }}</b>
+    <span class="muted small">asked by {{ r.requested_by }} · {{ when(r.created_at) }}</span>
+  </header>
+  {% if r.status in ["queued", "training"] %}
+    {% set p = r.progress or {"step": 0, "percent": 1, "left": "", "elapsed": ""} %}
+    {{ stages(p.step) }}
+    {{ bar(p.percent, "Training progress") }}
+    <p class="big-line"><b>{{ p.percent }}%</b> · {{ p.left }}</p>
+    <p class="muted small">{% if r.gates and r.gates.progress and r.gates.progress.detail %}Learning {{ r.gates.progress.detail }} · {% endif %}{{ p.elapsed }} so far. The time left is estimated from earlier runs. You can leave this page.</p>
+  {% elif r.status == "promoting" %}
+    {{ stages(4) }}
+    {{ bar(95, "Putting the new version into use") }}
+    <p><b>Almost done:</b> putting the new version into use (under a minute).</p>
+  {% elif r.status == "awaiting_approval" %}
+    <p class="big-line">The new version is ready. <b>Do you want to use it?</b></p>
+  {% elif r.status == "failed" %}
+    <p>Learning did not finish, so nothing changed. You can simply try again.</p>
+  {% endif %}
+  {% if newest %}{{ compare(r) }}{% endif %}
+  {{ checks(r, false) }}
+  {% if r.status == "awaiting_approval" %}
+  <form class="form-row" hx-post="/ui/model/retrain/{{ r.request_id }}/decision" hx-target="#retraining" hx-swap="innerHTML">
+    <label class="grow">Note (optional)<input name="note" maxlength="1000" placeholder="Why you decided this"></label>
+    <button class="btn primary" name="decision" value="approve">Approve and go live</button>
+    <button class="btn danger-ghost" name="decision" value="reject">Reject</button>
+  </form>
+  {% elif r.note %}<p class="small muted">{{ r.note }}</p>{% endif %}
+  {% if r.airflow_run_id and r.status in ["queued", "training", "promoting", "failed"] %}<details class="tech"><summary>Technical details</summary><p class="small muted">Airflow run <span class="mono">{{ r.airflow_run_id }}</span> ({{ r.airflow_dag }})</p></details>{% endif %}
+{% endmacro %}
+<div{% if active %} hx-get="/ui/partials/retraining" hx-trigger="every 4s" hx-target="#retraining" hx-swap="innerHTML"{% endif %}>
+{% if flash %}<div class="alert-box ok" role="status"><span aria-hidden="true">✔</span> {{ flash }}</div>{% endif %}
+{% if error %}<div class="alert-box crit" role="alert"><span aria-hidden="true">✖</span> {{ error }}</div>{% endif %}
+<section class="card">
+  <div class="card-head"><h2>Latest request</h2>{% if active %}<span class="live-dot">Updating</span>{% endif %}</div>
+  {% for r in requests[:1] %}
+  <article class="request">{{ body(r, true) }}</article>
   {% else %}
-  <p class="muted">No retraining requests yet.</p>
+  <p class="muted">Nothing yet. Pick a reason above and press Start retraining.</p>
   {% endfor %}
+  {% if requests | length > 1 %}
+  <details class="tech"><summary>Earlier requests ({{ requests | length - 1 }})</summary>
+    {% for r in requests[1:] %}<div class="request">{{ body(r, false) }}</div>{% endfor %}
+  </details>
+  {% endif %}
 </section>
 </div>

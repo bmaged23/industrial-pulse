@@ -20,8 +20,9 @@
     {% set nav_items = [
       ("/ui/", "Overview", "M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z"),
       ("/ui/alerts", "Alerts", "M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3a1.5 1.5 0 0 0-3 0v1.16A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"),
-      ("/ui/live", "Live data", "M3 12h4l3-8 4 16 3-8h4"),
+      ("/ui/live", "Simulator", "M3 12h4l3-8 4 16 3-8h4"),
       ("/ui/model", "Model", "M12 2 3 7v10l9 5 9-5V7zm0 2.3 6.6 3.7L12 11.7 5.4 8zM5 9.7l6 3.4v6.6l-6-3.4zm8 10V13.1l6-3.4v6.6z"),
+      ("/ui/help", "Help", "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 17h-2v-2h2zm2.07-7.75-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5a4 4 0 0 1 1.17-2.83l1.24-1.26A2 2 0 1 0 10 9H8a4 4 0 1 1 7.07 2.25z"),
       ("/ui/activity", "My activity", "M13 3a9 9 0 1 0 8.95 10h-2.02A7 7 0 1 1 13 5zm-1 4v6l5 3 .9-1.5-3.9-2.3V7z"),
     ] %}
     <nav>
@@ -52,8 +53,9 @@
       </div>
       <div class="head-meta">{% block headmeta %}<span class="scope">Machines: {{ who.engines | join(", ") if who.engines else "all" }}</span>{% endblock %}</div>
     </header>
+    <div id="offline" class="alert-box crit" role="alert" hidden><span aria-hidden="true">✖</span> The system is not answering. Wait a moment and reload the page; if it stays like this, tell your administrator.</div>
     {% block content %}{% endblock %}
-    <footer>Research prototype on simulated NASA C-MAPSS engines. Remaining life is in operating cycles; thresholds are simulation settings, not maintenance limits.</footer>
+    <footer>Research prototype on simulated NASA C-MAPSS engines. Numbers are estimates and the limits are demonstration settings, not maintenance rules.</footer>
   </main>
 </div>
 </body>

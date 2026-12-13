@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import logging
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 from typing import Any
 
@@ -116,9 +116,18 @@ def replay_events(
         }
 
 
-def run_replay(prod, events: Iterator[dict[str, Any]], rate: float | None = None) -> int:
-    """Send events at `rate` events/s (None = as fast as possible). Returns events sent."""
+def run_replay(
+    prod,
+    events: Iterator[dict[str, Any]],
+    rate: float | None = None,
+    progress: Callable[[int], None] | None = None,
+    every: float = 2.0,
+) -> int:
+    """Send events at `rate` events/s (None = as fast as possible). Returns events sent.
+
+    `progress` is told the count about every `every` seconds while sending."""
     n, t0 = 0, time.perf_counter()
+    reported = t0
     for ev in events:
         while True:
             try:
@@ -128,6 +137,9 @@ def run_replay(prod, events: Iterator[dict[str, Any]], rate: float | None = None
                 prod.poll(0.1)
         prod.poll(0)
         n += 1
+        if progress and time.perf_counter() - reported >= every:
+            reported = time.perf_counter()
+            progress(n)
         if rate:
             ahead = n / rate - (time.perf_counter() - t0)
             if ahead > 0:

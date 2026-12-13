@@ -165,7 +165,14 @@ def test_transformer_retraining_candidate_is_gated(seq_env, monkeypatch):
                 request_id="rq-seq", requested_by="eng1", reason="x", status="queued"
             )
         )
+    seen: list[tuple] = []
+    record = retrain._progress
+    monkeypatch.setattr(retrain, "_progress", lambda *a: (seen.append(a[2:]), record(*a)))
     assert retrain.build_and_gate(state.db, "rq-seq", releases) == "awaiting_approval"
+    # the console's progress bar: read data, learn round by round, test; never backwards
+    assert [s[0] for s in seen][0] == 1 and seen[-1][:2] == (3, 90)
+    assert any(s[0] == 2 and "round 1 of at most" in str(s[2:]) for s in seen)
+    assert [s[1] for s in seen] == sorted(s[1] for s in seen)
     req = retrain.get_request(state.db, "rq-seq")
     gates = {g["check"]: g for g in req["gates"]["gates"]}
     assert gates["Live and offline predictions match"]["passed"]

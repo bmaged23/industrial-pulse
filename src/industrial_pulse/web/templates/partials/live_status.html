@@ -1,25 +1,30 @@
-{% if flash %}<div class="alert-box ok" role="status"><span aria-hidden="true">✔</span> {{ flash }}</div>{% endif %}
+{% if flash %}<div class="alert-box ok" role="status"><span aria-hidden="true">✔</span> {{ flash }} <a href="/ui/">See your engines</a></div>{% endif %}
 {% if error %}<div class="alert-box crit" role="alert"><span aria-hidden="true">✖</span> {{ error }}</div>{% endif %}
 <section class="tiles">
-  {% set names = {"database": "PostgreSQL", "model": "Model release", "broker": "Kafka broker"} %}
+  {% set names = {"broker": "Receiving readings", "database": "Saving them", "model": "Making estimates"} %}
   {% for key in ["broker", "database", "model"] %}{% set v = ready.checks.get(key) %}
   {% set ok = v == "ok" %}
   <div class="tile {{ 'ok' if ok else ('muted' if v is none else 'crit') }}">
     <span class="tile-icon" aria-hidden="true">{{ "✔" if ok else ("–" if v is none else "✖") }}</span>
-    <div><div class="tile-label strong">{{ names[key] }}</div><div class="tile-label">{{ "Healthy" if ok else ("Not configured" if v is none else v) }}</div></div>
+    <div><div class="tile-label strong">{{ names[key] }}</div><div class="tile-label">{{ "Working" if ok else ("Not set up" if v is none else "Problem: tell your administrator") }}</div></div>
   </div>
   {% endfor %}
 </section>
 <section class="card">
-  <div class="card-head"><h2>Recent replays</h2><span class="muted small">Serving release <span class="mono">{{ ready.release_id or "none" }}</span></span></div>
-  <table class="table compact">
-    <thead><tr><th>Replay</th><th>Engines</th><th class="num">Events sent</th><th>Status</th><th>Started</th></tr></thead>
-    <tbody>
-    {% for r in replays %}
-      <tr><td class="mono">{{ r.replay_id }}</td><td>{{ r.config.engines }} × {{ r.config.subset }}</td><td class="num">{{ r.events_sent }}</td>
-        <td>{% if r.status == "done" %}<span class="badge ok"><span aria-hidden="true">✔</span> Done</span>{% elif r.status == "running" %}<span class="badge info"><span class="spinner sm" aria-hidden="true"></span> Running</span>{% else %}<span class="badge crit" title="{{ r.note or '' }}"><span aria-hidden="true">✖</span> Failed</span>{% endif %}</td>
-        <td class="muted small">{{ r.created_at.strftime("%d %b %H:%M") if r.created_at else "" }}</td></tr>
-    {% else %}<tr><td colspan="5" class="muted">No replays yet.</td></tr>{% endfor %}
-    </tbody>
-  </table>
+  <div class="card-head"><h2>What has been played</h2></div>
+  {% for r in replays[:4] %}
+  <div class="flight">
+    {% if r.status == "done" %}<span class="badge ok"><span aria-hidden="true">✔</span> Done</span>{% elif r.status == "running" %}<span class="badge info"><span class="spinner sm" aria-hidden="true"></span> Playing</span>{% else %}<span class="badge crit"><span aria-hidden="true">✖</span> Stopped</span>{% endif %}
+    <span><b>{{ r.config.engines }} engines</b> · {{ r.events_sent }} readings played</span>
+    <span class="muted small">{{ when(r.created_at) }}</span>
+    {% if r.status == "running" and r.config.total %}
+      {% set percent = (100 * r.events_sent / r.config.total) | round | int %}
+      {% set left = (r.config.total - r.events_sent) / r.config.rate if r.config.rate else 0 %}
+      <svg class="progress" viewBox="0 0 100 10" preserveAspectRatio="none" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ percent }}" aria-label="Readings sent"><rect class="track" width="100" height="10"/><rect class="fill" width="{{ percent }}" height="10"/></svg>
+      <span class="small"><b>{{ percent }}%</b> · {{ r.events_sent }} of {{ r.config.total }} readings{% if left > 90 %} · about {{ (left / 60) | round | int }} minutes left{% elif left > 0 %} · less than 2 minutes left{% endif %}</span>
+    {% endif %}
+    {% if r.status == "failed" and r.note %}<span class="crit-text small">{{ r.note }}</span>{% endif %}
+  </div>
+  {% else %}<p class="muted">Nothing yet. Press Play above.</p>{% endfor %}
+  <details class="tech"><summary>Technical details</summary><p class="small muted">Readings go through Kafka to the workers and PostgreSQL. Model release <span class="mono">{{ ready.release_id or "none" }}</span>.</p></details>
 </section>

@@ -18,7 +18,9 @@ import secrets
 import threading
 import time
 import uuid
+from collections.abc import Mapping
 from contextlib import asynccontextmanager
+from datetime import UTC
 from pathlib import Path
 from typing import Any, Literal
 
@@ -26,7 +28,7 @@ from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Qu
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, PlainTextResponse, Response
 from pydantic import BaseModel, Field
-from sqlalchemy import and_, create_engine, func, insert, select, text, update
+from sqlalchemy import and_, create_engine, delete, func, insert, select, text, update
 from sqlalchemy.exc import IntegrityError
 
 from industrial_pulse.api import security as sec
@@ -465,6 +467,31 @@ def metrics(request: Request, token: str | None = None):
     return PlainTextResponse(data.decode(), media_type=CONTENT_TYPE_LATEST)
 
 
+def releases_dir() -> Path:
+    return _settings()["releases"]
+
+
+@app.post("/v1/simulator/reset")
+def reset_simulation(who: sec.Principal = Depends(person)):
+    """Demo control: erase the played history of the engines this engineer is responsible for, so
+    a replay shows them arriving again. Audit records are kept."""
+    with state.db.begin() as c:
+        mine = [k for k in c.execute(select(t.engines.c.engine_key)).scalars() if who.can_see(k)]
+        if mine:
+            predictions = select(t.predictions.c.prediction_id).where(
+                t.predictions.c.engine_key.in_(mine)
+            )
+            c.execute(delete(t.explanations).where(t.explanations.c.prediction_id.in_(predictions)))
+            # queued messages too: their ids repeat when the same readings are played again
+            c.execute(delete(t.outbox).where(t.outbox.c.key.in_(mine)))
+            for table in (t.alerts, t.predictions, t.sensor_readings, t.engines):
+                c.execute(delete(table).where(table.c.engine_key.in_(mine)))
+        sec.audit(c, who.username, "simulator.reset", None, {"engines": len(mine)})
+    for key in mine:
+        state.processor.cache.drop(key)
+    return {"engines": len(mine)}
+
+
 class ReplayRequest(BaseModel):
     subset: Literal["FD001", "FD002", "FD003", "FD004"] = "FD001"
     partition: Literal["test", "train"] = "test"
@@ -475,23 +502,58 @@ class ReplayRequest(BaseModel):
     )
 
 
+# A replay is sent from a background thread of this process, so a restart ends it silently.
+# While sending it leaves a heartbeat; a "running" replay that stopped beating was interrupted.
+REPLAY_SILENT_S = 120.0
+REPLAY_INTERRUPTED = "Stopped: the application restarted while it was sending. Start it again."
+
+
+def _save_replay(replay_id: str, **values: Any) -> None:
+    with state.db.begin() as c:
+        c.execute(
+            update(t.replay_runs).where(t.replay_runs.c.replay_id == replay_id).values(**values)
+        )
+
+
+def _replay_view(row: Mapping[str, Any], now: float) -> dict[str, Any]:
+    item = dict(row)
+    if item["status"] != "running":
+        return item
+    beat = item["config"].get("heartbeat")
+    if beat is None and (created := item["created_at"]) is not None:
+        beat = (created if created.tzinfo else created.replace(tzinfo=UTC)).timestamp()
+    if beat is not None and now - beat > REPLAY_SILENT_S:
+        item.update(status="failed", note=REPLAY_INTERRUPTED)
+    return item
+
+
 def _run_replay(replay_id: str, req: ReplayRequest, kafka: str) -> None:
     from industrial_pulse.data.prepare import load_processed
     from industrial_pulse.streaming.kafka_io import producer, replay_events, run_replay
 
-    status, n, note = "done", 0, None
+    sent = total = 0
+
+    def beat(n: int) -> None:
+        nonlocal sent
+        sent = n
+        try:
+            config = {**req.model_dump(), "heartbeat": time.time(), "total": total}
+            _save_replay(replay_id, events_sent=n, config=config)
+        except Exception:  # progress is only for display; never stop sending for it
+            log.warning("could not record progress of %s", replay_id, exc_info=True)
+
+    status, note = "done", None
     try:
+        beat(0)
         frame = load_processed(data_dir(), [req.subset], req.partition)
+        keys = sorted(frame["engine_key"].unique())[: req.engines]
+        total = int(frame["engine_key"].isin(keys).sum())  # readings this flight will send
+        beat(0)
         events = replay_events(frame, replay_id, engines=req.engines, key_namespace=req.namespace)
-        n = run_replay(producer(kafka), events, rate=req.rate)
+        sent = run_replay(producer(kafka), events, rate=req.rate, progress=beat)
     except Exception as exc:  # recorded for the operator; the API stays up
         status, note = "failed", str(exc)[:500]
-    with state.db.begin() as c:
-        c.execute(
-            update(t.replay_runs)
-            .where(t.replay_runs.c.replay_id == replay_id)
-            .values(status=status, events_sent=n, note=note)
-        )
+    _save_replay(replay_id, status=status, events_sent=sent, note=note)
 
 
 @app.post("/v1/replays", status_code=202)
@@ -526,7 +588,8 @@ def list_replays(limit: int = Query(20, ge=1, le=200)):
             .mappings()
             .all()
         )
-    return {"items": [dict(r) for r in rows]}
+    now = time.time()
+    return {"items": [_replay_view(r, now) for r in rows]}
 
 
 # ---------------------------------------------------------------- M12: engineer UI support

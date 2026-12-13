@@ -1,0 +1,10 @@
+<div class="engine-figure">
+  <h3>Which readings are driving this estimate</h3>
+  {{ map_svg | safe }}
+  <p class="map-key"><span class="key strong"></span>takes off {{ "%.0f" | format(strong) }} flights or more<span class="key some"></span>{{ "%.0f" | format(some) }} to {{ "%.0f" | format(strong) }}<span class="key little"></span>less than {{ "%.0f" | format(some) }}{% if not points %}<span class="key none"></span>not explained yet{% endif %}</p>
+  {% if points %}
+    {% set driving = points | selectattr("level", "ne", "little") | sort(attribute="lowering", reverse=true) | list %}
+    <ul class="map-list">{% for s in driving[:3] %}<li><b>{{ s.number }}. {{ s.name }}</b> takes off {{ "%.0f" | format(s.lowering) }} flights <span class="muted small">{{ s.lines | join(" · ") }}</span></li>{% else %}<li class="muted">No measuring point takes off {{ "%.0f" | format(some) }} flights or more.</li>{% endfor %}</ul>
+  {% endif %}
+  <p class="fine">Point at a number to see its sensors. This shows what moved the model's estimate, not which part is damaged.</p>
+</div>

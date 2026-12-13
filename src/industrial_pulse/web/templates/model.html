@@ -1,35 +1,54 @@
 {% extends "base.html" %}
 {% block title %}Model{% endblock %}
-{% block heading %}Model and retraining{% endblock %}
-{% block sub %}The live model, its validation quality, and retraining that Apache Airflow runs and you approve.{% endblock %}
+{% block heading %}Improve the model{% endblock %}
+{% block sub %}The computer can learn again from engine data. You decide whether the new version is used.{% endblock %}
 {% block content %}
 {% if model.error %}
 <div class="alert-box crit" role="alert"><span aria-hidden="true">✖</span> {{ model.error }}</div>
 {% else %}
 {% set v = model.rul.validation or {} %}
-<section class="kpis">
-  <div class="kpi"><span>Live release</span><b class="mono sm">{{ model.release_id }}</b></div>
-  <div class="kpi"><span>Remaining-life model</span><b class="sm">{% set fam = model.rul.family or "" %}{{ {"transformer": "Transformer", "lstm": "LSTM", "gru": "GRU", "lgbm": "LightGBM", "xgb": "XGBoost"}.get(fam, fam) }}{% if model.rul.n_parameters %} <small class="wrap">{{ "%.0f" | format(model.rul.n_parameters / 1000) }}k parameters · {{ model.rul.window }}-cycle window</small>{% endif %}</b></div>
-  <div class="kpi"><span>Validation error (RMSE)</span><b>{{ "%.1f" | format(v.rmse) if v.rmse is defined else "—" }}<small> cycles</small></b></div>
-  <div class="kpi"><span>Engine groups</span><b class="sm">{{ (model.subsets or []) | join(", ") }}</b></div>
+<ol class="steps">
+  <li><b>1. You ask</b><span>Pick a reason below</span></li>
+  <li><b>2. The computer learns and tests</b><span>A few minutes; nothing changes yet</span></li>
+  <li><b>3. You decide</b><span>Use the new version, or keep the current one</span></li>
+</ol>
+<section class="card">
+  <div class="card-head"><h2>The model you use now</h2></div>
+  <p class="big-line">Its estimates are typically off by about <b>{{ "%.1f" | format(v.rmse) if v.rmse is defined else "—" }} flights</b> (engine group {{ (model.subsets or []) | join(", ") }}).</p>
+  <details class="tech"><summary>Technical details</summary>
+    {% set fam = model.rul.family or "" %}
+    <p class="small muted">Release <span class="mono">{{ model.release_id }}</span> · {{ {"transformer": "Transformer", "lstm": "LSTM", "gru": "GRU", "lgbm": "LightGBM", "xgb": "XGBoost"}.get(fam, fam) }}{% if model.rul.n_parameters %} · {{ "%.0f" | format(model.rul.n_parameters / 1000) }}k parameters · {{ model.rul.window }}-cycle window{% endif %}{% if v.rmse is defined %} · validation RMSE {{ "%.2f" | format(v.rmse) }} cycles{% endif %}</p>
+  </details>
 </section>
 {% endif %}
 <section class="card">
-  <div class="card-head"><h2>Request retraining</h2></div>
-  <p class="muted">Airflow trains a candidate in the background and checks it against the live model. Nothing changes until you approve it.</p>
-  <form class="form-row" hx-post="/ui/model/retrain" hx-target="#retraining" hx-swap="innerHTML">
-    <label class="grow">Reason<input name="reason" required minlength="3" maxlength="1000" placeholder="e.g. warning score drifting on engine 7"></label>
-    <button class="btn primary">Request retraining</button>
+  <div class="card-head"><h2>What does it learn from?</h2></div>
+  <p>From recorded engines of group FD001 that ran <b>until they failed</b>. It is then tested on other engines it has not seen.</p>
+  <p class="muted">Practice flights and live readings are <b>not</b> used for learning: nobody knows an engine's true remaining life until it fails. There is no way to add new engine records from this screen yet, so retraining learns again from the same records.</p>
+</section>
+<section class="card">
+  <div class="card-head"><h2>Why do you want a new version?</h2></div>
+  <form hx-post="/ui/model/retrain" hx-target="#retraining" hx-swap="innerHTML">
+    <div class="chips">
+      {% for text in ["Routine refresh", "The estimates look wrong", "Warnings come too late or too often"] %}
+      <label class="chip"><input type="radio" name="choice" value="{{ text }}"{% if loop.first %} checked{% endif %}><span>{{ text }}</span></label>
+      {% endfor %}
+    </div>
+    <div class="form-row">
+      <label class="grow">Anything to add? (optional)<input name="reason" maxlength="1000" placeholder="Leave empty, or describe what you noticed"></label>
+      <button class="btn primary">Start retraining</button>
+    </div>
   </form>
 </section>
 <div id="retraining">{% include "partials/retraining.html" %}</div>
 {% if not model.error and model.history %}
 <section class="card">
-  <div class="card-head"><h2>Release history</h2></div>
+  <details class="tech"><summary>History of model versions</summary>
   <table class="table compact">
-    <thead><tr><th>When</th><th>Action</th><th>Release</th><th>Details</th></tr></thead>
-    <tbody>{% for h in model.history %}<tr><td class="muted small">{{ h.at[:16] | replace("T", " ") }}</td><td>{{ h.action | capitalize }}</td><td class="mono">{{ h.release_id }}</td><td class="muted small">{% if h.detail.approved_by %}approved by {{ h.detail.approved_by }}{% elif h.detail.reason %}{{ h.detail.reason }}{% endif %}</td></tr>{% endfor %}</tbody>
+    <thead><tr><th>When</th><th>What happened</th><th>Version</th><th>By</th></tr></thead>
+    <tbody>{% for h in model.history %}<tr><td class="muted small">{{ h.at[:16] | replace("T", " ") }}</td><td>{{ {"promote": "Put into use", "load": "First version", "rollback": "Went back"}.get(h.action, h.action | capitalize) }}</td><td class="mono small">…{{ h.release_id[-6:] }}</td><td class="muted small">{{ h.detail.approved_by or h.detail.reason or "" }}</td></tr>{% endfor %}</tbody>
   </table>
+  </details>
 </section>
 {% endif %}
 {% endblock %}

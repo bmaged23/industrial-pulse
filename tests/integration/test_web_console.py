@@ -4,8 +4,10 @@ engine scoping and the alert / retraining actions, on SQLite with a SYNTHETIC re
 import re
 
 import pytest
+from sqlalchemy import select
 
 from industrial_pulse.api import retrain
+from industrial_pulse.storage import schema as t
 from tests.integration.test_engineer_ui_api import PW, _feed, env  # noqa: F401  (fixture)
 
 
@@ -27,7 +29,7 @@ def _sign_in(c, user="eng1", pw=PW):
 
 def test_pages_require_sign_in(web):
     c, *_ = web
-    for path in ["/ui/", "/ui/alerts", "/ui/live", "/ui/model", "/ui/activity"]:
+    for path in ["/ui/", "/ui/alerts", "/ui/live", "/ui/model", "/ui/activity", "/ui/help"]:
         r = c.get(path, follow_redirects=False)
         assert r.status_code == 303 and r.headers["location"] == "/ui/login", path
     frag = c.get("/ui/partials/fleet", headers={"HX-Request": "true"})
@@ -51,7 +53,15 @@ def test_no_inline_script_or_style(web):
     c, _, df, engines, *_ = web
     _feed(c, df, engines[0])
     _sign_in(c)
-    for path in ["/ui/", f"/ui/engines/{engines[0]}", "/ui/alerts", "/ui/model", "/ui/activity"]:
+    for path in [
+        "/ui/",
+        f"/ui/engines/{engines[0]}",
+        "/ui/alerts",
+        "/ui/live",
+        "/ui/model",
+        "/ui/activity",
+        "/ui/help",
+    ]:
         html = c.get(path).text
         assert not re.search(r"<script(?![^>]*\bsrc=)", html), path  # only external scripts
         assert " style=" not in html and "<style" not in html, path  # CSP style-src 'self'
@@ -81,7 +91,7 @@ def test_ack_needs_csrf_and_is_audited(web):
     ok = c.post(f"/ui/alerts/{alert_id}/ack", data={"note": "inspection booked"}, headers=hx)
     assert ok.status_code == 200 and "Alert acknowledged" in ok.text
     activity = c.get("/ui/activity").text
-    assert "Acknowledged alert" in activity and "inspection booked" in activity
+    assert "You marked an alert as done" in activity and "inspection booked" in activity
 
 
 def test_retraining_flow_in_the_console(web, monkeypatch):
@@ -152,3 +162,21 @@ def test_reconcile_leaves_rows_alone_when_airflow_is_down(web, monkeypatch):
     monkeypatch.setattr(retrain, "_last_reconcile", 0.0)
     assert retrain.reconcile(state.db) == 0
     assert "Queued in Airflow" in c.get("/ui/partials/retraining").text
+
+
+def test_start_fresh_erases_only_my_engines_and_needs_the_tick(web):
+    c, state, df, engines, _, _ = web
+    for key in engines[:2]:
+        _feed(c, df, key)
+    _, hx = _sign_in(c)
+    no = c.post("/ui/live/reset", data={}, headers=hx)
+    assert "Tick the box first" in no.text and engines[0] in c.get("/ui/").text
+    ok = c.post("/ui/live/reset", data={"sure": "yes"}, headers=hx)
+    assert ok.status_code == 200 and "Started fresh" in ok.text
+    assert f"/ui/engines/{engines[0]}" not in c.get("/ui/").text  # no card any more
+    with state.db.connect() as conn:  # the other engineer's engine is untouched
+        left = set(conn.execute(select(t.engines.c.engine_key)).scalars())
+    assert left == {engines[1]}
+    assert "You erased the played history" in c.get("/ui/activity").text
+    _feed(c, df, engines[0])  # playing the same readings again must work
+    assert f"/ui/engines/{engines[0]}" in c.get("/ui/").text

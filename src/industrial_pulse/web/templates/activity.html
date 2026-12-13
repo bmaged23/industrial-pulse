@@ -1,20 +1,19 @@
 {% extends "base.html" %}
 {% block title %}My activity{% endblock %}
 {% block heading %}My activity{% endblock %}
-{% block sub %}Audit log of your actions in this console{% if who.role == "admin" %} (administrators see everyone's){% endif %}.{% endblock %}
+{% block sub %}Everything you did here, newest first. It is recorded so that others can see who decided what{% if who.role == "admin" %} (administrators see everyone){% endif %}.{% endblock %}
 {% block content %}
-{% set names = {"login": "Signed in", "logout": "Signed out", "login.failed": "Failed sign-in", "alert.ack": "Acknowledged alert", "replay.start": "Started replay", "retrain.request": "Requested retraining", "retrain.approve": "Approved new model", "retrain.reject": "Rejected candidate", "user.create": "Account created", "user.password_reset": "Password reset"} %}
+{% set names = {"login": "You signed in", "logout": "You signed out", "login.failed": "A sign-in failed (wrong password)", "alert.ack": "You marked an alert as done", "replay.start": "You played recorded flights", "simulator.reset": "You erased the played history (Start fresh)", "retrain.request": "You asked for a new model version", "retrain.approve": "You put the new model version into use", "retrain.reject": "You kept the current model", "user.create": "An account was created", "user.password_reset": "A password was changed"} %}
 <section class="card">
   <table class="table">
-    <thead><tr><th>When</th>{% if who.role == "admin" %}<th>User</th>{% endif %}<th>Action</th><th>Target</th><th>Details</th></tr></thead>
+    <thead><tr><th>When</th>{% if who.role == "admin" %}<th>Who</th>{% endif %}<th>What happened</th><th>Your note</th></tr></thead>
     <tbody>
     {% for a in items %}
-      <tr><td class="muted small">{{ a.created_at.strftime("%d %b %Y %H:%M:%S") if a.created_at else "" }}</td>
+      <tr><td class="muted small">{{ when(a.created_at) }}</td>
         {% if who.role == "admin" %}<td>{{ a.username }}</td>{% endif %}
         <td>{{ names.get(a.action, a.action) }}</td>
-        <td class="mono small">{{ a.target or "" }}</td>
-        <td class="muted small">{% if a.detail %}{% if a.detail.note %}“{{ a.detail.note }}”{% elif a.detail.reason %}{{ a.detail.reason }}{% endif %}{% endif %}</td></tr>
-    {% else %}<tr><td colspan="5" class="muted">No activity yet.</td></tr>{% endfor %}
+        <td class="muted">{% if a.detail %}{% if a.detail.note %}“{{ a.detail.note }}”{% elif a.detail.reason %}{{ a.detail.reason }}{% endif %}{% endif %}</td></tr>
+    {% else %}<tr><td colspan="4" class="muted">Nothing yet.</td></tr>{% endfor %}
     </tbody>
   </table>
 </section>

@@ -1,34 +1,41 @@
+{% from "partials/names.html" import engine_name %}
+{% set WORDS = {"critical": ("🚨", "Needs attention now"), "warning": ("👀", "Keep an eye on it"), "normal": ("✅", "Healthy")} %}
 <section class="tiles">
-  {% for key in ["critical", "warning", "normal"] %}{% set cls, icon, label = LEVELS[key] %}
+  {% for key in ["critical", "warning", "normal"] %}{% set cls = LEVELS[key][0] %}
   <div class="tile {{ cls }}">
-    <span class="tile-icon" aria-hidden="true">{{ icon }}</span>
-    <div><div class="tile-num">{{ counts[key] }}</div><div class="tile-label">{{ label }}</div></div>
+    <span class="tile-face" aria-hidden="true">{{ WORDS[key][0] }}</span>
+    <div><div class="tile-num">{{ counts[key] }}</div><div class="tile-label">{{ WORDS[key][1] }}</div></div>
   </div>
   {% endfor %}
 </section>
-<section class="card">
-  <div class="card-head"><h2>Engines</h2><span class="live-dot" title="Refreshes every 5 seconds">Live</span></div>
-  {% if items %}
-  <table class="table">
-    <thead><tr><th>Engine</th><th>Status</th><th class="num">Remaining life</th><th class="num">Warning score</th><th class="num">Last cycle</th><th></th></tr></thead>
-    <tbody>
-    {% for e in items %}{% set cls, icon, label = LEVELS.get(e.level, LEVELS["normal"]) %}
-      <tr>
-        <td><a class="mono" href="/ui/engines/{{ e.engine_key }}">{{ e.engine_key }}</a></td>
-        <td><span class="badge {{ cls }}"><span aria-hidden="true">{{ icon }}</span> {{ label }}</span></td>
-        <td class="num">{% if e.rul_pred is not none %}<b>{{ "%.0f" | format(e.rul_pred) }}</b> <span class="muted">cycles</span>{% else %}<span class="muted">warming up</span>{% endif %}</td>
-        <td class="num">{% if e.anomaly_score is not none %}{{ "%.2f" | format(e.anomaly_score) }}{% else %}<span class="muted">—</span>{% endif %}</td>
-        <td class="num">{{ e.last_cycle }}</td>
-        <td class="num"><a class="link-arrow" href="/ui/engines/{{ e.engine_key }}" aria-label="Open {{ e.engine_key }}">Details →</a></td>
-      </tr>
-    {% endfor %}
-    </tbody>
-  </table>
+{% if items %}
+  {% set first = items[0] %}
+  {% if first.level == "critical" %}
+  <div class="next-step crit"><span><b>Start here:</b> {{ engine_name(first.engine_key) }} needs attention first.</span><a class="btn primary" href="/ui/engines/{{ first.engine_key }}">Open it</a></div>
+  {% elif first.level == "warning" %}
+  <div class="next-step warn"><span><b>Nothing urgent.</b> Plan a check for {{ engine_name(first.engine_key) }} soon.</span><a class="btn" href="/ui/engines/{{ first.engine_key }}">Open it</a></div>
   {% else %}
+  <div class="next-step ok"><span><b>All your engines look healthy.</b> Nothing to do right now.</span></div>
+  {% endif %}
+  <section class="engine-cards">
+  {% for e in items %}{% set level = e.level if e.level in WORDS else "normal" %}{% set cls = LEVELS[level][0] %}
+    <a class="engine-card {{ cls }}" href="/ui/engines/{{ e.engine_key }}" aria-label="Open {{ e.engine_key }}">
+      <header><span class="face" aria-hidden="true">{{ WORDS[level][0] }}</span><div><b>{{ engine_name(e.engine_key) }}</b><span class="muted small mono">{{ e.engine_key }}</span></div></header>
+      {% if e.rul_pred is not none %}
+      <p class="left"><b>{{ "%.0f" | format(e.rul_pred) }}</b> flights left</p>
+      {% if e.likely %}<p class="muted small range">{{ e.likely.text }}</p>{% endif %}
+      <svg class="lifebar" viewBox="0 0 125 8" preserveAspectRatio="none" aria-hidden="true"><rect class="track" width="125" height="8"/><rect class="fill" width="{{ [[e.rul_pred, 3] | max, 125] | min | round(1) }}" height="8"/></svg>
+      {% else %}<p class="left muted">Still collecting readings</p>{% endif %}
+      <footer><span>{{ WORDS[level][1] }}</span><span class="link-arrow">Details →</span></footer>
+    </a>
+  {% endfor %}
+  </section>
+{% else %}
+<section class="card">
   <div class="empty">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
     <p><b>No data from your engines yet.</b></p>
-    <p class="muted">Start a replay on <a href="/ui/live">Live data</a> to stream sensor readings through Kafka.</p>
+    <p class="muted">Go to the <a href="/ui/live">Simulator</a> and press Play to send recorded engine readings in.</p>
   </div>
-  {% endif %}
 </section>
+{% endif %}

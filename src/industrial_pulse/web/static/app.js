@@ -27,7 +27,7 @@
       if (readout) {
         readout.hidden = false;
         readout.textContent = "";
-        var b = document.createElement("b"); b.textContent = "Cycle " + best[0];
+        var b = document.createElement("b"); b.textContent = "Flight " + best[0];
         readout.appendChild(b);
         readout.appendChild(document.createTextNode(" · " + label + ": " + fmt(best[1]) + unit));
         readout.style.left = (px * r.width / vb.width) + "px";
@@ -38,7 +38,22 @@
     hit.addEventListener("mousemove", move);
     hit.addEventListener("mouseleave", leave);
   }
-  function init(root) { (root || document).querySelectorAll('svg[data-chart="line"]').forEach(bind); }
+  function localTimes(root) {
+    root.querySelectorAll("time[data-local]").forEach(function (el) {
+      var d = new Date(el.getAttribute("datetime"));
+      if (!isNaN(d)) el.textContent = d.toLocaleString([], { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+    });
+  }
+  function init(root) {
+    root = root || document;
+    root.querySelectorAll('svg[data-chart="line"]').forEach(bind);
+    localTimes(root);
+  }
+  // Without this a failed request is silent: a button just seems to do nothing.
+  function offline(show) { var box = document.getElementById("offline"); if (box) box.hidden = !show; }
+  document.addEventListener("htmx:responseError", function () { offline(true); });
+  document.addEventListener("htmx:sendError", function () { offline(true); });
+  document.addEventListener("htmx:afterRequest", function (e) { if (e.detail.successful) offline(false); });
   document.addEventListener("DOMContentLoaded", function () { init(document); });
-  document.addEventListener("htmx:afterSwap", function (e) { init(e.target); });
+  document.addEventListener("htmx:afterSettle", function () { init(document); });
 })();

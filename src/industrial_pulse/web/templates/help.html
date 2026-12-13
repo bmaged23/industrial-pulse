@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Help{% endblock %}
+{% block heading %}How to use this{% endblock %}
+{% block sub %}No computer knowledge needed. Five minutes of reading.{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>Your daily routine</h2>
+  <ol class="help-steps">
+    <li><b>Open <a href="/ui/">Overview</a>.</b> Red engines are the urgent ones and come first.</li>
+    <li><b>Click a red engine.</b> Read how many flights it has left and which readings are pushing that number down.</li>
+    <li><b>Go and check the engine</b> the way your procedures say.</li>
+    <li><b>Open <a href="/ui/alerts">Alerts</a></b>, click what you did and press Mark as done.</li>
+  </ol>
+</section>
+<section class="card">
+  <h2>What the words mean</h2>
+  <dl class="words">
+    <dt>Flights left</dt><dd>The computer's estimate of how many more flights before the engine fails. It is an estimate: the current model is typically off by about 20 flights.</dd>
+    <dt>Likely between … and …</dt><dd>How far off the computer was on finished engines when it said a similar number. Most of the time the truth is inside, but not always. Plan around the lower number.</dd>
+    <dt>🚨 Needs attention now</dt><dd>About 20 flights or fewer are left, or the near-failure alarm is ringing.</dd>
+    <dt>👀 Keep an eye on it</dt><dd>About 50 flights or fewer are left.</dd>
+    <dt>✅ Healthy</dt><dd>Nothing to do.</dd>
+    <dt>Near-failure alarm</dt><dd>A second, separate check. It only reacts when an engine is very close to failing (about 30 flights).</dd>
+    <dt>Sensor (s1 to s21)</dt><dd>One measurement on the engine, such as a temperature, a pressure or a speed.</dd>
+    <dt>Alert</dt><dd>A message that an engine changed, waiting for you to say what you did.</dd>
+    <dt>New model version</dt><dd>The computer learning again. Nothing changes until you press Approve.</dd>
+    <dt>Simulator</dt><dd>Plays recorded engine readings for demonstrations. You do not need it in daily work.</dd>
+  </dl>
+</section>
+<section class="card">
+  <h2>If something looks wrong</h2>
+  <dl class="words">
+    <dt>A page does not respond</dt><dd>Reload it (F5). If it still does not work, tell your administrator.</dd>
+    <dt>The estimate does not match what you see on the engine</dt><dd>Trust your inspection. Write it in the alert note so it is recorded.</dd>
+  </dl>
+  <p class="fine">This is a research prototype working on simulated engines. Do not use it to decide real maintenance.</p>
+</section>
+{% endblock %}

@@ -103,7 +103,7 @@ def line_chart(
         f'<line x1="{m["l"]}" x2="{m["l"] + pw}" y1="{m["t"] + ph}" y2="{m["t"] + ph}" '
         f'stroke="{AXIS}" stroke-width="1"/>'
         f'<text x="{m["l"] + pw / 2}" y="{height - 4}" text-anchor="middle" font-size="11" '
-        f'fill="{INK_2}">Operating cycle</text>'
+        f'fill="{INK_2}">Flight number</text>'
         f'<text x="14" y="{m["t"] + ph / 2}" text-anchor="middle" font-size="11" fill="{INK_2}" '
         f'transform="rotate(-90 14 {m["t"] + ph / 2})">{escape(y_label)}</text>'
     )
@@ -131,7 +131,7 @@ def line_chart(
     lx, ly = pts[-1]
     parts.append(
         f'<circle cx="{sx(lx):.1f}" cy="{sy(ly):.1f}" r="4.5" fill="{color}" stroke="#fff" '
-        f'stroke-width="2"><title>cycle {_fmt(lx)}: {_fmt(ly)}{escape(unit)}</title></circle>'
+        f'stroke-width="2"><title>flight {_fmt(lx)}: {_fmt(ly)}{escape(unit)}</title></circle>'
         f'<text x="{sx(lx) - 8:.1f}" y="{sy(ly) - 10:.1f}" text-anchor="end" font-size="12" '
         f'font-weight="600" fill="{INK}" stroke="#fff" stroke-width="4" paint-order="stroke">'
         f"{_fmt(ly)}{escape(unit)}</text>"

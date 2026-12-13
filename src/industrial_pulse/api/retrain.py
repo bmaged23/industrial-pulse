@@ -135,6 +135,15 @@ def compare(
     }
 
 
+def _progress(db: Engine, request_id: str, step: int, percent: float, detail: str = "") -> None:
+    """What the console's progress bar shows. Kept in `gates` until the results replace it."""
+    try:
+        value = {"step": step, "percent": round(percent), "detail": detail}
+        _set(db, request_id, gates={"progress": value})
+    except Exception:  # only for display; never fail a training run for it
+        log.warning("could not record progress of %s", request_id, exc_info=True)
+
+
 def build_and_gate(db: Engine, request_id: str, releases_dir: Path) -> str:
     """Airflow task: train a candidate and gate it. Returns the final status; an error is
     recorded on the request row and re-raised so Airflow marks the task failed."""
@@ -152,11 +161,18 @@ def build_and_gate(db: Engine, request_id: str, releases_dir: Path) -> str:
         if champion_id is None:
             raise RuntimeError("no active release to compare against")
         _set(db, request_id, status="training", champion_release=champion_id)
+        _progress(db, request_id, 1, 5)
         cfg = load_config(release_config_path())
         root = data_dir()
         split = load_split(root / cfg["split_file"])
         frames = split_frames(load_processed(root, cfg["subsets"], "train"), split)
         seed = int(cfg.get("seed", 42)) + 1 + int(time.time()) % 1000
+        _progress(db, request_id, 2, 10)
+
+        def learning(done: int, most: int) -> None:
+            detail = f"round {done} of at most {most}"
+            _progress(db, request_id, 2, 10 + 75 * done / most, detail)
+
         t0 = time.perf_counter()
         cand_dir = build_release_from_frames(
             {**cfg, "seed": seed},
@@ -166,7 +182,9 @@ def build_and_gate(db: Engine, request_id: str, releases_dir: Path) -> str:
             release_id=new_run_id("release"),
             extra_fields={"retrain_request": request_id},
             activate=False,
+            progress=learning,
         )
+        _progress(db, request_id, 3, 90)
         train_s = time.perf_counter() - t0
         champ = ModelBundle.load(releases_dir / champion_id)
         cand = ModelBundle.load(cand_dir)
