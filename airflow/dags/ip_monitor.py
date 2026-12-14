@@ -4,6 +4,9 @@ Drift triggers an investigation, never a promotion: a retraining run is requeste
 enough newly labelled complete engines exist, the cooldown elapsed and no run holds the lock;
 otherwise the trigger stays pending and monitoring continues. The retraining itself is a
 separate DAG (`ip_retraining`).
+
+The check runs in the application's own environment (`IP_PYTHON`); only the yes/no decision and
+the trigger run in Airflow's interpreter.
 """
 
 from __future__ import annotations
@@ -12,12 +15,10 @@ import os
 from datetime import datetime
 
 from industrial_pulse.mlops.airflow_support import (
-    BASE_DIR,
-    DATA_DIR,
     DEFAULT_ARGS,
+    IP_PYTHON,
     TriggerDagRunOperator,
     dag,
-    load_cfg,
     notify_failure,
     task,
 )
@@ -36,11 +37,12 @@ SCHEDULE = os.environ.get("IP_MONITOR_SCHEDULE") or None  # e.g. "*/10 * * * *" 
     tags=["industrial-pulse", "monitoring"],
 )
 def ip_monitor():
-    @task
+    @task.external_python(python=IP_PYTHON, expect_airflow=False)
     def check_next_batch() -> dict:
-        from industrial_pulse.mlops.service import monitor_step
+        # Runs in IP_PYTHON: self-contained, imports happen here.
+        from industrial_pulse.mlops.dag_steps import monitor
 
-        return monitor_step(load_cfg(), DATA_DIR, BASE_DIR)
+        return monitor()
 
     @task.short_circuit
     def retrain_requested(decision: dict) -> bool:

@@ -8,6 +8,10 @@ Safety properties: one concurrent run (max_active_runs=1 plus a file lock releas
 failure), idempotent run id (hash of champion + training pool), resumable steps (a retry skips
 steps that already wrote their output), retries and timeouts from DEFAULT_ARGS, failure alerts.
 Training never runs inside an HTTP request handler.
+
+Every step runs in the application's own environment (`IP_PYTHON`), never in Airflow's
+interpreter. Those tasks see only their arguments, so each one is handed its step name and the
+run id from the step before.
 """
 
 from __future__ import annotations
@@ -15,22 +19,14 @@ from __future__ import annotations
 from datetime import datetime
 
 from industrial_pulse.mlops.airflow_support import (
-    BASE_DIR,
-    DATA_DIR,
     DEFAULT_ARGS,
+    IP_PYTHON,
     dag,
-    load_cfg,
     notify_failure,
     task,
 )
 
 STEPS = ["validate", "version_data", "train", "gate", "register", "promote"]
-
-
-def _step(step: str, run_id: str | None = None, reason: str = "manual") -> dict:
-    from industrial_pulse.mlops.service import run_step
-
-    return run_step(load_cfg(), DATA_DIR, BASE_DIR, step, run_id, reason)
 
 
 @dag(
@@ -45,34 +41,55 @@ def _step(step: str, run_id: str | None = None, reason: str = "manual") -> dict:
     tags=["industrial-pulse", "retraining"],
 )
 def ip_retraining():
-    @task(on_failure_callback=notify_failure)
+    @task.external_python(
+        python=IP_PYTHON, expect_airflow=False, on_failure_callback=notify_failure
+    )
     def acquire_lock() -> str:
-        return _step("acquire_lock")["run_id"]
+        # Runs in IP_PYTHON: self-contained, imports happen here.
+        from industrial_pulse.mlops.dag_steps import step
 
-    @task(on_failure_callback=notify_failure)
-    def snapshot(run_id: str, **context) -> str:
-        reason = context["params"].get("reason", "manual")
-        return _step("snapshot", run_id, reason)["run_id"]
+        return step("acquire_lock")["run_id"]
 
-    def make(step: str):
-        @task(task_id=step, on_failure_callback=notify_failure)
-        def run(run_id: str) -> str:
-            return _step(step, run_id)["run_id"]
+    @task.external_python(
+        python=IP_PYTHON, expect_airflow=False, on_failure_callback=notify_failure
+    )
+    def snapshot(run_id: str, reason: str) -> str:
+        from industrial_pulse.mlops.dag_steps import step
+
+        return step("snapshot", run_id, reason or "manual")["run_id"]
+
+    def make(name: str):
+        @task.external_python(
+            task_id=name,
+            python=IP_PYTHON,
+            expect_airflow=False,
+            on_failure_callback=notify_failure,
+        )
+        def run(run_id: str, step_name: str) -> str:
+            from industrial_pulse.mlops.dag_steps import step
+
+            return step(step_name, run_id)["run_id"]
 
         return run
 
-    @task(on_failure_callback=notify_failure)
+    @task.external_python(
+        python=IP_PYTHON, expect_airflow=False, on_failure_callback=notify_failure
+    )
     def report(run_id: str) -> dict:
-        return _step("report", run_id)
+        from industrial_pulse.mlops.dag_steps import step
 
-    @task(trigger_rule="all_done")
+        return step("report", run_id)
+
+    @task.external_python(python=IP_PYTHON, expect_airflow=False, trigger_rule="all_done")
     def release_lock(run_id: str | None = None) -> None:
-        _step("release_lock", run_id)
+        from industrial_pulse.mlops.dag_steps import step
+
+        step("release_lock", run_id)
 
     rid = acquire_lock()
-    current = snapshot(rid)
+    current = snapshot(rid, "{{ params.reason }}")
     for name in STEPS:
-        current = make(name)(current)
+        current = make(name)(current, name)
     done = report(current)
     done >> release_lock(rid)
 

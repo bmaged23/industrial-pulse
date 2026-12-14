@@ -4,8 +4,10 @@ Only the Airflow image imports this module (it needs `airflow`); nothing else in
 It lives in the installed package, so DAG files never depend on `sys.path` holding the DAGs folder.
 
 Airflow 3 exposes the authoring API in `airflow.sdk`; Airflow 2.x in `airflow.decorators`.
-Heavy imports (pandas, LightGBM, the industrial_pulse package) happen inside task callables so
-the scheduler's DAG parsing stays fast.
+Model code never runs in Airflow's own interpreter, which has different library versions and no
+LightGBM or PyTorch: every task that needs it is a `@task.external_python(python=IP_PYTHON)` task
+running in the application's environment (see `industrial_pulse.mlops.dag_steps`), and its imports
+happen inside the task, so the scheduler's DAG parsing stays fast.
 """
 
 from __future__ import annotations
@@ -13,7 +15,6 @@ from __future__ import annotations
 import logging
 import os
 from datetime import timedelta
-from pathlib import Path
 
 try:  # Airflow 3
     from airflow.sdk import dag, task
@@ -26,22 +27,18 @@ except ImportError:  # pragma: no cover - Airflow 2.x
     from airflow.operators.trigger_dagrun import TriggerDagRunOperator
 
 __all__ = [
-    "BASE_DIR",
-    "CONFIG",
-    "DATA_DIR",
     "DEFAULT_ARGS",
+    "IP_PYTHON",
     "TriggerDagRunOperator",
     "dag",
-    "load_cfg",
     "notify_failure",
     "task",
 ]
 
 log = logging.getLogger(__name__)
 
-CONFIG = Path(os.environ.get("IP_MLOPS_CONFIG", "/app/configs/mlops/policies.yaml"))
-BASE_DIR = Path(os.environ.get("IP_MLOPS_DIR", "/data/mlops"))
-DATA_DIR = Path(os.environ.get("INDUSTRIAL_PULSE_DATA", "/app/data"))
+# The application's own interpreter (infra/airflow/Dockerfile installs it from uv.lock).
+IP_PYTHON = os.environ.get("IP_PYTHON", "/opt/ip-venv/bin/python")
 
 DEFAULT_ARGS = {
     "owner": "industrial-pulse",
@@ -61,9 +58,3 @@ def notify_failure(context: dict) -> None:
         getattr(ti, "dag_id", "?"),
         getattr(ti, "try_number", "?"),
     )
-
-
-def load_cfg() -> dict:
-    from industrial_pulse.config import load_config
-
-    return load_config(CONFIG)

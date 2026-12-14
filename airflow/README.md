@@ -3,8 +3,9 @@
 [Back to the main README](../README.md)
 
 The DAGs in [`dags/`](dags/) run in the `industrial-pulse-airflow` image ([Dockerfile](../infra/airflow/Dockerfile)).
-Their tasks run in the application's own environment, `/opt/ip-venv`, installed from `uv.lock` with exactly the
-same library versions as the app image. It is separate because Airflow 3.0 needs older versions of SQLAlchemy,
+Every task that runs project code runs in the application's own environment, `/opt/ip-venv`, installed from
+`uv.lock` with exactly the same library versions as the app image; only the small yes/no decisions and the
+triggers run in Airflow's own Python. It is separate because Airflow 3.0 needs older versions of SQLAlchemy,
 pandas and pyarrow than the application does.
 
 | DAG | Started by | What it does |
@@ -17,6 +18,10 @@ pandas and pyarrow than the application does.
 
 The two engineer DAGs are in [`ip_engineer_retraining.py`](dags/ip_engineer_retraining.py); the others have a file
 each. Their state lives in the application database, so the console shows progress without talking to Airflow.
+
+`ip_monitor`, `ip_periodic` and `ip_retraining` drive the retraining-strategy scenario. They stay paused until you
+switch them on, and need that scenario created once first with `industrial-pulse mlops init`; without it, their
+first task stops with that instruction.
 
 - How the console uses them: [engineer console guide](../docs/guides/engineer-console.md)
 - How the retraining strategies compare: [retraining evaluation](../docs/evaluation/retraining.md)

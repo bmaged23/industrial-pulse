@@ -3,8 +3,9 @@
 #   docker build -f infra/airflow/Dockerfile .
 # Airflow 3.0.6 pins SQLAlchemy 1.4 / pandas 2.1 / pyarrow 18, while the application needs
 # SQLAlchemy 2 / pandas >= 2.2 / pyarrow 23. So the application gets its OWN virtualenv
-# (/opt/ip-venv) and the engineer DAG tasks run there via @task.external_python; Airflow's own
-# interpreter only gets the package without dependencies, for the small DAG helper module.
+# (/opt/ip-venv) and every DAG task that runs project code runs there via @task.external_python;
+# Airflow's own interpreter only gets the package without dependencies, for the small DAG helper
+# module (tests/unit/test_airflow_dags.py checks that the DAG files keep it that way).
 # The application virtualenv is installed from uv.lock, exactly like the app image: a model trained
 # here is loaded by the app, so both must use the same library versions (checked at release by
 # scripts/ci/check_image_libs.py). CPU-only PyTorch comes from the index set in pyproject.toml.

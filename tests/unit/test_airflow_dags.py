@@ -1,12 +1,62 @@
 """Static checks for the Airflow DAG files (run without Airflow installed)."""
 
 import ast
+import builtins
 import pathlib
 
 import pytest
 
 DAGS = pathlib.Path(__file__).resolve().parents[2] / "airflow" / "dags"
 FILES = sorted(p for p in DAGS.glob("*.py") if not p.name.startswith("_"))
+HELPERS = "industrial_pulse.mlops.airflow_support"  # the only module Airflow's own Python imports
+
+
+def _runs_in_app_env(fn: ast.FunctionDef) -> bool:
+    """Is `fn` a @task.external_python task (it runs in IP_PYTHON, the application's own env)?"""
+    for d in fn.decorator_list:
+        target = d.func if isinstance(d, ast.Call) else d
+        if isinstance(target, ast.Attribute) and target.attr == "external_python":
+            return True
+    return False
+
+
+def _imports_with_owner(tree: ast.AST) -> list[tuple[str, ast.FunctionDef | None]]:
+    """(imported module, innermost function around the import, or None) for every import."""
+    found: list[tuple[str, ast.FunctionDef | None]] = []
+
+    def visit(node: ast.AST, owner: ast.FunctionDef | None) -> None:
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, ast.FunctionDef):
+                visit(child, child)
+                continue
+            if isinstance(child, ast.ImportFrom):
+                found.append((child.module or "", owner))
+            elif isinstance(child, ast.Import):
+                found.extend((a.name, owner) for a in child.names)
+            visit(child, owner)
+
+    visit(tree, None)
+    return found
+
+
+def _outside_names(fn: ast.FunctionDef) -> set[str]:
+    """Names the body of `fn` reads without receiving, assigning or importing them itself."""
+    a = fn.args
+    bound = {x.arg for x in a.posonlyargs + a.args + a.kwonlyargs}
+    bound |= {x.arg for x in (a.vararg, a.kwarg) if x}
+    read: set[str] = set()
+    for node in (n for stmt in fn.body for n in ast.walk(stmt)):
+        if isinstance(node, ast.Name):
+            (read if isinstance(node.ctx, ast.Load) else bound).add(node.id)
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            bound |= {(x.asname or x.name).split(".")[0] for x in node.names}
+        elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):
+            bound.add(node.name)
+        elif isinstance(node, ast.arg):
+            bound.add(node.arg)
+        elif isinstance(node, ast.ExceptHandler) and node.name:
+            bound.add(node.name)
+    return read - bound - set(dir(builtins))
 
 
 def test_expected_dag_files_exist():
@@ -35,6 +85,50 @@ def test_heavy_packages_are_imported_inside_tasks_only(path):
         for a in (n.names if isinstance(n, ast.Import) else [None])
     }
     assert not top_level & {"pandas", "lightgbm", "sklearn", "numpy", "mlflow"}
+
+
+@pytest.mark.parametrize("path", FILES, ids=lambda p: p.stem)
+def test_model_code_runs_only_in_the_application_environment(path):
+    # Airflow's own Python has other library versions and no LightGBM or PyTorch, so a DAG file
+    # imports the package only for the Airflow helpers; anything else is imported inside a
+    # @task.external_python task, which runs in the application's environment (IP_PYTHON).
+    for module, owner in _imports_with_owner(ast.parse(path.read_text())):
+        if module.startswith("industrial_pulse") and module != HELPERS:
+            assert owner is not None and _runs_in_app_env(owner), (
+                f"{path.name}: {module} is imported outside a @task.external_python task"
+            )
+
+
+@pytest.mark.parametrize("path", FILES, ids=lambda p: p.stem)
+def test_tasks_in_the_application_environment_are_self_contained(path):
+    # Such a task runs in another interpreter that receives only its arguments. A name taken from
+    # the DAG file (a constant, a loop variable) still lets the DAG load and fails only when the
+    # task runs, so it is caught here.
+    tasks = [
+        fn
+        for fn in ast.walk(ast.parse(path.read_text()))
+        if isinstance(fn, ast.FunctionDef) and _runs_in_app_env(fn)
+    ]
+    assert tasks, f"{path.name} has no @task.external_python task"
+    for fn in tasks:
+        assert not _outside_names(fn), f"{path.name}: {fn.name} uses {_outside_names(fn)}"
+
+
+def test_the_checks_catch_the_old_mistakes():
+    old = ast.parse(
+        "def dag():\n"
+        "    @task\n"
+        "    def check():\n"
+        "        from industrial_pulse.mlops.service import periodic_check\n"
+        "    def make(step):\n"
+        "        @task.external_python(python=IP_PYTHON)\n"
+        "        def run(run_id):\n"
+        "            return go(step, run_id)\n"
+    )
+    owners = [owner for module, owner in _imports_with_owner(old) if module.endswith("service")]
+    assert owners and not _runs_in_app_env(owners[0])
+    run = next(n for n in ast.walk(old) if isinstance(n, ast.FunctionDef) and n.name == "run")
+    assert _outside_names(run) == {"go", "step"}
 
 
 def test_dagbag_loads_when_airflow_is_installed(monkeypatch):

@@ -119,12 +119,22 @@ jobs:
           docker run --rm --entrypoint bash "$IMAGE" -c '
           set -e
           python - <<PY
+          import subprocess
           from airflow.models.dagbag import DagBag
+          from airflow.providers.standard.operators.python import ExternalPythonOperator
           bag = DagBag("/opt/airflow/dags", include_examples=False)
           assert not bag.import_errors, bag.import_errors
           print("DAGs:", sorted(bag.dag_ids))
+          # Airflow turns each @task.external_python task into a script for IP_PYTHON. Define the
+          # function there from the source Airflow writes: a decorator left in would fail here.
+          tasks = [(d.dag_id, t) for d in bag.dags.values() for t in d.tasks if isinstance(t, ExternalPythonOperator)]
+          for dag_id, t in tasks:
+              code = t.get_python_source() + "\nassert callable(" + t.python_callable.__name__ + ")\n"
+              subprocess.run([t.python, "-c", code], check=True)
+          print("Tasks run by IP_PYTHON:", sorted(d + "." + t.task_id for d, t in tasks))
+          assert len(tasks) == 14, len(tasks)
           PY
-          "$IP_PYTHON" -c "import industrial_pulse.api.retrain, industrial_pulse.registry.release, torch, sklearn, lightgbm"
+          "$IP_PYTHON" -c "import industrial_pulse.api.retrain, industrial_pulse.mlops.dag_steps, industrial_pulse.mlops.service, industrial_pulse.registry.release, torch, sklearn, lightgbm"
           '
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:

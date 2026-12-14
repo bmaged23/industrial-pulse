@@ -1,5 +1,8 @@
 """Airflow DAG `ip_periodic`: periodic strategy (B). A schedule fires, the same eligibility rules
-apply, then the same retraining DAG runs. No special training code path exists for B."""
+apply, then the same retraining DAG runs. No special training code path exists for B.
+
+The eligibility check runs in the application's own environment (`IP_PYTHON`); only the yes/no
+decision and the trigger run in Airflow's interpreter."""
 
 from __future__ import annotations
 
@@ -7,11 +10,10 @@ import os
 from datetime import datetime
 
 from industrial_pulse.mlops.airflow_support import (
-    BASE_DIR,
     DEFAULT_ARGS,
+    IP_PYTHON,
     TriggerDagRunOperator,
     dag,
-    load_cfg,
     task,
 )
 
@@ -28,11 +30,16 @@ SCHEDULE = os.environ.get("IP_PERIODIC_SCHEDULE", "@weekly") or None
     tags=["industrial-pulse", "retraining", "periodic"],
 )
 def ip_periodic():
-    @task.short_circuit
-    def eligible() -> bool:
-        from industrial_pulse.mlops.service import periodic_check
+    @task.external_python(python=IP_PYTHON, expect_airflow=False)
+    def check() -> dict:
+        # Runs in IP_PYTHON: self-contained, imports happen here.
+        from industrial_pulse.mlops.dag_steps import periodic
 
-        return bool(periodic_check(load_cfg(), BASE_DIR)["retrain"])
+        return periodic()
+
+    @task.short_circuit
+    def eligible(decision: dict) -> bool:
+        return bool(decision.get("retrain"))
 
     trigger = TriggerDagRunOperator(
         task_id="trigger_retraining",
@@ -40,7 +47,7 @@ def ip_periodic():
         conf={"reason": "periodic"},
         wait_for_completion=False,
     )
-    eligible() >> trigger
+    eligible(check()) >> trigger
 
 
 ip_periodic()
