@@ -44,11 +44,11 @@ install. The first start takes several minutes. When the terminal shows a userna
 A 2-minute recording of the real console, with no programming needed. An engineer gets a warning, opens the
 worst engine, reads its likely range, charts and the reasons behind the estimate, and records an inspection. Then
 they ask for a new model. It is judged on 15 engines that neither model learned from, passes all 7 safety checks,
-and goes live after approval without a restart. The GIF shows the first 34 seconds.
+and goes live after approval without a restart.
 
-![Screen recording of an engineer using the console](docs/images/demo/engineer_console_tour.gif)
+[![Screen recording of an engineer using the console. Click to watch the full 2-minute demo](docs/images/demo/engineer_console_tour.gif)](https://bmaged23.github.io/industrial-pulse/demo/)
 
-[**Full video**](docs/images/demo/engineer_tour.mp4) (sharper, and you can pause it) · [**Step-by-step guide with pictures**](docs/guides/how-to-use.md) · [Technical console guide](docs/guides/engineer-console.md)
+[**▶ Watch the full 2-minute demo**](https://bmaged23.github.io/industrial-pulse/demo/) (plays in your browser; the preview above is the first 34 seconds) · [**Step-by-step guide with pictures**](docs/guides/how-to-use.md) · [Technical console guide](docs/guides/engineer-console.md)
 
 ## How it works
 
