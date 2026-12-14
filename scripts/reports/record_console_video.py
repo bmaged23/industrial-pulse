@@ -206,14 +206,26 @@ def use(e: Engineer, password: str) -> None:
     e.scroll(0)
     e.say("Stuck? Help explains every word", 0.8)
     e.click("aside nav a[href='/ui/help']")
-    e.wait(2.6)
+    e.wait(2.4)
+    e.say("Practising? The Simulator plays NASA's recorded flights", 0.8)
+    e.click("aside nav a[href='/ui/live']")
+    page.wait_for_selector("h2:has-text('What the simulator does')")
+    for i in range(1, 4):
+        e.hover(f".words dt:nth-of-type({i})", 0.2, 0.5, 0.6)
+        e.wait(0.9)
 
 
 def ask(e: Engineer, password: str) -> None:
     page = e.page
     e.say("Estimates seem off? Ask for a new model", 0.8)
     e.click("aside nav a[href='/ui/model']")
-    page.wait_for_selector("button:has-text('Start retraining')")
+    page.wait_for_selector("button:has-text('Start retraining'):not([disabled])")
+    e.say("It says what is trained again, and on what", 0.6)
+    e.show("h2:has-text('What retraining does')")
+    for i in range(1, 6):
+        e.hover(f".words dt:nth-of-type({i})", 0.2, 0.5, 0.5)
+        e.wait(0.8)
+    e.say("Estimates look wrong? Ask for a new model", 0.6)
     e.show("button:has-text('Start retraining')")
     e.click(".chips label:has-text('The estimates look wrong')")
     e.type("input[placeholder^='Leave empty']", "Checking the latest estimates")

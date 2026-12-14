@@ -40,8 +40,9 @@ install. The first start takes several minutes. When the terminal shows a userna
 ## Demo
 
 A screen recording of an engineer working in the console: signing in, getting a warning, opening the worst
-engine, reading its charts, likely range and reasons, handling an alert, and asking for a new model. In this
-take the new model failed a safety check, so the current one stayed. No programming needed.
+engine, reading its charts, likely range and reasons, handling an alert, seeing what the simulator and retraining
+do, and asking for a new model. In this take the new model failed a safety check, so the current one stayed.
+No programming needed.
 
 ![Screen recording of an engineer using the console](docs/images/demo/engineer_console_tour.gif)
 
@@ -136,10 +137,10 @@ documentation at `/docs`. [API guide](docs/guides/api.md)
 To use the published images instead of building them:
 
 ```bash
-docker pull bmaged23/industrial-pulse:0.2.2
-docker pull bmaged23/industrial-pulse-airflow:0.2.2
-docker tag bmaged23/industrial-pulse:0.2.2 industrial-pulse:local
-docker tag bmaged23/industrial-pulse-airflow:0.2.2 industrial-pulse-airflow:local
+docker pull bmaged23/industrial-pulse:0.2.3
+docker pull bmaged23/industrial-pulse-airflow:0.2.3
+docker tag bmaged23/industrial-pulse:0.2.3 industrial-pulse:local
+docker tag bmaged23/industrial-pulse-airflow:0.2.3 industrial-pulse-airflow:local
 cp .env.example .env              # replace every password
 docker compose up -d
 ```

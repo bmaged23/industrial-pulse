@@ -85,10 +85,10 @@ You need Docker and about 15 GB of free disk.
 ```bash
 git clone https://github.com/bmaged23/industrial-pulse.git
 cd industrial-pulse
-docker pull bmaged23/industrial-pulse:0.2.2
-docker pull bmaged23/industrial-pulse-airflow:0.2.2
-docker tag bmaged23/industrial-pulse:0.2.2 industrial-pulse:local
-docker tag bmaged23/industrial-pulse-airflow:0.2.2 industrial-pulse-airflow:local
+docker pull bmaged23/industrial-pulse:0.2.3
+docker pull bmaged23/industrial-pulse-airflow:0.2.3
+docker tag bmaged23/industrial-pulse:0.2.3 industrial-pulse:local
+docker tag bmaged23/industrial-pulse-airflow:0.2.3 industrial-pulse-airflow:local
 cp .env.example .env        # replace every password
 docker compose up -d
 ```
@@ -112,11 +112,12 @@ The first start downloads the NASA data and trains the model, which takes a few 
 
 | Tag | Meaning |
 |---|---|
+| `0.2.3` | plain explanations of retraining and the simulator, retrain button greyed out when off, plain error page, warning when readings are stuck |
 | `0.2.2` | warning pop-up and alert count, plain message when retraining is unavailable, no negative numbers |
 | `0.2.1` | fixes: most urgent engine first, Start fresh waits for queued readings, clearer alarm wording |
 | `0.2.0` | console for engineers without programming knowledge: likely range, engine diagram, simulator, Help |
 | `0.1.0` | first published version |
-| `latest` | newest version (currently 0.2.2) |
+| `latest` | newest version (currently 0.2.3) |
 
 ## Documentation
 
