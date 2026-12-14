@@ -1479,7 +1479,7 @@ wheels = [
 
 [[package]]
 name = "industrial-pulse"
-version = "0.2.6"
+version = "0.2.7"
 source = { editable = "." }
 dependencies = [
     { name = "lightgbm" },
