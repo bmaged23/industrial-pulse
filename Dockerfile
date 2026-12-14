@@ -34,9 +34,12 @@ LABEL org.opencontainers.image.title="industrial-pulse" \
       org.opencontainers.image.source="https://github.com/bmaged23/industrial-pulse" \
       org.opencontainers.image.licenses="MIT"
 # Debian security fixes released after the pinned base image: the release scan blocks on any
-# fixable high or critical finding.
+# fixable high or critical finding. libgomp1 is the OpenMP runtime LightGBM needs: its wheels leave
+# it to the system, and PyTorch's own copy only covered for it when PyTorch happened to load first.
 RUN export DEBIAN_FRONTEND=noninteractive \
- && apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+ && apt-get update && apt-get upgrade -y \
+ && apt-get install -y --no-install-recommends libgomp1 \
+ && rm -rf /var/lib/apt/lists/*
 RUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --create-home --shell /usr/sbin/nologin app
 ENV PATH=/opt/venv/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     INDUSTRIAL_PULSE_ROOT=/app INDUSTRIAL_PULSE_DATA=/data RELEASES_DIR=/artifacts/releases

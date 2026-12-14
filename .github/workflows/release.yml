@@ -114,6 +114,8 @@ jobs:
           curl -fsS -m 5 http://127.0.0.1:8000/ui/login | grep -q "Sign in"
           docker logs smoke 2>&1 | tail -n 20
           docker rm -f smoke
+          # LightGBM alone in a fresh process: it needs the system OpenMP runtime (libgomp1)
+          docker run --rm "$IMAGE" python -c "import lightgbm; print('lightgbm', lightgbm.__version__)"
       - name: Smoke test (every DAG loads, retraining environment imports)
         if: matrix.name == 'industrial-pulse-airflow'
         run: |
@@ -143,6 +145,8 @@ jobs:
                       clash = set(inspect.signature(t.python_callable).parameters) & set(KNOWN_CONTEXT_KEYS)
                       assert not clash, (d.dag_id, t.task_id, clash)
           PY
+          # LightGBM alone in a fresh process: it needs the system OpenMP runtime (libgomp1)
+          "$IP_PYTHON" -c "import lightgbm; print('lightgbm', lightgbm.__version__)"
           "$IP_PYTHON" -c "import industrial_pulse.api.retrain, industrial_pulse.mlops.dag_steps, industrial_pulse.mlops.service, industrial_pulse.registry.release, torch, sklearn, lightgbm"
           '
       - name: Scheduled retraining DAGs run end to end in Airflow (synthetic data)
