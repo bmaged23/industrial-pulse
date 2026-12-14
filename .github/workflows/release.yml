@@ -2,7 +2,8 @@ name: Release
 
 # Pushing a version tag (vX.Y.Z) publishes a release. Nothing is published unless every step
 # before it passes: the CI checks, a build of both images from source, a start-up smoke test of
-# each image, a check that their model libraries are exactly the versions in uv.lock, and a
+# each image (the Airflow image also runs its scheduled retraining DAGs end to end on synthetic
+# data), a check that their model libraries are exactly the versions in uv.lock, and a
 # vulnerability scan (all of the app image; all of the Airflow image except Apache Airflow's own
 # packages, which are listed on every run and fixed by upgrading Airflow). Then both images go to
 # Docker Hub (version tag and `latest`) and a GitHub release is created with their SBOMs.
@@ -144,6 +145,22 @@ jobs:
           PY
           "$IP_PYTHON" -c "import industrial_pulse.api.retrain, industrial_pulse.mlops.dag_steps, industrial_pulse.mlops.service, industrial_pulse.registry.release, torch, sklearn, lightgbm"
           '
+      - name: Scheduled retraining DAGs run end to end in Airflow (synthetic data)
+        if: matrix.name == 'industrial-pulse-airflow'
+        timeout-minutes: 20
+        run: |
+          # Airflow's own test runner on a throwaway SQLite database; see scripts/ci/airflow_dag_runs.py
+          docker run --rm -v "$PWD:/repo:ro" \
+            -e AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=sqlite:////tmp/airflow.db \
+            -e AIRFLOW__CORE__LOAD_EXAMPLES=False \
+            -e IP_MLOPS_CONFIG=/tmp/policies.yaml -e IP_MLOPS_DIR=/tmp/mlops \
+            -e INDUSTRIAL_PULSE_DATA=/tmp/data \
+            --entrypoint bash "$IMAGE" -c '
+          set -e
+          airflow db migrate > /tmp/migrate.log 2>&1 || { cat /tmp/migrate.log; exit 1; }
+          airflow dags reserialize
+          python /repo/scripts/ci/airflow_dag_runs.py /repo
+          '
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false
@@ -249,7 +266,8 @@ jobs:
             echo
             echo "Before publishing, both images passed the CI checks, a start-up smoke test, a check that"
             echo "their model libraries are exactly the versions in \`uv.lock\`, and a vulnerability scan"
-            echo "with no fixable high or critical findings. The scan covers all of the app image, and the"
+            echo "with no fixable high or critical findings; the Airflow image also ran its scheduled"
+            echo "retraining DAGs end to end on synthetic data. The scan covers all of the app image, and the"
             echo "Airflow image except Apache Airflow's own bundled packages, which are listed in the run"
             echo "summary and fixed by upgrading Airflow. Both SBOMs (SPDX) are attached."
             echo

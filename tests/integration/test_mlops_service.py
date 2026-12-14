@@ -17,49 +17,12 @@ from industrial_pulse.mlops.service import (
     run_step,
 )
 from industrial_pulse.registry.bundle import current_release
-from tests.fixtures.synthetic import synthetic_world
-
-FEATS = {"windows": [5, 10], "stats": ["mean", "slope"], "include_settings": False}
-SMALL = {"n_estimators": 40, "num_leaves": 8, "min_child_samples": 5}
-CFG = {
-    "split_file": "manifests/split.json",
-    "stream": {
-        "old_subset": "FD001",
-        "new_subset": "FD002",
-        "batch_size": 5,
-        "n_initial": 20,
-        "prefix_batches": 2,
-        "shifted_batches": 6,
-        "label_delay_batches": 1,
-    },
-    "drift": {"min_rows": 100, "min_engines": 3, "consecutive": 2},
-    "performance": {"ratio_limit": 3.0, "consecutive": 2},
-    "eligibility": {"min_new_engines": 5, "cooldown_batches": 2},
-    "gates": {
-        "min_new_improvement": -1e9,
-        "max_old_degradation": 1e9,
-        "max_nasa_regression": 1e9,
-        "max_recall_drop": 1e9,
-    },
-    "endpoints": {"per_engine": 3, "max_rul": 200, "seed": 1},
-    "release": {
-        "min_history": 3,
-        "rul": {"train_baseline": True, "features": FEATS, "params": SMALL},
-        "anomaly": {"horizon": 15, "features": FEATS, "params": SMALL},
-    },
-}
+from tests.fixtures.mlops_scenario import CFG, write_world
 
 
 @pytest.fixture(scope="module")
 def data_root(tmp_path_factory):
-    root = tmp_path_factory.mktemp("svc-data")
-    (root / "processed").mkdir()
-    frames, split = synthetic_world()
-    for subset, g in frames.groupby("subset"):
-        g.to_parquet(root / "processed" / f"{subset}_train.parquet", index=False)
-    (root / "manifests").mkdir()
-    (root / "manifests" / "split.json").write_text(json.dumps(split))
-    return root
+    return write_world(tmp_path_factory.mktemp("svc-data"))
 
 
 def test_monitor_detects_the_shift_then_retrain_promotes_and_resets_state(data_root, tmp_path):

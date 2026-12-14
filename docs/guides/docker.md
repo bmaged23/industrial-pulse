@@ -17,7 +17,9 @@ not by hand. Pushing a version tag such as `v0.2.6` runs, in order:
 1. the same lint, type and test checks as CI, and a check that the package and the docs name that
    version;
 2. a build of both images from source;
-3. a start-up smoke test of each image (the app serves the console; every Airflow DAG loads);
+3. a start-up smoke test of each image (the app serves the console; every Airflow DAG loads), and a real
+   run of the three scheduled retraining DAGs inside the Airflow image on synthetic data, ending with the
+   new model live ([`scripts/ci/airflow_dag_runs.py`](../../scripts/ci/airflow_dag_runs.py));
 4. a check that each image's model libraries (numpy, pandas, scikit-learn, LightGBM, PyTorch and others)
    are exactly the versions in `uv.lock` ([`scripts/ci/check_image_libs.py`](../../scripts/ci/check_image_libs.py)),
    because a model trained in the Airflow image is loaded by the app image;

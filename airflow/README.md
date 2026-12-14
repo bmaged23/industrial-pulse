@@ -26,4 +26,5 @@ first task stops with that instruction.
 - How the console uses them: [engineer console guide](../docs/guides/engineer-console.md)
 - How the retraining strategies compare: [retraining evaluation](../docs/evaluation/retraining.md)
 - The tests that load every DAG: [`tests/unit/test_airflow_dags.py`](../tests/unit/test_airflow_dags.py); the release
-  pipeline also loads them inside the built image
+  pipeline also loads them inside the built image, and runs `ip_monitor`, `ip_periodic` and `ip_retraining` there
+  on synthetic data until the new model is live ([`scripts/ci/airflow_dag_runs.py`](../scripts/ci/airflow_dag_runs.py))
