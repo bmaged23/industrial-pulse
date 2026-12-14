@@ -120,8 +120,13 @@ jobs:
           PY
           "$IP_PYTHON" -c "import industrial_pulse.api.retrain, industrial_pulse.registry.release, torch, sklearn, lightgbm"
           '
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
       - name: Model libraries are exactly the versions in uv.lock
-        run: python3 scripts/ci/check_image_libs.py "$IMAGE" "${{ matrix.python }}"
+        run: |
+          uv run --no-project --with packaging==26.4 \
+            python scripts/ci/check_image_libs.py "$IMAGE" "${{ matrix.python }}"
       - name: Vulnerability scan (blocks on fixable HIGH/CRITICAL)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
