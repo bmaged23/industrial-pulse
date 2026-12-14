@@ -45,7 +45,15 @@ This is what the engineer sees:
 | `ip_monitor` | on a schedule you set (`IP_MONITOR_SCHEDULE`) | watches for drift and asks for retraining |
 | `ip_periodic` | weekly (`IP_PERIODIC_SCHEDULE`) | retrains on a timetable |
 
-The first two are ready from the start. The others stay paused until you switch them on in Airflow.
+The first two are ready from the start. The others stay paused until you switch them on in Airflow, and need
+their retraining scenario created once first:
+
+```bash
+docker compose exec airflow /opt/ip-venv/bin/industrial-pulse mlops init --config /app/configs/mlops/policies.yaml
+```
+
+Keep the full path: the plain `industrial-pulse` in this image belongs to Airflow's own Python, which does not
+have the model libraries.
 
 ## Does retraining help?
 

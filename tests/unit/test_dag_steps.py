@@ -1,6 +1,8 @@
 """industrial_pulse.mlops.dag_steps: what the scheduled DAGs run in the application environment."""
 
 import pickle
+import re
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -13,8 +15,13 @@ from industrial_pulse.mlops.dag_steps import plain
 def test_without_a_scenario_every_dag_task_says_how_to_create_it(tmp_path, monkeypatch):
     monkeypatch.setenv("IP_MLOPS_DIR", str(tmp_path / "mlops"))
     monkeypatch.setenv("IP_MLOPS_CONFIG", "/app/configs/mlops/policies.yaml")
+    # The command named is the one next to the Python running the task (in the Airflow image,
+    # /opt/ip-venv/bin/industrial-pulse), so it exists and has the model libraries.
+    cli = Path(sys.executable).with_name("industrial-pulse")
+    assert cli.exists()
+    expected = re.escape(f"`{cli} mlops init --config /app/configs/mlops/policies.yaml`")
     for run in (dag_steps.monitor, dag_steps.periodic, lambda: dag_steps.step("acquire_lock")):
-        with pytest.raises(FileNotFoundError, match="industrial-pulse mlops init --config /app/"):
+        with pytest.raises(FileNotFoundError, match=expected):
             run()
 
 

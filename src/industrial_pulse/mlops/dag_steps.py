@@ -10,6 +10,7 @@ because Airflow's interpreter reads the result back and has none of the data lib
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -17,8 +18,10 @@ from typing import Any
 def settings() -> tuple[dict[str, Any], Path, Path]:
     """(policy config, data folder, MLOps folder), read from the environment when called.
 
-    These DAGs drive the retraining-strategy scenario, which `industrial-pulse mlops init`
-    creates once; without it a task stops here with that instruction."""
+    These DAGs drive the retraining-strategy scenario, which `industrial-pulse mlops init` creates
+    once; without it a task stops here and names the command to run: the one next to the Python
+    running the task. In the Airflow image that is /opt/ip-venv/bin/industrial-pulse; the plain
+    `industrial-pulse` there belongs to Airflow's own Python, which lacks the model libraries."""
     from industrial_pulse.config import load_config
     from industrial_pulse.mlops.service import Paths
 
@@ -26,9 +29,10 @@ def settings() -> tuple[dict[str, Any], Path, Path]:
     data = Path(os.environ.get("INDUSTRIAL_PULSE_DATA", "/app/data"))
     base = Path(os.environ.get("IP_MLOPS_DIR", "/data/mlops"))
     if not Paths(base).state.exists():
+        cli = Path(sys.executable).with_name("industrial-pulse")
         raise FileNotFoundError(
             f"No retraining scenario in {base}. These DAGs drive the retraining-strategy "
-            f"scenario: create it once with `industrial-pulse mlops init --config {config}`."
+            f"scenario: create it once with `{cli} mlops init --config {config}`."
         )
     return load_config(config), data, base
 
