@@ -70,6 +70,23 @@ def _is_task(fn: ast.FunctionDef) -> bool:
     return False
 
 
+def _stores_result_as_one_value(fn: ast.FunctionDef) -> bool:
+    """False if `fn` is annotated to return a mapping without multiple_outputs=False: Airflow then
+    infers multiple_outputs and stores each key as its own XCom, and Airflow 3.0 fails on a key
+    whose value is None."""
+    returns = ast.unparse(fn.returns) if fn.returns is not None else ""
+    if returns.split("[")[0].split(".")[-1] not in {"dict", "Dict", "Mapping", "MutableMapping"}:
+        return True
+    return any(
+        kw.arg == "multiple_outputs"
+        and isinstance(kw.value, ast.Constant)
+        and kw.value.value is False
+        for d in fn.decorator_list
+        if isinstance(d, ast.Call)
+        for kw in d.keywords
+    )
+
+
 def _parameters(fn: ast.FunctionDef) -> set[str]:
     a = fn.args
     return {x.arg for x in a.posonlyargs + a.args + a.kwonlyargs}
@@ -191,6 +208,15 @@ def test_task_parameters_avoid_airflow_context_names(path):
         assert not clash, f"{path.name}: {fn.name} has parameters Airflow reserves: {clash}"
 
 
+@pytest.mark.parametrize("path", FILES, ids=lambda p: p.stem)
+def test_tasks_returning_a_dict_store_it_as_one_value(path):
+    for fn in ast.walk(ast.parse(path.read_text())):
+        if isinstance(fn, ast.FunctionDef) and _is_task(fn):
+            assert _stores_result_as_one_value(fn), (
+                f"{path.name}: {fn.name} needs multiple_outputs=False"
+            )
+
+
 def test_the_checks_catch_the_old_mistakes():
     old = ast.parse(
         "def dag():\n"
@@ -208,6 +234,14 @@ def test_the_checks_catch_the_old_mistakes():
     assert _outside_names(run) == {"go", "step"}
     assert _is_task(run) and _is_task(owners[0])
     assert _parameters(run) & AIRFLOW_CONTEXT_KEYS == {"run_id"}
+    dict_tasks = ast.parse(
+        "@task.external_python(python=IP_PYTHON)\ndef a() -> dict: ...\n"
+        "@task.external_python(python=IP_PYTHON, multiple_outputs=False)\ndef b() -> dict: ...\n"
+        "@task\ndef c() -> dict[str, int]: ...\n"
+        "@task\ndef d() -> str: ...\n"
+    )
+    verdicts = {f.name: _stores_result_as_one_value(f) for f in dict_tasks.body}
+    assert verdicts == {"a": False, "b": True, "c": False, "d": True}
 
 
 def test_dagbag_loads_when_airflow_is_installed(monkeypatch):

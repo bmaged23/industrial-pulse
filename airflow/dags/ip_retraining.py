@@ -73,8 +73,13 @@ def ip_retraining():
 
         return run
 
+    # One XCom for the whole result: from `-> dict` Airflow would infer multiple_outputs and store
+    # each key on its own, and Airflow 3.0 cannot store a key whose value is None.
     @task.external_python(
-        python=IP_PYTHON, expect_airflow=False, on_failure_callback=notify_failure
+        python=IP_PYTHON,
+        expect_airflow=False,
+        multiple_outputs=False,
+        on_failure_callback=notify_failure,
     )
     def report(retraining_run_id: str) -> dict:
         from industrial_pulse.mlops.dag_steps import step

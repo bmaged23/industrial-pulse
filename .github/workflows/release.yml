@@ -138,12 +138,14 @@ jobs:
           print("Tasks run by IP_PYTHON:", sorted(d + "." + t.task_id for d, t in tasks))
           assert len(tasks) == 14, len(tasks)
           # Airflow fills a task parameter named like a context key (run_id, reason, ...) itself and
-          # rejects the value the DAG passes for it, which only shows when the task runs.
+          # rejects the value the DAG passes for it, which only shows when the task runs. A task with
+          # multiple_outputs stores each key of its result on its own, and fails on a None value.
           for d in bag.dags.values():
               for t in d.tasks:
                   if hasattr(t, "python_callable"):
                       clash = set(inspect.signature(t.python_callable).parameters) & set(KNOWN_CONTEXT_KEYS)
                       assert not clash, (d.dag_id, t.task_id, clash)
+                      assert not getattr(t, "multiple_outputs", False), (d.dag_id, t.task_id, "multiple_outputs")
           PY
           # LightGBM alone in a fresh process: it needs the system OpenMP runtime (libgomp1)
           "$IP_PYTHON" -c "import lightgbm; print('lightgbm', lightgbm.__version__)"

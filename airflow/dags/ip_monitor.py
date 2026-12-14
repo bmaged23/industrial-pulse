@@ -37,7 +37,9 @@ SCHEDULE = os.environ.get("IP_MONITOR_SCHEDULE") or None  # e.g. "*/10 * * * *" 
     tags=["industrial-pulse", "monitoring"],
 )
 def ip_monitor():
-    @task.external_python(python=IP_PYTHON, expect_airflow=False)
+    # One XCom for the whole result: from `-> dict` Airflow would infer multiple_outputs and store
+    # each key on its own, and Airflow 3.0 cannot store a key whose value is None.
+    @task.external_python(python=IP_PYTHON, expect_airflow=False, multiple_outputs=False)
     def check_next_batch() -> dict:
         # Runs in IP_PYTHON: self-contained, imports happen here.
         from industrial_pulse.mlops.dag_steps import monitor
