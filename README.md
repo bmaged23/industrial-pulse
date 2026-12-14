@@ -155,7 +155,7 @@ Unit, integration, end-to-end, load and failure tests are in [`tests/`](tests/RE
 | When | What runs |
 |---|---|
 | Every push to `main` and every pull request | lint, type checks and the full test suite with at least 80% coverage ([CI](.github/workflows/ci.yml)); a dependency audit and a secret scan ([Security](.github/workflows/security.yml)), also weekly |
-| Every version tag | the [release pipeline](docs/guides/docker.md#how-a-release-is-published): both images are built from source, started and smoke-tested, checked to have exactly the model library versions in `uv.lock`, and scanned for vulnerabilities. Only then are they pushed to Docker Hub, with a [GitHub release](https://github.com/bmaged23/industrial-pulse/releases) and SBOMs |
+| Every version tag | the [release pipeline](docs/guides/docker.md#how-a-release-is-published): both images are built from source, started and smoke-tested, checked to have exactly the model library versions in `uv.lock`, and scanned for vulnerabilities; the Airflow image also runs its three scheduled retraining DAGs [end to end](scripts/ci/airflow_dag_runs.py) on synthetic data. Only then are they pushed to Docker Hub, with a [GitHub release](https://github.com/bmaged23/industrial-pulse/releases) and SBOMs |
 
 The library check matters because a model trained in the Airflow image is served by the app image. Before the
 first release, the new checks found two real problems: the Airflow image had numpy 1.26 while the app had 2.2,

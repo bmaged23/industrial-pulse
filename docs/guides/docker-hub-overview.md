@@ -70,10 +70,10 @@ You need Docker and about 15 GB of free disk.
 ```bash
 git clone https://github.com/bmaged23/industrial-pulse.git
 cd industrial-pulse
-docker pull bmaged23/industrial-pulse:0.2.5
-docker pull bmaged23/industrial-pulse-airflow:0.2.5
-docker tag bmaged23/industrial-pulse:0.2.5 industrial-pulse:local
-docker tag bmaged23/industrial-pulse-airflow:0.2.5 industrial-pulse-airflow:local
+docker pull bmaged23/industrial-pulse:0.2.7
+docker pull bmaged23/industrial-pulse-airflow:0.2.7
+docker tag bmaged23/industrial-pulse:0.2.7 industrial-pulse:local
+docker tag bmaged23/industrial-pulse-airflow:0.2.7 industrial-pulse-airflow:local
 cp .env.example .env        # replace every password
 docker compose up -d
 ```
