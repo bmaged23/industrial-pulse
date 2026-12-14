@@ -19,11 +19,15 @@ COPY --chown=airflow:root configs /app/configs
 COPY --chown=airflow:root airflow/dags /opt/airflow/dags
 USER root
 # System security updates: the release scan blocks on any fixable high or critical finding.
+# Debian's certificate list is updated first: the base image's list is too old for some of the
+# third-party download mirrors (MariaDB's mirrors redirect to hosts with newer certificate issuers).
 # Microsoft's ODBC driver is held, because upgrading it means accepting Microsoft's licence again.
 # The image's default user cannot write to /opt, so the venv directory is created here as root.
 RUN export DEBIAN_FRONTEND=noninteractive \
  && if dpkg -s msodbcsql18 >/dev/null 2>&1; then apt-mark hold msodbcsql18; fi \
- && apt-get update && apt-get upgrade -y \
+ && apt-get update \
+ && apt-get install -y --only-upgrade ca-certificates \
+ && apt-get -o Acquire::Retries=5 upgrade -y \
  && apt-get clean && rm -rf /var/lib/apt/lists/* \
  && mkdir -p /opt/ip-venv && chown airflow:root /opt/ip-venv && chmod 775 /opt/ip-venv
 USER airflow
