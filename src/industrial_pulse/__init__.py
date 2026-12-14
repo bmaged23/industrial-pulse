@@ -4,4 +4,4 @@ Simulated-data research prototype. RUL is measured in operating cycles. Not a ce
 aviation maintenance product.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.6"

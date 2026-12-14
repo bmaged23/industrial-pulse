@@ -1,6 +1,6 @@
 [project]
 name = "industrial-pulse"
-version = "0.1.0"
+version = "0.2.6"
 description = "End-to-end predictive maintenance and MLOps research prototype on NASA C-MAPSS (RUL, anomaly detection, XAI, streaming, drift-aware retraining)."
 readme = "README.md"
 license = "MIT"

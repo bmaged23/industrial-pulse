@@ -112,6 +112,7 @@ The first start downloads the NASA data and trains the model, which takes a few 
 
 | Tag | Meaning |
 |---|---|
+| `0.2.6` | first version built, tested, security-scanned and published by the release pipeline (SBOMs on the GitHub release), PyTorch 2.10 security fix, system security updates, Airflow image uses exactly the same library versions as the app |
 | `0.2.5` | plain message when switching to a new model is interrupted (the old model stays in use), a rolled-back version is no longer shown as live, new demo video |
 | `0.2.4` | fairer retraining check (judged on 15 engines neither model learned from), Model page shows the same number as the comparison and updates right after Approve, plain sentence under the early-warning chart |
 | `0.2.3` | plain explanations of retraining and the simulator, retrain button greyed out when off, plain error page, warning when readings are stuck |
@@ -119,7 +120,7 @@ The first start downloads the NASA data and trains the model, which takes a few 
 | `0.2.1` | fixes: most urgent engine first, Start fresh waits for queued readings, clearer alarm wording |
 | `0.2.0` | console for engineers without programming knowledge: likely range, engine diagram, simulator, Help |
 | `0.1.0` | first published version |
-| `latest` | newest version (currently 0.2.5) |
+| `latest` | newest version (currently 0.2.6) |
 
 ## Documentation
 
