@@ -5,7 +5,7 @@
 {% elif status == "done" %}
 <div class="why">
   {% set ig = method == "integrated_gradients" %}
-  <p class="big-line">A healthy engine would get about <b>{{ "%.0f" | format(baseline) }} flights</b>. This one gets <b>{{ "%.0f" | format(prediction) }}</b>. The biggest reasons:</p>
+  <p class="big-line">A healthy engine would get about <b>{{ baseline | flights }} flights</b>. This one gets <b>{{ prediction | flights }}</b>. The biggest reasons:</p>
   <ul class="reasons">{% for r in top %}<li><span class="dir {{ 'neg' if r.signed_attribution < 0 else 'pos' }}" aria-hidden="true">{{ "▼" if r.signed_attribution < 0 else "▲" }}</span>{{ r.plain }} {{ "takes off" if r.signed_attribution < 0 else "adds" }} <b>{{ "%.0f" | format(r.signed_attribution | abs) }} flights</b></li>{% endfor %}</ul>
   {% include "partials/engine_map.html" %}
   <details class="tech"><summary>Technical details</summary>

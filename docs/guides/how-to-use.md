@@ -14,6 +14,14 @@ Type the username and password you were given, then press Sign in.
 
 ![Sign in](../images/tour/step-01.png)
 
+## Warnings
+
+When an engine needs attention, a warning pops up at the bottom right of every page, and the red number beside
+**Alerts** counts what is still to do. **Open engine** takes you there. The cross closes the warning until
+there is a new one.
+
+![Warning pop-up on the Overview](../images/console/warning.png)
+
 ## 2. No real engines? Use the Simulator
 
 It plays recorded engine readings in, as if your engines were flying.

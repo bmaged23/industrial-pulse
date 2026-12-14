@@ -10,13 +10,13 @@
   <span class="verdict-face" aria-hidden="true">{{ v.face }}</span>
   <div><h2>{{ v.title }}</h2>
     {% if latest.rul_pred < 0.5 %}<p>The estimate is <b>0 flights</b> left: this engine <b>may fail at any time</b>.</p>
-    {% else %}<p>This engine has about <b>{{ "%.0f" | format(latest.rul_pred) }} flights</b> left.</p>{% endif %}
+    {% else %}<p>This engine has about <b>{{ latest.rul_pred | flights }} flights</b> left.</p>{% endif %}
     {% if likely %}<p class="range"><b>{{ likely.text }}.</b> Plan around the lower number: {{ likely.low }}. An estimate, not a guarantee.</p>{% else %}<p class="range">An estimate, not a guarantee.</p>{% endif %}
     <p>{{ v.next }}</p>{% if alarm.note %}<p class="small">{{ alarm.note }}</p>{% endif %}</div>
   {% if alerts %}<a class="btn" href="/ui/alerts">See alerts</a>{% endif %}
 </section>{% endif %}
 <section class="kpis">
-  <div class="kpi"><span>Remaining life</span><b>{% if latest %}{{ "%.0f" | format(latest.rul_pred) }}<small> flights</small>{% else %}—{% endif %}</b></div>
+  <div class="kpi"><span>Remaining life</span><b>{% if latest %}{{ latest.rul_pred | flights }}<small> flights</small>{% else %}—{% endif %}</b></div>
   <div class="kpi"><span>Near-failure alarm (will it fail within 30 flights?)</span><b>{{ alarm.word }}{% if latest %} <small>score {{ "%.2f" | format(latest.anomaly_score) }} of 1</small>{% endif %}</b></div>
   <div class="kpi"><span>Flights so far</span><b>{{ latest.cycle if latest else "—" }}</b></div>
   <div class="kpi"><span>Readings received</span><b>{{ n_readings }}</b></div>
@@ -42,7 +42,7 @@
     <details class="tech"><summary>Recent estimates, flight by flight</summary>
     <table class="table compact">
       <thead><tr><th class="num">Flight</th><th class="num">Flights left</th><th class="num">Alarm score</th><th>Model version</th></tr></thead>
-      <tbody>{% for p in table %}<tr><td class="num">{{ p.cycle }}</td><td class="num">{{ "%.1f" | format(p.rul_pred) }}</td><td class="num">{{ "%.3f" | format(p.anomaly_score) }}</td><td class="mono muted small" title="{{ p.release_id }}">…{{ p.release_id[-6:] }}</td></tr>{% else %}<tr><td colspan="4" class="muted">No predictions yet.</td></tr>{% endfor %}</tbody>
+      <tbody>{% for p in table %}<tr><td class="num">{{ p.cycle }}</td><td class="num">{{ p.rul_pred | flights(1) }}</td><td class="num">{{ "%.3f" | format(p.anomaly_score) }}</td><td class="mono muted small" title="{{ p.release_id }}">…{{ p.release_id[-6:] }}</td></tr>{% else %}<tr><td colspan="4" class="muted">No predictions yet.</td></tr>{% endfor %}</tbody>
     </table>
     </details>
   </section>

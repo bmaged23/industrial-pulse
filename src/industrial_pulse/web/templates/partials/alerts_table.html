@@ -1,12 +1,13 @@
 {% from "partials/names.html" import engine_name %}
 {% if flash %}<div class="alert-box ok" role="status"><span aria-hidden="true">✔</span> {{ flash }} Well done.</div>{% endif %}
+{% if alerts | length >= 200 %}<p class="muted small">Showing the newest 200. Older ones appear as you mark these as done.</p>{% endif %}
 {% for a in alerts %}{% set cls = LEVELS.get(a.severity, LEVELS["warning"])[0] %}
 <article class="alert-card {{ cls }}">
   <span class="face" aria-hidden="true">{{ "🚨" if a.severity == "critical" else ("✅" if a.severity == "normal" else "👀") }}</span>
   <div class="body">
     <h3><a href="/ui/engines/{{ a.engine_key }}">{{ engine_name(a.engine_key) }}</a>
       {% if a.kind == "cleared" %}got better{% elif a.severity == "critical" %}needs attention now{% else %}is getting worse{% endif %}</h3>
-    <p>{% if a.reason %}About <b>{{ "%.0f" | format(a.reason.rul) }} flights</b> left when this was raised. {% endif %}<span class="muted small">After flight {{ a.cycle }} · {{ when(a.created_at) }} · <span class="mono">{{ a.engine_key }}</span></span></p>
+    <p>{% if a.reason %}About <b>{{ a.reason.rul | flights }} flights</b> left when this was raised. {% endif %}<span class="muted small">After flight {{ a.cycle }} · {{ when(a.created_at) }} · <span class="mono">{{ a.engine_key }}</span></span></p>
     {% if a.status == "acknowledged" %}<span class="badge muted"><span aria-hidden="true">✔</span> Seen</span>
     {% else %}
     <form hx-post="/ui/alerts/{{ a.alert_id }}/ack" hx-target="#alerts" hx-swap="innerHTML">

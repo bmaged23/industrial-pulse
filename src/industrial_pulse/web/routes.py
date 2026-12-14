@@ -235,7 +235,7 @@ def engine_page(request: Request, engine_key: str):
     xs = [p["cycle"] for p in preds]
     rul_svg = charts.line_chart(
         xs,
-        [_num(p["rul_pred"]) for p in preds],
+        [None if (v := _num(p["rul_pred"])) is None else max(0.0, v) for p in preds],
         title=f"Predicted remaining life, {engine_key}",
         y_label="Remaining life",
         unit=" flights",
@@ -329,6 +329,11 @@ def _alarm(latest, thresholds: dict[str, float], policy: dict, level: str) -> di
     return {"word": word, "note": note}
 
 
+def flights(value: float, digits: int = 0) -> str:
+    """A number of flights for the screen: never negative, and never "-0"."""
+    return f"{max(0.0, float(value)):.{digits}f}"
+
+
 def when(value: datetime | None) -> Markup:
     """A timestamp the browser shows in local time."""
     if value is None:
@@ -341,6 +346,7 @@ def when(value: datetime | None) -> Markup:
 
 
 templates.env.globals["when"] = when
+templates.env.filters["flights"] = flights
 
 
 def _range(estimate: float | None, release_id: str | None) -> dict[str, Any] | None:
@@ -400,14 +406,17 @@ def explanation_partial(request: Request, prediction_id: str):
 
 
 # ---------------------------------------------------------------- alerts (Tasks 2 + 4)
-def _alerts(who: sec.Principal, show: str) -> list[dict[str, Any]]:
+ALERTS_SHOWN, ALERTS_ALL = 200, 20_000  # on the Alerts page; for the count and the pop-up
+
+
+def _alerts(who: sec.Principal, show: str, limit: int = ALERTS_SHOWN) -> list[dict[str, Any]]:
     return api().list_alerts(
         who=who,
         severity=None,
         engine_key=None,
         status="open" if show == "open" else None,
         cycle_from=None,
-        limit=200,
+        limit=limit,
         offset=0,
     )["items"]
 
@@ -416,6 +425,28 @@ def _alerts(who: sec.Principal, show: str) -> list[dict[str, Any]]:
 def alerts_page(request: Request, show: str = "open"):
     who, token = current(request)
     return page(request, "alerts.html", who, token, alerts=_alerts(who, show), show=show)
+
+
+def _warnings(who: sec.Principal, alerts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Engines with an open warning, in the Overview's order and with today's numbers."""
+    waiting: dict[str, list[str]] = {}
+    for a in alerts:
+        if a["kind"] != "cleared":
+            waiting.setdefault(a["engine_key"], []).append(a["alert_id"])
+    return [
+        {**e, "alert_ids": waiting[e["engine_key"]]}
+        for e in _fleet(who)["items"]
+        if e["engine_key"] in waiting and e["level"] in ("critical", "warning")
+    ]
+
+
+@router.get("/partials/warnings", response_class=HTMLResponse)
+def warnings_partial(request: Request):
+    who, _ = current(request)
+    alerts = _alerts(who, "open", ALERTS_ALL)
+    return partial(
+        request, "partials/warnings.html", warnings=_warnings(who, alerts), open=len(alerts)
+    )
 
 
 @router.get("/partials/alerts", response_class=HTMLResponse)
@@ -574,6 +605,16 @@ def retraining_partial(request: Request):
     return partial(request, "partials/retraining.html", requests=_retraining(who))
 
 
+def _retrain_error(exc: HTTPException) -> str:
+    """503 means the retraining service (Airflow) did not answer: say that in plain words."""
+    if exc.status_code == 503:
+        return (
+            "Retraining is not available right now. Nothing changed. "
+            "Try again in a few minutes, or ask your administrator."
+        )
+    return str(exc.detail)
+
+
 @router.post("/model/retrain", response_class=HTMLResponse)
 def model_retrain(request: Request, reason: str = Form(""), choice: str = Form("")):
     who, token = current(request)
@@ -586,7 +627,7 @@ def model_retrain(request: Request, reason: str = Form(""), choice: str = Form("
         a.request_retraining(a.RetrainIn(reason=": ".join(parts)), who=who)
         flash = "Retraining requested. Airflow is training a candidate."
     except HTTPException as exc:
-        error = str(exc.detail)
+        error = _retrain_error(exc)
     except ValueError:
         error = "Please give a short reason (at least 3 characters)."
     return partial(
@@ -610,7 +651,7 @@ def model_decision(
             else "Candidate rejected; the current model stays live."
         )
     except HTTPException as exc:
-        error = str(exc.detail)
+        error = _retrain_error(exc)
     return partial(
         request, "partials/retraining.html", requests=_retraining(who), flash=flash, error=error
     )

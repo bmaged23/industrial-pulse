@@ -22,7 +22,7 @@
     <a class="engine-card {{ cls }}" href="/ui/engines/{{ e.engine_key }}" aria-label="Open {{ e.engine_key }}">
       <header><span class="face" aria-hidden="true">{{ WORDS[level][0] }}</span><div><b>{{ engine_name(e.engine_key) }}</b><span class="muted small mono">{{ e.engine_key }}</span></div></header>
       {% if e.rul_pred is not none %}
-      <p class="left"><b>{{ "%.0f" | format(e.rul_pred) }}</b> flights left</p>
+      <p class="left"><b>{{ e.rul_pred | flights }}</b> flights left</p>
       {% if e.likely %}<p class="muted small range">{{ e.likely.text }}</p>{% endif %}
       <svg class="lifebar" viewBox="0 0 125 8" preserveAspectRatio="none" aria-hidden="true"><rect class="track" width="125" height="8"/><rect class="fill" width="{{ [[e.rul_pred, 3] | max, 125] | min | round(1) }}" height="8"/></svg>
       {% else %}<p class="left muted">Still collecting readings</p>{% endif %}

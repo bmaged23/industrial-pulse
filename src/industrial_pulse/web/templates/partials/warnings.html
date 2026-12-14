@@ -1,0 +1,17 @@
+{% from "partials/names.html" import engine_name %}
+<span id="alert-count" class="count" hx-swap-oob="true" title="Alerts not yet marked as done"{% if not open %} hidden{% endif %}>{{ open }}</span>
+{% if warnings %}{% set top = warnings[0] %}{% set critical = top.level == "critical" %}
+<div class="toast {{ 'crit' if critical else 'warn' }}" data-ids="{% for w in warnings %}{{ w.alert_ids | join(' ') }} {% endfor %}" hidden>
+  <span class="face" aria-hidden="true">{{ "🚨" if critical else "👀" }}</span>
+  <div class="body">
+    <b>{{ engine_name(top.engine_key) }} {{ "needs attention now" if critical else "is getting worse" }}</b>
+    <span>{% if top.rul_pred is not none %}About {{ top.rul_pred | flights }} flights left.{% endif %}
+      {% if warnings | length > 1 %}{{ warnings | length - 1 }} more engine{{ "s" if warnings | length > 2 }} with a warning.{% endif %}</span>
+    <div class="actions">
+      <a class="btn primary" href="/ui/engines/{{ top.engine_key }}" data-seen>Open engine</a>
+      <a class="btn" href="/ui/alerts" data-seen>See all alerts</a>
+    </div>
+  </div>
+  <button type="button" class="close" data-seen aria-label="Close this warning">✕</button>
+</div>
+{% endif %}

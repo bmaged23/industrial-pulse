@@ -82,7 +82,7 @@
     <button class="btn primary" name="decision" value="approve">Approve and go live</button>
     <button class="btn danger-ghost" name="decision" value="reject">Reject</button>
   </form>
-  {% elif r.note %}<p class="small muted">{{ r.note }}</p>{% endif %}
+  {% elif r.note %}<p class="small muted">{{ "The retraining service did not answer, so nothing was trained." if r.note.startswith(("Airflow unreachable", "Airflow refused", "Airflow is not")) else r.note }}</p>{% endif %}
   {% if r.airflow_run_id and r.status in ["queued", "training", "promoting", "failed"] %}<details class="tech"><summary>Technical details</summary><p class="small muted">Airflow run <span class="mono">{{ r.airflow_run_id }}</span> ({{ r.airflow_dag }})</p></details>{% endif %}
 {% endmacro %}
 <div{% if active %} hx-get="/ui/partials/retraining" hx-trigger="every 4s" hx-target="#retraining" hx-swap="innerHTML"{% endif %}>

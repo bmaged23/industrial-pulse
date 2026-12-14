@@ -44,10 +44,25 @@
       if (!isNaN(d)) el.textContent = d.toLocaleString([], { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
     });
   }
+  // The warning pop-up stays closed until there is a warning the engineer has not yet closed.
+  function closed() { return (sessionStorage.getItem("seenWarnings") || "").split(" "); }
+  function showWarning() {
+    var box = document.querySelector("#warnings .toast");
+    if (!box) return;
+    var old = closed();
+    box.hidden = box.dataset.ids.trim().split(" ").every(function (id) { return old.indexOf(id) >= 0; });
+  }
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest("#warnings [data-seen]")) return;
+    var box = document.querySelector("#warnings .toast");
+    sessionStorage.setItem("seenWarnings", closed().concat(box.dataset.ids.trim().split(" ")).join(" "));
+    box.hidden = true;
+  });
   function init(root) {
     root = root || document;
     root.querySelectorAll('svg[data-chart="line"]').forEach(bind);
     localTimes(root);
+    showWarning();
   }
   // Without this a failed request is silent: a button just seems to do nothing.
   function offline(show) { var box = document.getElementById("offline"); if (box) box.hidden = !show; }

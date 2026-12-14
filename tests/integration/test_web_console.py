@@ -208,3 +208,61 @@ def test_an_engine_with_zero_flights_left_comes_first():
 
     engines = [{"rul_pred": v} for v in (13.0, None, 0.0, 14.0)]
     assert [e["rul_pred"] for e in sorted(engines, key=_soonest)] == [0.0, 13.0, 14.0, None]
+
+
+def test_flights_are_never_shown_as_negative():
+    from industrial_pulse.web.routes import flights
+
+    assert [flights(-0.4), flights(-3), flights(0.6), flights(12.34, 1)] == ["0", "0", "1", "12.3"]
+
+
+def test_warnings_follow_the_overview_order(monkeypatch):
+    from industrial_pulse.web import routes
+
+    def alert(engine, alert_id, kind="warning"):
+        return {"engine_key": engine, "alert_id": alert_id, "kind": kind}
+
+    fleet = [
+        {"engine_key": "b", "level": "critical"},
+        {"engine_key": "a", "level": "warning"},
+        {"engine_key": "c", "level": "normal"},
+    ]
+    monkeypatch.setattr(routes, "_fleet", lambda who: {"items": fleet})
+    rows = [alert("a", "1"), alert("b", "2", "critical"), alert("a", "3"), alert("c", "4")]
+    got = routes._warnings(None, rows)
+    assert [(w["engine_key"], w["alert_ids"]) for w in got] == [("b", ["2"]), ("a", ["1", "3"])]
+
+
+def test_warning_popup_and_menu_count(web):
+    c, _, df, engines, *_ = web
+    _feed(c, df, engines[0])
+    page, _ = _sign_in(c)
+    assert 'hx-get="/ui/partials/warnings"' in page.text and 'id="alert-count"' in page.text
+    r = c.get("/ui/partials/warnings")
+    assert r.status_code == 200 and 'class="toast' in r.text and "Open engine" in r.text
+    assert " style=" not in r.text and "<script" not in r.text
+
+
+def test_retraining_service_down_is_said_plainly(web, monkeypatch):
+    c, *_ = web
+    _, hx = _sign_in(c)
+
+    def down(dag_id, conf):
+        raise retrain.AirflowError("Airflow unreachable: ConnectError")
+
+    monkeypatch.setattr(retrain, "trigger_dag", down)
+    r = c.post("/ui/model/retrain", data={"reason": "drift"}, headers=hx)
+    assert "Retraining is not available right now" in r.text and "ConnectError" not in r.text
+
+
+def test_menu_count_is_not_capped_at_what_the_alerts_page_shows(web, monkeypatch):
+    from industrial_pulse.web import routes
+
+    c, *_ = web
+    _sign_in(c)
+    rows = [
+        {"engine_key": f"e{i}", "alert_id": str(i), "kind": "warning", "severity": "warning"}
+        for i in range(250)
+    ]
+    monkeypatch.setattr(routes, "_alerts", lambda who, show, limit=200: rows[:limit])
+    assert ">250</span>" in c.get("/ui/partials/warnings").text

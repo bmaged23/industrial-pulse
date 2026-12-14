@@ -30,6 +30,7 @@
       {% set active = (nav == href) or (href != "/ui/" and nav.startswith(href)) or (href == "/ui/" and nav.startswith("/ui/engines")) %}
       <a href="{{ href }}" class="{{ 'active' if active }}"{% if active %} aria-current="page"{% endif %}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ icon }}"/></svg>{{ label }}
+        {% if href == "/ui/alerts" %}<span id="alert-count" class="count" hidden></span>{% endif %}
       </a>
       {% endfor %}
     </nav>
@@ -57,6 +58,7 @@
     {% block content %}{% endblock %}
     <footer>Research prototype on simulated NASA C-MAPSS engines. Numbers are estimates and the limits are demonstration settings, not maintenance rules.</footer>
   </main>
+  <div id="warnings" role="alert" hx-get="/ui/partials/warnings" hx-trigger="load, every 4s"></div>
 </div>
 </body>
 </html>
