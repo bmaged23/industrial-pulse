@@ -16,7 +16,7 @@
 | `reports/draw_hub_images.py` | draws the pictures for the Docker Hub pages |
 | `reports/record_console_tour.py` | takes the step pictures and writes the how-to-use guide, from a running system |
 | `reports/record_console_video.py` | records the product demo on the real console: sharp 1080p video with title and results cards, captions, and a short GIF |
-| `ci/check_image_libs.py` | release check: an image's model libraries must be exactly the versions in `uv.lock` |
 | `reports/animate_charts.py` | draws the animated charts and engine diagram |
+| `ci/check_image_libs.py` | release check: an image's model libraries must be exactly the versions in `uv.lock` |
 
 The main training commands are part of the application: `uv run industrial-pulse --help`.

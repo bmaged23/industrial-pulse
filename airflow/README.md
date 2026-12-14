@@ -1,0 +1,24 @@
+# Retraining pipelines (Airflow)
+
+[Back to the main README](../README.md)
+
+The DAGs in [`dags/`](dags/) run in the `industrial-pulse-airflow` image ([Dockerfile](../infra/airflow/Dockerfile)).
+Their tasks run in the application's own environment, `/opt/ip-venv`, installed from `uv.lock` with exactly the
+same library versions as the app image. It is separate because Airflow 3.0 needs older versions of SQLAlchemy,
+pandas and pyarrow than the application does.
+
+| DAG | Started by | What it does |
+|---|---|---|
+| `ip_engineer_retraining` | the console's **Request retraining** button | trains a candidate with the release recipe, compares it with the live model on 15 hold-out engines that neither model learned from, records the checks and waits for the engineer |
+| `ip_engineer_promotion` | the console's **Approve** button | puts the approved model live with a canary check and automatic rollback; the API and the stream worker switch without a restart |
+| `ip_monitor` | its schedule | checks each new batch of data for drift and performance; asks for retraining only when enough newly labelled engines exist and the cooldown has passed |
+| `ip_periodic` | its schedule | the periodic strategy: the same rules, then the same retraining pipeline |
+| `ip_retraining` | `ip_monitor` or `ip_periodic` | snapshots and validates the data, trains a fresh candidate, compares it with the live model, and promotes it only if every check passes (health check, canary replay, rollback) |
+
+The two engineer DAGs are in [`ip_engineer_retraining.py`](dags/ip_engineer_retraining.py); the others have a file
+each. Their state lives in the application database, so the console shows progress without talking to Airflow.
+
+- How the console uses them: [engineer console guide](../docs/guides/engineer-console.md)
+- How the retraining strategies compare: [retraining evaluation](../docs/evaluation/retraining.md)
+- The tests that load every DAG: [`tests/unit/test_airflow_dags.py`](../tests/unit/test_airflow_dags.py); the release
+  pipeline also loads them inside the built image

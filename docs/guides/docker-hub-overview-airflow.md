@@ -65,7 +65,7 @@ Retraining only on drift was as accurate as retraining on a timetable, but used 
 | DAGs | `/opt/airflow/dags` |
 | Configs | `/app/configs` |
 | Port | 8080 |
-| Size | 1.65 GB download, 6.7 GB on disk |
+| Size | 1.77 GB download, 5.05 GB on disk |
 
 ## Settings
 

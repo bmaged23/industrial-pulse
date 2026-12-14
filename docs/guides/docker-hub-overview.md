@@ -43,7 +43,7 @@ One image, several jobs. The command chooses which one runs.
 | Ports | 8000 (API and console), 8501 (dashboard) |
 | Volumes | `/data`, `/artifacts` |
 | Health check | `GET /healthz` |
-| Size | 1.05 GB download, 3.9 GB on disk |
+| Size | 1.06 GB download, 2.73 GB on disk |
 
 ## Settings
 

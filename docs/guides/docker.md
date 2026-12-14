@@ -35,8 +35,8 @@ access token with Read & Write). Versions up to `0.2.5` were pushed by hand; fro
 
 | Image | Dockerfile | Size on disk | Used by |
 |---|---|---|---|
-| `industrial-pulse:local` | [`Dockerfile`](../../Dockerfile) (multi-stage, pinned base, non-root user) | 3.9 GB | api, worker, outbox, explainer, dashboard, setup jobs |
-| `industrial-pulse-airflow:local` | [`infra/airflow/Dockerfile`](../../infra/airflow/Dockerfile) | 6.7 GB | airflow |
+| `industrial-pulse:local` | [`Dockerfile`](../../Dockerfile) (multi-stage, pinned base, non-root user) | 2.73 GB | api, worker, outbox, explainer, dashboard, setup jobs |
+| `industrial-pulse-airflow:local` | [`infra/airflow/Dockerfile`](../../infra/airflow/Dockerfile) | 5.05 GB | airflow |
 
 ## Services
 

@@ -10,10 +10,12 @@ Built by **Bola Maged**, AI Engineer · [LinkedIn](https://www.linkedin.com/in/b
 
 [![CI](https://github.com/bmaged23/industrial-pulse/actions/workflows/ci.yml/badge.svg)](https://github.com/bmaged23/industrial-pulse/actions/workflows/ci.yml)
 [![Security](https://github.com/bmaged23/industrial-pulse/actions/workflows/security.yml/badge.svg)](https://github.com/bmaged23/industrial-pulse/actions/workflows/security.yml)
+[![Release](https://img.shields.io/github/v/release/bmaged23/industrial-pulse?label=release)](https://github.com/bmaged23/industrial-pulse/releases)
+[![Docker Hub](https://img.shields.io/docker/v/bmaged23/industrial-pulse?sort=semver&label=docker%20hub)](https://hub.docker.com/r/bmaged23/industrial-pulse)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-green)](LICENSE)
 
-[**Case study**](https://bmaged23.github.io/industrial-pulse/) · [Demo](#demo) · [Results](#results) · [Monitoring](#monitoring) · [Run it](#run-it) · [API](#api) · [Docker](#docker) · [About me](#about-me)
+[**Case study**](https://bmaged23.github.io/industrial-pulse/) · [Demo](#demo) · [Results](#results) · [Monitoring](#monitoring) · [Run it](#run-it) · [API](#api) · [Docker](#docker) · [CI/CD](#cicd) · [About me](#about-me)
 
 </div>
 
@@ -129,10 +131,10 @@ documentation at `/docs`. [API guide](docs/guides/api.md)
 
 ## Docker
 
-| Image on Docker Hub | What it runs | Size on disk |
-|---|---|---|
-| [**bmaged23/industrial-pulse**](https://hub.docker.com/r/bmaged23/industrial-pulse) | API, engineer console, workers, dashboard | 3.9 GB |
-| [**bmaged23/industrial-pulse-airflow**](https://hub.docker.com/r/bmaged23/industrial-pulse-airflow) | retraining pipelines | 6.7 GB |
+| Image on Docker Hub | What it runs | Download | Size on disk |
+|---|---|---|---|
+| [**bmaged23/industrial-pulse**](https://hub.docker.com/r/bmaged23/industrial-pulse) | API, engineer console, workers, dashboard | 1.06 GB | 2.73 GB |
+| [**bmaged23/industrial-pulse-airflow**](https://hub.docker.com/r/bmaged23/industrial-pulse-airflow) | retraining pipelines | 1.77 GB | 5.05 GB |
 
 To use the published images instead of building them:
 
@@ -156,22 +158,34 @@ Passwords, keys and ports live in `.env`; model and release settings in [`config
 
 Unit, integration, end-to-end, load and failure tests are in [`tests/`](tests/README.md).
 
-<details>
-<summary><b>Project structure</b></summary>
+## CI/CD
+
+| When | What runs |
+|---|---|
+| Every push to `main` and every pull request | lint, type checks and the full test suite with at least 80% coverage ([CI](.github/workflows/ci.yml)); a dependency audit and a secret scan ([Security](.github/workflows/security.yml)), also weekly |
+| Every version tag | the [release pipeline](docs/guides/docker.md#how-a-release-is-published): both images are built from source, started and smoke-tested, checked to have exactly the model library versions in `uv.lock`, and scanned for vulnerabilities. Only then are they pushed to Docker Hub, with a [GitHub release](https://github.com/bmaged23/industrial-pulse/releases) and SBOMs |
+
+The library check matters because a model trained in the Airflow image is served by the app image. Before the
+first release, the new checks found two real problems: the Airflow image had numpy 1.26 while the app had 2.2,
+and PyTorch 2.8 had a known flaw that lets a malicious model file run code. Both are fixed in `0.2.6`.
+
+## Project structure
 
 ```text
 src/industrial_pulse/   application code (data, training, API, streaming, console, MLOps)
-airflow/                retraining pipelines
+airflow/                retraining pipelines (Airflow DAGs)
 configs/                training and release settings
-scripts/                training and report scripts
+scripts/                training, report and release-check scripts
 tests/                  unit, integration, end-to-end, load and failure tests
 results/                output of every experiment
-docs/                   guides, evaluation pages, model and data cards, images
+docs/                   guides, evaluation pages, model and data cards, case study, images
 infra/                  Airflow image, Postgres, Prometheus and Grafana setup
 migrations/             database schema changes
+data/                   data manifests and DVC pointers (the data itself is downloaded)
 dashboard/              older internal Streamlit view
+.github/workflows/      CI, security checks, benchmarks and the release pipeline
+.devcontainer/          GitHub Codespaces setup
 ```
-</details>
 
 ## About me
 
