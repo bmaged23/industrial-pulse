@@ -11,7 +11,8 @@ Training never runs inside an HTTP request handler.
 
 Every step runs in the application's own environment (`IP_PYTHON`), never in Airflow's
 interpreter. Those tasks see only their arguments, so each one is handed its step name and the
-run id from the step before.
+run id from the step before. Task parameters avoid Airflow's context names (`run_id`, `reason`,
+...): Airflow fills those itself and rejects a value passed for them.
 """
 
 from __future__ import annotations
@@ -53,10 +54,10 @@ def ip_retraining():
     @task.external_python(
         python=IP_PYTHON, expect_airflow=False, on_failure_callback=notify_failure
     )
-    def snapshot(run_id: str, reason: str) -> str:
+    def snapshot(retraining_run_id: str, retrain_reason: str) -> str:
         from industrial_pulse.mlops.dag_steps import step
 
-        return step("snapshot", run_id, reason or "manual")["run_id"]
+        return step("snapshot", retraining_run_id, retrain_reason or "manual")["run_id"]
 
     def make(name: str):
         @task.external_python(
@@ -65,26 +66,26 @@ def ip_retraining():
             expect_airflow=False,
             on_failure_callback=notify_failure,
         )
-        def run(run_id: str, step_name: str) -> str:
+        def run(retraining_run_id: str, step_name: str) -> str:
             from industrial_pulse.mlops.dag_steps import step
 
-            return step(step_name, run_id)["run_id"]
+            return step(step_name, retraining_run_id)["run_id"]
 
         return run
 
     @task.external_python(
         python=IP_PYTHON, expect_airflow=False, on_failure_callback=notify_failure
     )
-    def report(run_id: str) -> dict:
+    def report(retraining_run_id: str) -> dict:
         from industrial_pulse.mlops.dag_steps import step
 
-        return step("report", run_id)
+        return step("report", retraining_run_id)
 
     @task.external_python(python=IP_PYTHON, expect_airflow=False, trigger_rule="all_done")
-    def release_lock(run_id: str | None = None) -> None:
+    def release_lock(retraining_run_id: str | None = None) -> None:
         from industrial_pulse.mlops.dag_steps import step
 
-        step("release_lock", run_id)
+        step("release_lock", retraining_run_id)
 
     rid = acquire_lock()
     current = snapshot(rid, "{{ params.reason }}")

@@ -9,6 +9,70 @@ import pytest
 DAGS = pathlib.Path(__file__).resolve().parents[2] / "airflow" / "dags"
 FILES = sorted(p for p in DAGS.glob("*.py") if not p.name.startswith("_"))
 HELPERS = "industrial_pulse.mlops.airflow_support"  # the only module Airflow's own Python imports
+# Airflow 3.0's context keys (Context in Task SDK 1.0.6). Airflow fills a task parameter with such a
+# name itself and rejects a value the DAG passes for it, which only shows when the task runs. The
+# release smoke test checks the same against the list in the built image.
+AIRFLOW_CONTEXT_KEYS = frozenset(
+    {
+        "conn",
+        "dag",
+        "dag_run",
+        "data_interval_end",
+        "data_interval_start",
+        "ds",
+        "ds_nodash",
+        "exception",
+        "expanded_ti_count",
+        "inlet_events",
+        "inlets",
+        "logical_date",
+        "macros",
+        "map_index_template",
+        "outlet_events",
+        "outlets",
+        "params",
+        "prev_data_interval_end_success",
+        "prev_data_interval_start_success",
+        "prev_end_date_success",
+        "prev_start_date_success",
+        "reason",
+        "run_id",
+        "start_date",
+        "task",
+        "task_instance",
+        "task_instance_key_str",
+        "task_reschedule_count",
+        "templates_dict",
+        "test_mode",
+        "ti",
+        "triggering_asset_events",
+        "try_number",
+        "ts",
+        "ts_nodash",
+        "ts_nodash_with_tz",
+        "var",
+    }
+)
+
+
+def _is_task(fn: ast.FunctionDef) -> bool:
+    """Is `fn` decorated with @task or @task.<kind>, with or without arguments?"""
+    for d in fn.decorator_list:
+        target = d.func if isinstance(d, ast.Call) else d
+        if isinstance(target, ast.Name) and target.id == "task":
+            return True
+        if (
+            isinstance(target, ast.Attribute)
+            and isinstance(target.value, ast.Name)
+            and target.value.id == "task"
+        ):
+            return True
+    return False
+
+
+def _parameters(fn: ast.FunctionDef) -> set[str]:
+    a = fn.args
+    return {x.arg for x in a.posonlyargs + a.args + a.kwonlyargs}
 
 
 def _runs_in_app_env(fn: ast.FunctionDef) -> bool:
@@ -114,6 +178,19 @@ def test_tasks_in_the_application_environment_are_self_contained(path):
         assert not _outside_names(fn), f"{path.name}: {fn.name} uses {_outside_names(fn)}"
 
 
+@pytest.mark.parametrize("path", FILES, ids=lambda p: p.stem)
+def test_task_parameters_avoid_airflow_context_names(path):
+    tasks = [
+        fn
+        for fn in ast.walk(ast.parse(path.read_text()))
+        if isinstance(fn, ast.FunctionDef) and _is_task(fn)
+    ]
+    assert tasks
+    for fn in tasks:
+        clash = _parameters(fn) & AIRFLOW_CONTEXT_KEYS
+        assert not clash, f"{path.name}: {fn.name} has parameters Airflow reserves: {clash}"
+
+
 def test_the_checks_catch_the_old_mistakes():
     old = ast.parse(
         "def dag():\n"
@@ -129,6 +206,8 @@ def test_the_checks_catch_the_old_mistakes():
     assert owners and not _runs_in_app_env(owners[0])
     run = next(n for n in ast.walk(old) if isinstance(n, ast.FunctionDef) and n.name == "run")
     assert _outside_names(run) == {"go", "step"}
+    assert _is_task(run) and _is_task(owners[0])
+    assert _parameters(run) & AIRFLOW_CONTEXT_KEYS == {"run_id"}
 
 
 def test_dagbag_loads_when_airflow_is_installed(monkeypatch):

@@ -119,9 +119,10 @@ jobs:
           docker run --rm --entrypoint bash "$IMAGE" -c '
           set -e
           python - <<PY
-          import subprocess
+          import inspect, subprocess
           from airflow.models.dagbag import DagBag
           from airflow.providers.standard.operators.python import ExternalPythonOperator
+          from airflow.utils.context import KNOWN_CONTEXT_KEYS
           bag = DagBag("/opt/airflow/dags", include_examples=False)
           assert not bag.import_errors, bag.import_errors
           print("DAGs:", sorted(bag.dag_ids))
@@ -133,6 +134,13 @@ jobs:
               subprocess.run([t.python, "-c", code], check=True)
           print("Tasks run by IP_PYTHON:", sorted(d + "." + t.task_id for d, t in tasks))
           assert len(tasks) == 14, len(tasks)
+          # Airflow fills a task parameter named like a context key (run_id, reason, ...) itself and
+          # rejects the value the DAG passes for it, which only shows when the task runs.
+          for d in bag.dags.values():
+              for t in d.tasks:
+                  if hasattr(t, "python_callable"):
+                      clash = set(inspect.signature(t.python_callable).parameters) & set(KNOWN_CONTEXT_KEYS)
+                      assert not clash, (d.dag_id, t.task_id, clash)
           PY
           "$IP_PYTHON" -c "import industrial_pulse.api.retrain, industrial_pulse.mlops.dag_steps, industrial_pulse.mlops.service, industrial_pulse.registry.release, torch, sklearn, lightgbm"
           '
