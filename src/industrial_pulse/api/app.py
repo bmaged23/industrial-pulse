@@ -26,7 +26,7 @@ from typing import Any, Literal
 
 from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, PlainTextResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import and_, create_engine, delete, func, insert, select, text, update
 from sqlalchemy.exc import IntegrityError
@@ -123,6 +123,15 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="IndustrialPulse API", version="0.1.0", lifespan=lifespan)
 
 
+UI_DOWN = """<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Not available</title>
+<link rel="stylesheet" href="/static/app.css"><main class="error-page">
+<h1>The system is not answering right now</h1>
+<p>Nothing you did caused this. Wait a minute, then reload the page.</p>
+<p>If it stays like this, tell your administrator and give them this code:
+<span class="mono">{rid}</span></p></main></html>"""
+
+
 @app.middleware("http")
 async def request_context(request: Request, call_next):
     rid = request.headers.get("X-Request-ID") or uuid.uuid4().hex
@@ -132,10 +141,19 @@ async def request_context(request: Request, call_next):
         response = await call_next(request)
     except Exception:
         log.exception("unhandled error request_id=%s", rid)
-        response = JSONResponse(
-            {"error": {"code": "internal_error", "message": "internal error", "request_id": rid}},
-            status_code=500,
-        )
+        if request.url.path.startswith("/ui"):  # a person, not a program: plain words
+            response = HTMLResponse(UI_DOWN.format(rid=rid), status_code=500)
+        else:
+            response = JSONResponse(
+                {
+                    "error": {
+                        "code": "internal_error",
+                        "message": "internal error",
+                        "request_id": rid,
+                    }
+                },
+                status_code=500,
+            )
     response.headers["X-Request-ID"] = rid
     route = request.scope.get("route")
     name = getattr(route, "path", "unmatched")
@@ -519,6 +537,30 @@ def readings_arriving() -> bool:
     if last.tzinfo is None:  # SQLite drops the zone; the values are stored in UTC
         last = last.replace(tzinfo=UTC)
     return (datetime.now(UTC) - last).total_seconds() < RESET_QUIET_S
+
+
+STUCK_S = 90.0  # readings queued but nothing stored for this long: the workers are not running
+
+
+def _age_s(value: datetime | None) -> float:
+    if value is None:
+        return float("inf")
+    if value.tzinfo is None:  # SQLite drops the zone; the values are stored in UTC
+        value = value.replace(tzinfo=UTC)
+    return (datetime.now(UTC) - value).total_seconds()
+
+
+def readings_stuck() -> bool:
+    """Readings wait in Kafka, but none has been stored for a while: nobody is working on them."""
+    try:
+        if not queued_readings():
+            return False
+    except Exception:
+        return False  # the broker check on the page already reports this
+    with state.db.connect() as c:
+        last = c.execute(select(func.max(t.sensor_readings.c.ingest_time))).scalar()
+        started = c.execute(select(func.max(t.replay_runs.c.created_at))).scalar()
+    return min(_age_s(last), _age_s(started)) > STUCK_S
 
 
 @app.post("/v1/simulator/reset")

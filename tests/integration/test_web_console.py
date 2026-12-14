@@ -266,3 +266,56 @@ def test_menu_count_is_not_capped_at_what_the_alerts_page_shows(web, monkeypatch
     ]
     monkeypatch.setattr(routes, "_alerts", lambda who, show, limit=200: rows[:limit])
     assert ">250</span>" in c.get("/ui/partials/warnings").text
+
+
+def test_activity_hides_routine_sign_ins(web):
+    c, *_ = web
+    _sign_in(c)
+    c.post("/ui/login", data={"username": "eng1", "password": "wrong-password-1"})
+    _sign_in(c)
+    page = c.get("/ui/activity").text
+    assert "You signed in" not in page and "A sign-in failed" in page
+
+
+def test_retrain_button_is_off_when_the_service_is_down(web, monkeypatch):
+    c, *_ = web
+    _sign_in(c)
+    monkeypatch.setattr(retrain, "airflow_available", lambda: False)
+    page = c.get("/ui/model").text
+    assert "Retraining is switched off right now" in page
+    assert re.search(r"<button class=\"btn primary\" disabled>Start retraining", page)
+    monkeypatch.setattr(retrain, "airflow_available", lambda: True)
+    page = c.get("/ui/model").text
+    assert "switched off" not in page and '<button class="btn primary">Start retraining' in page
+
+
+def test_simulator_says_when_nothing_works_on_the_readings(web, monkeypatch):
+    c, *_ = web
+    _sign_in(c)
+    monkeypatch.setattr("industrial_pulse.api.app.queued_readings", lambda: 50)
+    monkeypatch.setattr("industrial_pulse.api.app.STUCK_S", -1.0)
+    assert "nothing is working on them" in c.get("/ui/live").text
+    monkeypatch.setattr("industrial_pulse.api.app.queued_readings", lambda: 0)
+    assert "nothing is working on them" not in c.get("/ui/live").text
+
+
+def test_broken_page_speaks_plainly(web, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from industrial_pulse.api import app as api_app
+    from industrial_pulse.web import routes
+
+    def boom(who):
+        raise RuntimeError("database gone")
+
+    c, *_ = web
+    _sign_in(c)
+    monkeypatch.setattr(routes, "_fleet", boom)
+    quiet = TestClient(api_app.app, raise_server_exceptions=False)
+    quiet.cookies = c.cookies
+    r = quiet.get("/ui/")
+    assert (
+        r.status_code == 500
+        and "not answering right now" in r.text
+        and "internal_error" not in r.text
+    )

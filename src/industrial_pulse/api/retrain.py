@@ -310,6 +310,26 @@ def _airflow_call(method: str, path: str, timeout: float = 15.0, **kwargs: Any) 
         raise AirflowError(f"Airflow unreachable: {type(exc).__name__}") from None
 
 
+_available: tuple[float, bool] = (0.0, False)
+
+
+def airflow_available(max_age: float = 20.0) -> bool:
+    """Can the retraining service be reached right now? Asked at most every `max_age` seconds."""
+    global _available
+    import time
+
+    checked, ok = _available
+    if time.monotonic() - checked < max_age:
+        return ok
+    try:
+        _airflow_call("GET", "/api/v2/version", timeout=3.0)
+        ok = True
+    except AirflowError:
+        ok = False
+    _available = (time.monotonic(), ok)
+    return ok
+
+
 def trigger_dag(dag_id: str, conf: dict[str, Any], timeout: float = 15.0) -> str:
     """Start a DAG run through the Airflow REST API. Returns the run id."""
     body = {"logical_date": None, "conf": conf}

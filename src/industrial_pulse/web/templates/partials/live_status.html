@@ -12,7 +12,8 @@
 </section>
 <section class="card">
   <div class="card-head"><h2>What has been played</h2></div>
-  {% if arriving %}<p class="next-step warn"><span><b>Still working on the readings.</b> Engine cards and alerts keep changing until this message goes away.</span></p>{% endif %}
+  {% if stuck %}<div class="alert-box crit" role="alert"><span aria-hidden="true">✖</span> <span><b>Readings are waiting, but nothing is working on them.</b> The engine cards will not change until this is fixed. Tell your administrator: the processing service has stopped.</span></div>
+  {% elif arriving %}<p class="next-step warn"><span><b>Still working on the readings.</b> Engine cards and alerts keep changing until this message goes away.</span></p>{% endif %}
   {% for r in replays[:4] %}
   <div class="flight">
     {% if r.status == "done" %}<span class="badge ok"><span aria-hidden="true">✔</span> Done</span>{% elif r.status == "running" %}<span class="badge info"><span class="spinner sm" aria-hidden="true"></span> Playing</span>{% else %}<span class="badge crit"><span aria-hidden="true">✖</span> Stopped</span>{% endif %}

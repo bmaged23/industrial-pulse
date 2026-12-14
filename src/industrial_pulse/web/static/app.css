@@ -284,3 +284,6 @@ input:focus, select:focus { outline: none; border-color: var(--brand); box-shado
 @keyframes toast-in { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
 /* room to scroll every button out from under an open pop-up */
 body:has(#warnings .toast:not([hidden])) main { padding-bottom: 230px; }
+.alert-box.warn { background: #fffaeb; border-color: #fedf89; color: #7a2e0e; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.error-page { max-width: 640px; margin: 12vh auto; padding: 32px; background: #fff; border-radius: 14px; }

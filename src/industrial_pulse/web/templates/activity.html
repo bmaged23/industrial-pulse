@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}My activity{% endblock %}
 {% block heading %}My activity{% endblock %}
-{% block sub %}Everything you did here, newest first. It is recorded so that others can see who decided what{% if who.role == "admin" %} (administrators see everyone){% endif %}.{% endblock %}
+{% block sub %}What you did here, newest first, and any failed sign-in to your account. It is recorded so that others can see who decided what{% if who.role == "admin" %} (administrators see everyone){% endif %}.{% endblock %}
 {% block content %}
 {% set names = {"login": "You signed in", "logout": "You signed out", "login.failed": "A sign-in failed (wrong password)", "alert.ack": "You marked an alert as done", "replay.start": "You played recorded flights", "simulator.reset": "You erased the played history (Start fresh)", "retrain.request": "You asked for a new model version", "retrain.approve": "You put the new model version into use", "retrain.reject": "You kept the current model", "user.create": "An account was created", "user.password_reset": "A password was changed"} %}
 <section class="card">

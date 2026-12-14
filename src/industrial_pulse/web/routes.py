@@ -485,7 +485,8 @@ def _live() -> dict[str, Any]:
 
     body = _json.loads(ready.body)
     replays = a.list_replays(limit=10)["items"]
-    return {"ready": body, "replays": replays, "arriving": a.readings_arriving()}
+    stuck = a.readings_stuck()
+    return {"ready": body, "replays": replays, "arriving": a.readings_arriving(), "stuck": stuck}
 
 
 @router.get("/live", response_class=HTMLResponse)
@@ -596,7 +597,17 @@ def model_page(request: Request):
         model = a.model_summary(who=who)
     except HTTPException as exc:
         model = {"error": exc.detail}
-    return page(request, "model.html", who, token, model=model, requests=_retraining(who))
+    from industrial_pulse.api import retrain
+
+    return page(
+        request,
+        "model.html",
+        who,
+        token,
+        model=model,
+        requests=_retraining(who),
+        can_retrain=retrain.airflow_available(),
+    )
 
 
 @router.get("/partials/retraining", response_class=HTMLResponse)
@@ -667,5 +678,8 @@ def help_page(request: Request):
 @router.get("/activity", response_class=HTMLResponse)
 def activity_page(request: Request):
     who, token = current(request)
-    items = api().my_audit(who=who, limit=100)["items"]
+    # normal sign-ins and sign-outs only bury the decisions; they stay in the audit log
+    routine = {"login", "logout"}
+    items = [a for a in api().my_audit(who=who, limit=500)["items"] if a["action"] not in routine]
+    items = items[:100]
     return page(request, "activity.html", who, token, items=items)

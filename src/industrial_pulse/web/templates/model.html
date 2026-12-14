@@ -22,12 +22,19 @@
 </section>
 {% endif %}
 <section class="card">
-  <div class="card-head"><h2>What does it learn from?</h2></div>
-  <p>From recorded engines of group FD001 that ran <b>until they failed</b>. It is then tested on other engines it has not seen.</p>
-  <p class="muted">Practice flights and live readings are <b>not</b> used for learning: nobody knows an engine's true remaining life until it fails. There is no way to add new engine records from this screen yet, so retraining learns again from the same records.</p>
+  <div class="card-head"><h2>What retraining does</h2></div>
+  <dl class="words">
+    <dt>What is trained again</dt><dd>The two parts that read the sensors: the one that estimates <b>flights left</b>, and the <b>near-failure alarm</b>. The warning limits (20 and 50 flights) stay the same.</dd>
+    <dt>What it learns from</dt><dd>70 recorded engines of group FD001 that ran <b>until they failed</b>, so the true end is known.</dd>
+    <dt>How it is checked</dt><dd>On 15 other engines it never saw, side by side with the model you use now, plus automatic safety checks.</dd>
+    <dt>How long</dt><dd>About 5 to 10 minutes. The current model keeps working the whole time.</dd>
+    <dt>What changes</dt><dd>Nothing, until you press <b>Approve</b>. If you reject it, it is thrown away.</dd>
+  </dl>
+  <p class="muted small">Practice flights and live readings are not used for learning: nobody knows an engine's true remaining life until it fails. There is no way to add new engine records from this screen yet, so retraining learns again from the same records.</p>
 </section>
 <section class="card">
   <div class="card-head"><h2>Why do you want a new version?</h2></div>
+  {% if not can_retrain %}<div class="alert-box warn" role="status"><span aria-hidden="true">⚠</span> Retraining is switched off right now, so the button is greyed out. The model in use keeps working. Ask your administrator to switch it on.</div>{% endif %}
   <form hx-post="/ui/model/retrain" hx-target="#retraining" hx-swap="innerHTML">
     <div class="chips">
       {% for text in ["Routine refresh", "The estimates look wrong", "Warnings come too late or too often"] %}
@@ -36,7 +43,7 @@
     </div>
     <div class="form-row">
       <label class="grow">Anything to add? (optional)<input name="reason" maxlength="1000" placeholder="Leave empty, or describe what you noticed"></label>
-      <button class="btn primary">Start retraining</button>
+      <button class="btn primary"{% if not can_retrain %} disabled{% endif %}>Start retraining</button>
     </div>
   </form>
 </section>
