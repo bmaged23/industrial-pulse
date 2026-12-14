@@ -29,6 +29,7 @@
   <section class="card">
     <div class="card-head"><h2>Early-warning score: the near-failure alarm over time</h2><span class="legend"><i class="sw anom"></i>Score (0–1)</span></div>
     <div class="chart-wrap">{{ anom_svg | safe }}<div class="readout" hidden></div></div>
+    {% if anom_note %}<p class="score-note {{ anom_note.cls }}">{{ anom_note.text }}</p>{% endif %}
   </section>
 </div>
 <section class="card">

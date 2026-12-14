@@ -1,0 +1,10 @@
+{% set v = model.rul.validation or {} %}
+<section class="card" id="model-now"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <div class="card-head"><h2>The model you use now</h2></div>
+  {% set score = model.holdout.rmse if model.holdout and model.holdout.rmse is not none else (v.rmse if v.rmse is defined else none) %}
+  <p class="big-line">Its estimates are typically off by about <b>{{ "%.1f" | format(score) if score is not none else "—" }} flights</b> (engine group {{ (model.subsets or []) | join(", ") }}).</p>
+  <details class="tech"><summary>Technical details</summary>
+    {% set fam = model.rul.family or "" %}
+    <p class="small muted">Release <span class="mono">{{ model.release_id }}</span> · {{ {"transformer": "Transformer", "lstm": "LSTM", "gru": "GRU", "lgbm": "LightGBM", "xgb": "XGBoost"}.get(fam, fam) }}{% if model.rul.n_parameters %} · {{ "%.0f" | format(model.rul.n_parameters / 1000) }}k parameters · {{ model.rul.window }}-cycle window{% endif %}{% if model.holdout and model.holdout.rmse is not none %} · RMSE {{ "%.2f" | format(model.holdout.rmse) }} cycles on the 15 hold-out engines{% endif %}{% if v.rmse is defined %} · validation RMSE {{ "%.2f" | format(v.rmse) }} cycles{% endif %}</p>
+  </details>
+</section>

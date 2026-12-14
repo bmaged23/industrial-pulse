@@ -192,6 +192,42 @@ def _score_lines(warning: float, critical: float) -> list[tuple[float, str, str]
     return [(warning, "warning", charts.WARN), (critical, "critical", charts.CRIT)]
 
 
+def _score_note(preds: list[dict[str, Any]], alarm: float, label: str) -> dict[str, str] | None:
+    """One plain sentence under the early-warning chart, so a flat 0 line does not look broken."""
+    m = re.search(r"RUL <= (\d+)", label or "")
+    horizon = m.group(1) if m else "30"
+    pts = [(p["cycle"], v) for p in preds if (v := _num(p["anomaly_score"])) is not None]
+    if not pts:
+        return None
+    latest, peak = pts[-1][1], max(v for _, v in pts)
+    if latest >= alarm:
+        first = next(c for c, v in pts if v >= alarm)
+        return {
+            "cls": "crit",
+            "text": f"Alarm on since flight {first}: the model thinks this engine is likely "
+            f"to fail within about {horizon} flights.",
+        }
+    if peak >= alarm:
+        first = next(c for c, v in pts if v >= alarm)
+        return {
+            "cls": "warn",
+            "text": f"The score crossed the alarm line at flight {first} and is below it now. "
+            "Keep an eye on it.",
+        }
+    if peak < 0.05:
+        return {
+            "cls": "ok",
+            "text": f"Quiet: no near-failure signs up to flight {pts[-1][0]}. "
+            f"This alarm only switches on in roughly the last {horizon} flights before a "
+            "failure, so a flat line at 0 is normal for a healthy engine.",
+        }
+    return {
+        "cls": "warn",
+        "text": f"Rising, but still below the alarm line ({alarm:.2f}). It switches on in "
+        f"roughly the last {horizon} flights before a failure.",
+    }
+
+
 def _fleet(who: sec.Principal) -> dict[str, Any]:
     data = api().engines(who=who, subset=None, level=None, limit=500, offset=0)
     order = {"critical": 0, "warning": 1, "normal": 2}
@@ -278,6 +314,7 @@ def engine_page(request: Request, engine_key: str):
         level=level or "normal",
         rul_svg=rul_svg,
         anom_svg=anom_svg,
+        anom_note=_score_note(preds, float(thr["warning"]), m["anomaly"].get("label", "")),
         alerts=alerts,
         table=preds[-10:][::-1],
         n_readings=len(h["readings"]),
@@ -613,7 +650,11 @@ def model_page(request: Request):
 @router.get("/partials/retraining", response_class=HTMLResponse)
 def retraining_partial(request: Request):
     who, _ = current(request)
-    return partial(request, "partials/retraining.html", requests=_retraining(who))
+    try:  # refresh "The model you use now" too, so an approval shows the new number at once
+        model = api().model_summary(who=who)
+    except HTTPException:
+        model = None
+    return partial(request, "partials/retraining.html", requests=_retraining(who), live_model=model)
 
 
 def _retrain_error(exc: HTTPException) -> str:

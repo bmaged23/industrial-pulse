@@ -742,10 +742,19 @@ def ack_alert(alert_id: str, body: AckIn, who: sec.Principal = Depends(person)):
 
 @app.get("/v1/model")
 def model_summary(who: sec.Principal = Depends(auth)):
-    """The live release in plain terms: what it predicts, how good it was on validation."""
+    """The live release in plain terms: what it predicts and how good it is on the hold-out
+    engines (the same judge as the retraining comparison), else on validation."""
+    from industrial_pulse.api import retrain
+
+    if state.watcher is not None:  # just approved? show the new model, not the old one
+        state.watcher._next = 0.0
+    follow_release()
     if state.processor is None:
         raise HTTPException(503, state.load_error or "model not loaded")
     m = state.processor.bundle.manifest
+    holdout = retrain.saved_scores(_settings()["releases"]).get(m["release_id"])
+    if holdout is None:
+        _score_later(state.processor.bundle)
     hist_path = _settings()["releases"] / "HISTORY.json"
     import json as _json
 
@@ -762,8 +771,31 @@ def model_summary(who: sec.Principal = Depends(auth)):
             k: m["anomaly"].get(k) for k in ("family", "label", "thresholds", "validation")
         },
         "alert_policy": m.get("alert_policy"),
+        "holdout": holdout,
         "history": history[::-1],
     }
+
+
+_scoring: set[str] = set()
+
+
+def _score_later(bundle) -> None:
+    """Score a release on the hold-out engines once, in the background (a few seconds)."""
+    import threading
+
+    from industrial_pulse.api import retrain
+
+    if bundle.release_id in _scoring:
+        return
+    _scoring.add(bundle.release_id)
+
+    def run() -> None:
+        try:
+            retrain.score_release(_settings()["releases"], bundle)
+        except Exception:  # display only: the page falls back to the validation number
+            log.warning("hold-out score for %s failed", bundle.release_id, exc_info=True)
+
+    threading.Thread(target=run, name="holdout-score", daemon=True).start()
 
 
 class RetrainIn(BaseModel):

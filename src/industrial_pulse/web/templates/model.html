@@ -12,21 +12,14 @@
   <li><b>2. The computer learns and tests</b><span>A few minutes; nothing changes yet</span></li>
   <li><b>3. You decide</b><span>Use the new version, or keep the current one</span></li>
 </ol>
-<section class="card">
-  <div class="card-head"><h2>The model you use now</h2></div>
-  <p class="big-line">Its estimates are typically off by about <b>{{ "%.1f" | format(v.rmse) if v.rmse is defined else "—" }} flights</b> (engine group {{ (model.subsets or []) | join(", ") }}).</p>
-  <details class="tech"><summary>Technical details</summary>
-    {% set fam = model.rul.family or "" %}
-    <p class="small muted">Release <span class="mono">{{ model.release_id }}</span> · {{ {"transformer": "Transformer", "lstm": "LSTM", "gru": "GRU", "lgbm": "LightGBM", "xgb": "XGBoost"}.get(fam, fam) }}{% if model.rul.n_parameters %} · {{ "%.0f" | format(model.rul.n_parameters / 1000) }}k parameters · {{ model.rul.window }}-cycle window{% endif %}{% if v.rmse is defined %} · validation RMSE {{ "%.2f" | format(v.rmse) }} cycles{% endif %}</p>
-  </details>
-</section>
+{% include "partials/model_now.html" %}
 {% endif %}
 <section class="card">
   <div class="card-head"><h2>What retraining does</h2></div>
   <dl class="words">
     <dt>What is trained again</dt><dd>The two parts that read the sensors: the one that estimates <b>flights left</b>, and the <b>near-failure alarm</b>. The warning limits (20 and 50 flights) stay the same.</dd>
     <dt>What it learns from</dt><dd>70 recorded engines of group FD001 that ran <b>until they failed</b>, so the true end is known.</dd>
-    <dt>How it is checked</dt><dd>On 15 other engines it never saw, side by side with the model you use now, plus automatic safety checks.</dd>
+    <dt>How it is checked</dt><dd>On 15 other engines that neither model ever learned from, side by side with the model you use now, plus automatic safety checks.</dd>
     <dt>How long</dt><dd>About 5 to 10 minutes. The current model keeps working the whole time.</dd>
     <dt>What changes</dt><dd>Nothing, until you press <b>Approve</b>. If you reject it, it is thrown away.</dd>
   </dl>

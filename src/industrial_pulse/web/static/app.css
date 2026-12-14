@@ -287,3 +287,5 @@ body:has(#warnings .toast:not([hidden])) main { padding-bottom: 230px; }
 .alert-box.warn { background: #fffaeb; border-color: #fedf89; color: #7a2e0e; }
 .btn[disabled] { opacity: .45; cursor: not-allowed; }
 .error-page { max-width: 640px; margin: 12vh auto; padding: 32px; background: #fff; border-radius: 14px; }
+.score-note { margin: 10px 0 0; padding: 8px 12px; border-radius: 8px; font-size: 13px; line-height: 1.45; }
+.score-note.ok { background: var(--ok-bg); color: var(--ink); } .score-note.warn { background: var(--warn-bg); color: var(--warn); } .score-note.crit { background: var(--crit-bg); color: var(--crit); }

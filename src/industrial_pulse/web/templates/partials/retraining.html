@@ -106,3 +106,4 @@
   {% endif %}
 </section>
 </div>
+{% if live_model and not live_model.error %}{% with oob = true, model = live_model %}{% include "partials/model_now.html" %}{% endwith %}{% endif %}

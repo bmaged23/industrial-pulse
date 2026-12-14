@@ -12,8 +12,10 @@ an HTTP handler or the browser:
 
 The candidate is trained with the configured release recipe (`RELEASE_CONFIG`, default
 ``configs/mlops/release_transformer.yaml``) on the same split, with a new seed, and is never
-activated before an explicit approval. Gates compare candidate and champion on the validation
-engines of that split (never the official test): RMSE and per-engine NASA score may not get
+activated before an explicit approval. Gates compare candidate and champion on the hold-out
+engines of that split, which neither model trained on or used to stop training (both stop early on
+the validation engines, so those would flatter whichever model they picked); never the official
+test: RMSE and per-engine NASA score may not get
 worse than the `GateConfig` limits, anomaly recall may not drop more than its limit, the
 online/offline parity smoke test must pass, median latency stays within the ratio budget, and
 the bundle stays within its size budget. Promotion uses `promote_release` (canary replay,
@@ -135,6 +137,59 @@ def compare(
     }
 
 
+SCORES_FILE = "holdout_scores.json"
+_SCORE_KEYS = ("rmse", "mae", "nasa_score_per_engine", "recall", "n", "n_engines")
+
+
+def _holdout(cfg: dict[str, Any] | None = None):
+    """The hold-out engines of the release split and their fixed endpoints (the judge)."""
+    from industrial_pulse.data.prepare import load_processed
+    from industrial_pulse.data.splits import load_split
+    from industrial_pulse.evaluation.endpoints import sample_endpoints
+    from industrial_pulse.training.rul_tabular import split_frames
+
+    cfg = cfg or load_config(release_config_path())
+    root = data_dir()
+    split = load_split(root / cfg["split_file"])
+    judge = split_frames(load_processed(root, cfg["subsets"], "train"), split)["holdout"]
+    ends = sample_endpoints(judge, per_engine=5, max_rul=200, seed=42)[["engine_key", "cycle"]]
+    return judge, ends
+
+
+def saved_scores(releases_dir: Path) -> dict[str, dict[str, float]]:
+    import json
+
+    path = Path(releases_dir) / SCORES_FILE
+    try:
+        return json.loads(path.read_text()) if path.is_file() else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def save_scores(releases_dir: Path, scores: dict[str, dict[str, Any]]) -> None:
+    """Remember each release's hold-out score, so the Model page shows the same number as the
+    retraining comparison. Written atomically into the shared releases folder."""
+    import json
+
+    merged = saved_scores(releases_dir)
+    for rid, m in scores.items():
+        merged[rid] = {k: _finite(m.get(k)) for k in _SCORE_KEYS if k in m}
+    path = Path(releases_dir) / SCORES_FILE
+    tmp = path.with_suffix(f".{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(merged, indent=1, sort_keys=True))
+    tmp.replace(path)
+
+
+def score_release(releases_dir: Path, bundle) -> dict[str, float]:
+    """Hold-out score of one release (a few seconds); saved for next time."""
+    from industrial_pulse.mlops.lifecycle import cohort_metrics
+
+    judge, ends = _holdout()
+    m, _ = cohort_metrics(bundle, judge, ends)
+    save_scores(releases_dir, {bundle.release_id: m})
+    return saved_scores(releases_dir)[bundle.release_id]
+
+
 def _progress(db: Engine, request_id: str, step: int, percent: float, detail: str = "") -> None:
     """What the console's progress bar shows. Kept in `gates` until the results replace it."""
     try:
@@ -188,12 +243,16 @@ def build_and_gate(db: Engine, request_id: str, releases_dir: Path) -> str:
         train_s = time.perf_counter() - t0
         champ = ModelBundle.load(releases_dir / champion_id)
         cand = ModelBundle.load(cand_dir)
-        val = frames["validation"]
-        ends = sample_endpoints(val, per_engine=5, max_rul=200, seed=42)[["engine_key", "cycle"]]
-        m_champ, _ = cohort_metrics(champ, val, ends)
-        m_cand, _ = cohort_metrics(cand, val, ends)
-        champ_smoke = smoke_test(champ, val)
-        cand_smoke = smoke_test(cand, val)
+        judge = frames["holdout"]  # untouched by both models; see the module docstring
+        ends = sample_endpoints(judge, per_engine=5, max_rul=200, seed=42)[["engine_key", "cycle"]]
+        m_champ, _ = cohort_metrics(champ, judge, ends)
+        m_cand, _ = cohort_metrics(cand, judge, ends)
+        try:
+            save_scores(releases_dir, {champion_id: m_champ, cand.release_id: m_cand})
+        except OSError:  # display only; never fail a training run for it
+            log.warning("could not save hold-out scores", exc_info=True)
+        champ_smoke = smoke_test(champ, judge)
+        cand_smoke = smoke_test(cand, judge)
         result = compare(
             m_champ,
             m_cand,

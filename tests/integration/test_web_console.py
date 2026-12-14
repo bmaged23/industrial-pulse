@@ -7,6 +7,7 @@ import pytest
 from sqlalchemy import select
 
 from industrial_pulse.api import retrain
+from industrial_pulse.registry.bundle import current_release
 from industrial_pulse.storage import schema as t
 from tests.integration.test_engineer_ui_api import PW, _feed, env  # noqa: F401  (fixture)
 
@@ -114,7 +115,17 @@ def test_retraining_flow_in_the_console(web, monkeypatch):
     page = c.get("/ui/model").text
     assert "Waiting for your approval" in page and "Approve and go live" in page
     assert page.count("✔</span> Pass") == 7
+    live = retrain.saved_scores(releases)[current_release(releases)]["rmse"]
+    assert page.count('id="model-now"') == 1  # the box appears once on a full page
+    assert f"about <b>{live:.1f} flights</b>" in page  # same judge as the comparison table
+    assert "on the 15 hold-out engines" in page
     d = c.post(f"/ui/model/retrain/{rid}/decision", data={"decision": "approve"}, headers=hx)
+    retrain.promote(state.db, rid, releases, "eng1", "")  # Airflow task
+    new = retrain.saved_scores(releases)[current_release(releases)]["rmse"]
+    box = c.get("/ui/partials/retraining").text  # the open page updates its top box itself
+    assert 'id="model-now" hx-swap-oob="true"' in box and f"about <b>{new:.1f} flights</b>" in box
+    page = c.get("/ui/model").text  # no wait for the 10 s release check
+    assert f"about <b>{new:.1f} flights</b>" in page and current_release(releases) in page
     assert "Airflow is putting the new model live" in d.text
     assert calls[-1][0] == "ip_engineer_promotion"
 
@@ -319,3 +330,20 @@ def test_broken_page_speaks_plainly(web, monkeypatch):
         and "not answering right now" in r.text
         and "internal_error" not in r.text
     )
+
+
+def test_warning_score_note_explains_a_flat_line():
+    from industrial_pulse.web.routes import _score_note
+
+    label = "proxy y=1 if RUL <= 30 cycles"
+    quiet = _score_note([{"cycle": c, "anomaly_score": 0.0} for c in range(1, 144)], 0.89, label)
+    assert (
+        quiet["cls"] == "ok"
+        and "up to flight 143" in quiet["text"]
+        and "last 30 flights" in quiet["text"]
+    )
+    on = [{"cycle": c, "anomaly_score": 0.95 if c >= 5 else 0.0} for c in range(1, 8)]
+    assert _score_note(on, 0.89, label)["text"].startswith("Alarm on since flight 5")
+    was = [{"cycle": 1, "anomaly_score": 0.95}, {"cycle": 2, "anomaly_score": 0.1}]
+    assert _score_note(was, 0.89, label)["cls"] == "warn"
+    assert _score_note([], 0.89, label) is None

@@ -195,3 +195,31 @@ def test_release_watcher(release, tmp_path):
     assert w.check() is None
     (releases / "CURRENT").write_text("does-not-exist")
     assert w.check() is None and w.current_id == "does-not-exist"  # broken release: keep old
+
+
+def test_gate_judges_on_the_holdout_engines(env, monkeypatch, tmp_path):
+    """Both models stop training on the validation engines, so the check uses the hold-out ones."""
+    import json
+
+    from industrial_pulse.mlops import lifecycle
+
+    c, state, _, _, releases, _ = env
+    seen = []
+    real = lifecycle.cohort_metrics
+
+    def spy(bundle, frame, ends, **kw):
+        seen.append(set(frame["engine_key"]))
+        return real(bundle, frame, ends, **kw)
+
+    monkeypatch.setattr(lifecycle, "cohort_metrics", spy)
+    rid = c.post("/v1/retraining", json={"reason": "check"}, headers=_login(c)).json()["request_id"]
+    retrain.build_and_gate(state.db, rid, releases)
+    split = json.loads((tmp_path / "data" / "split.json").read_text())["engines"]
+    assert seen and all(s == set(split["holdout"]) for s in seen)
+    h = _login(c)
+    req = c.get("/v1/retraining", headers=h).json()["items"][0]
+    champion = current_release(releases)
+    scores = retrain.saved_scores(releases)  # the Model page shows the comparison's number
+    assert set(scores) == {champion, req["candidate_release"]}
+    assert scores[champion]["rmse"] == pytest.approx(req["gates"]["champion"]["rmse"])
+    assert c.get("/v1/model", headers=h).json()["holdout"] == scores[champion]

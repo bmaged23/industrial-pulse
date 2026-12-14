@@ -1,9 +1,10 @@
 """Airflow DAGs behind the engineer UI's "Request retraining" and "Approve" buttons.
 
 `ip_engineer_retraining` (conf: request_id): train a candidate with the release recipe, compare it
-with the live model on the validation engines, record the gate results and wait for the
-engineer. `ip_engineer_promotion` (conf: request_id, approver, note): canary-checked atomic
-promotion with automatic rollback; the API and the stream worker hot-reload the new release.
+with the live model on the hold-out engines (neither model trained or stopped on them), record the
+gate results and wait for the engineer. `ip_engineer_promotion` (conf: request_id, approver,
+note): canary-checked atomic promotion with automatic rollback; the API and the stream worker
+hot-reload the new release.
 
 Both are triggered by the API through the Airflow REST API; state lives in the application
 database (`retrain_requests`), so the UI shows progress without talking to Airflow.
