@@ -16,9 +16,9 @@ and monitoring. Companion image for retraining: [`bmaged23/industrial-pulse-airf
 
 ## See it working
 
-[![Screen recording of an engineer using the console. Click to watch the full 2-minute demo](https://raw.githubusercontent.com/bmaged23/industrial-pulse/main/docs/images/demo/engineer_console_tour.gif)](https://bmaged23.github.io/industrial-pulse/demo/)
+[![The full 2-minute screen recording of an engineer using the console. Click for the sharp 1080p video](https://raw.githubusercontent.com/bmaged23/industrial-pulse/main/docs/images/demo/engineer_console_tour.gif)](https://bmaged23.github.io/industrial-pulse/demo/)
 
-**[▶ Watch the full 2-minute demo](https://bmaged23.github.io/industrial-pulse/demo/)** (the preview above is the first 34 seconds)
+**[▶ Watch the sharp 1080p video](https://bmaged23.github.io/industrial-pulse/demo/)** (pause, full screen)
 
 ## How it works
 

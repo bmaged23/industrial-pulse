@@ -581,15 +581,19 @@ def join() -> None:
          "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(movie)],
         check=True,
     )  # fmt: skip
-    # README / Docker Hub preview: the first steps only, small enough to load fast
-    gif = (
-        f"trim=start={title_s - 0.3}:duration=34,setpts=PTS-STARTPTS,fps=10,"
-        "scale=1024:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];"
-        "[b][p]paletteuse=dither=sierra2_4a:diff_mode=rectangle"
-    )
+    # README / Docker Hub: the whole demo as a looping GIF, 1024 px at 10 fps. Ordered dithering
+    # and a palette from the whole picture keep it near 7 MB (error diffusion made it 24 MB)
+    # without specks in the gradients.
+    palette, scale = tmp / "palette.png", "fps=10,scale=1024:-1:flags=lanczos"
     subprocess.run(
-        ["ffmpeg", "-y", "-loglevel", "error", "-i", str(movie), "-vf", gif,
-         str(DEMO / "engineer_console_tour.gif")],
+        ["ffmpeg", "-y", "-loglevel", "error", "-i", str(movie), "-vf",
+         f"{scale},palettegen=max_colors=128:stats_mode=full:reserve_transparent=0", str(palette)],
+        check=True,
+    )  # fmt: skip
+    subprocess.run(
+        ["ffmpeg", "-y", "-loglevel", "error", "-i", str(movie), "-i", str(palette), "-lavfi",
+         f"{scale}[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle",
+         "-loop", "0", str(DEMO / "engineer_console_tour.gif")],
         check=True,
     )  # fmt: skip
     print("demo", round(seconds(movie), 1), "s ->", movie)

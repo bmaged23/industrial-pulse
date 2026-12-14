@@ -46,9 +46,9 @@ worst engine, reads its likely range, charts and the reasons behind the estimate
 they ask for a new model. It is judged on 15 engines that neither model learned from, passes all 7 safety checks,
 and goes live after approval without a restart.
 
-[![Screen recording of an engineer using the console. Click to watch the full 2-minute demo](docs/images/demo/engineer_console_tour.gif)](https://bmaged23.github.io/industrial-pulse/demo/)
+[![The full 2-minute screen recording of an engineer using the console. Click for the sharp 1080p video](docs/images/demo/engineer_console_tour.gif)](https://bmaged23.github.io/industrial-pulse/demo/)
 
-[**▶ Watch the full 2-minute demo**](https://bmaged23.github.io/industrial-pulse/demo/) (plays in your browser; the preview above is the first 34 seconds) · [**Step-by-step guide with pictures**](docs/guides/how-to-use.md) · [Technical console guide](docs/guides/engineer-console.md)
+[**▶ Watch the sharp 1080p video**](https://bmaged23.github.io/industrial-pulse/demo/) (pause, full screen) · [**Step-by-step guide with pictures**](docs/guides/how-to-use.md) · [Technical console guide](docs/guides/engineer-console.md)
 
 ## How it works
 
