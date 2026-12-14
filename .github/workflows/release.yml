@@ -1,14 +1,25 @@
 name: Release
 
-# Runs only on a version tag pushed by the maintainer. Builds the runtime image, scans it,
-# produces an SBOM, and publishes to Docker Hub and a GitHub release. Needs the repository
-# secrets DOCKERHUB_USERNAME and DOCKERHUB_TOKEN (never stored in the repo).
+# Pushing a version tag (vX.Y.Z) publishes a release. Nothing is published unless every step
+# before it passes: the CI checks, a build of both images from source, a start-up smoke test of
+# each image, a check that their model libraries are exactly the versions in uv.lock, and a
+# vulnerability scan. Then both images go to Docker Hub (version tag and `latest`) and a GitHub
+# release is created with their SBOMs.
+#
+# "Run workflow" (manual) is a dry run: everything except publishing, plus a Docker Hub sign-in
+# check when the token is set. Needs the repository secrets DOCKERHUB_USERNAME and DOCKERHUB_TOKEN
+# (a Docker Hub personal access token with Read & Write; never stored in the repo).
 on:
   push:
     tags: ["v*.*.*"]
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   verify:
@@ -16,61 +27,161 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The tag is the version the docs and Codespaces use
+        if: github.event_name == 'push'
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          grep -q "IP_VERSION:-$v}" .devcontainer/setup.sh \
+            || { echo "::error::.devcontainer/setup.sh does not default to $v"; exit 1; }
+          grep -q "currently $v)" docs/guides/docker-hub-overview.md \
+            || { echo "::error::docs/guides/docker-hub-overview.md does not name $v as newest"; exit 1; }
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-      - run: uv sync --locked --extra torch --extra serve
-      - run: uv run ruff check src tests && uv run pytest -q -m "not real_data"
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install locked environment (CPU torch), as in CI
+        run: uv sync --locked --extra torch --extra serve --extra xai --extra mlops --extra bench --extra dashboard
+      - name: Lint, types and tests, as in CI
+        run: |
+          uv run ruff check src tests airflow dashboard
+          uv run ruff format --check src tests airflow dashboard
+          uv run mypy
+          uv run pytest -q -m "not real_data"
 
   image:
     needs: verify
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    permissions:
-      contents: write
-      id-token: write
+    timeout-minutes: 75
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - name: industrial-pulse
+            file: Dockerfile
+            target: runtime
+            python: /opt/venv/bin/python
+          - name: industrial-pulse-airflow
+            file: infra/airflow/Dockerfile
+            target: ""
+            python: /opt/ip-venv/bin/python
+    env:
+      IMAGE: scan/${{ matrix.name }}:ci
+      HAS_HUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Free disk space for the image build
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
-          images: bmaged23/industrial-pulse
+          images: bmaged23/${{ matrix.name }}
           tags: |
             type=semver,pattern={{version}}
             type=raw,value=latest
-      - name: Build (local, for scanning)
+      - name: Build from source (local, for testing and scanning)
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          target: runtime
+          file: ${{ matrix.file }}
+          target: ${{ matrix.target }}
           load: true
-          tags: industrial-pulse:scan
+          tags: ${{ env.IMAGE }}
+      - name: Smoke test (app starts and serves the console)
+        if: matrix.name == 'industrial-pulse'
+        run: |
+          docker run -d --name smoke -p 127.0.0.1:8000:8000 \
+            -e DATABASE_URL=sqlite+pysqlite:////tmp/smoke.db "$IMAGE"
+          for i in $(seq 1 45); do curl -fsS -m 3 http://127.0.0.1:8000/healthz && break; sleep 2; done
+          curl -fsS -m 5 http://127.0.0.1:8000/healthz
+          curl -fsS -m 5 http://127.0.0.1:8000/ui/login | grep -q "Sign in"
+          docker logs smoke 2>&1 | tail -n 20
+          docker rm -f smoke
+      - name: Smoke test (every DAG loads, retraining environment imports)
+        if: matrix.name == 'industrial-pulse-airflow'
+        run: |
+          docker run --rm --entrypoint bash "$IMAGE" -c '
+          set -e
+          python - <<PY
+          from airflow.models.dagbag import DagBag
+          bag = DagBag("/opt/airflow/dags", include_examples=False)
+          assert not bag.import_errors, bag.import_errors
+          print("DAGs:", sorted(bag.dag_ids))
+          PY
+          "$IP_PYTHON" -c "import industrial_pulse.api.retrain, industrial_pulse.registry.release, torch, sklearn, lightgbm"
+          '
+      - name: Model libraries are exactly the versions in uv.lock
+        run: python3 scripts/ci/check_image_libs.py "$IMAGE" "${{ matrix.python }}"
       - name: Vulnerability scan (fails on fixable HIGH/CRITICAL)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: industrial-pulse:scan
+          image-ref: ${{ env.IMAGE }}
+          scanners: vuln
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: "1"
+          timeout: 15m0s
       - name: SBOM (SPDX)
         uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
-          image: industrial-pulse:scan
+          image: ${{ env.IMAGE }}
           format: spdx-json
-          output-file: sbom.spdx.json
-          upload-artifact: true
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+          output-file: sbom-${{ matrix.name }}.spdx.json
+          upload-artifact: false
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-${{ matrix.name }}
+          path: sbom-${{ matrix.name }}.spdx.json
+      - name: Docker Hub sign-in
+        if: github.event_name == 'push' || env.HAS_HUB_TOKEN == 'true'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - name: Push
+      - name: Dry run without a token
+        if: github.event_name != 'push' && env.HAS_HUB_TOKEN != 'true'
+        run: echo "::warning::DOCKERHUB_TOKEN is not set, so the Docker Hub sign-in was not checked"
+      - name: Push to Docker Hub
+        if: github.event_name == 'push'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          target: runtime
+          file: ${{ matrix.file }}
+          target: ${{ matrix.target }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-      - name: GitHub release with SBOM
+
+  release:
+    needs: image
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: sbom-*
+          merge-multiple: true
+      - name: GitHub release with both SBOMs
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" sbom.spdx.json --generate-notes --title "$GITHUB_REF_NAME"
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          {
+            echo "Docker images, built from this tag by the release workflow:"
+            echo
+            echo "- \`docker pull bmaged23/industrial-pulse:$v\`"
+            echo "- \`docker pull bmaged23/industrial-pulse-airflow:$v\`"
+            echo
+            echo "Before publishing, both images passed the CI checks, a start-up smoke test, a check that"
+            echo "their model libraries are exactly the versions in \`uv.lock\`, and a vulnerability scan"
+            echo "(no fixable high or critical findings). Their SBOMs (SPDX) are attached."
+            echo
+            echo "What changed: see the version table in [docs/guides/docker-hub-overview.md]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/guides/docker-hub-overview.md)."
+          } > notes.md
+          gh release create "$GITHUB_REF_NAME" sbom-*.spdx.json --repo "$GITHUB_REPOSITORY" \
+            --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
