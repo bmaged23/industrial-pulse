@@ -97,6 +97,14 @@ jobs:
           target: ${{ matrix.target }}
           load: true
           tags: ${{ env.IMAGE }}
+      - name: Image size on disk
+        continue-on-error: true
+        env:
+          NAME: ${{ matrix.name }}
+        run: |
+          size=$(docker image ls "$IMAGE" --format '{{.Size}}')
+          echo "$NAME: $size"
+          echo "### $NAME: $size on disk" >> "$GITHUB_STEP_SUMMARY"
       - name: Smoke test (app starts and serves the console)
         if: matrix.name == 'industrial-pulse'
         run: |
