@@ -614,9 +614,15 @@ def _estimate(step: int, elapsed: float, typical: float) -> dict[str, Any]:
 
 
 def _retraining(who: sec.Principal) -> list[dict[str, Any]]:
-    items = [dict(r) for r in api().list_retraining(who=who, limit=10)["items"]]
+    a = api()
+    a.follow_release()
+    items = [dict(r) for r in a.list_retraining(who=who, limit=10)["items"]]
     typical = _typical_seconds(items)
     for r in items:
+        # approved once, but another model is in use now (rolled back or replaced): not "Live"
+        r["replaced"] = (
+            r["status"] == "approved" and r.get("candidate_release") != a.state.release_id
+        )
         if r["status"] in ("queued", "training") and r.get("created_at"):
             created = r["created_at"]
             created = created if created.tzinfo else created.replace(tzinfo=UTC)

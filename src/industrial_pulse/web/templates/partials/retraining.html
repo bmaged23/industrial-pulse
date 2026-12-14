@@ -53,7 +53,7 @@
   {% endif %}
 {% endmacro %}
 {% macro body(r, newest) %}
-  {% set cls, label = RETRAIN_STATUS.get(r.status, ("muted", r.status)) %}
+  {% set cls, label = ("muted", "Was live, not in use now") if r.replaced else RETRAIN_STATUS.get(r.status, ("muted", r.status)) %}
   <header>
     <span class="badge {{ cls }}">{% if r.status in ["queued", "training", "promoting"] %}<span class="spinner sm" aria-hidden="true"></span>{% endif %} {{ label }}</span>
     <b>{{ r.reason }}</b>
@@ -74,6 +74,8 @@
   {% elif r.status == "failed" %}
     {% if r.note and r.note.startswith(("Airflow unreachable", "Airflow refused", "Airflow is not")) %}
     <p>Retraining was switched off, so nothing was trained and nothing changed.</p>
+    {% elif r.decided_by and r.candidate_release %}
+    <p>The new version was approved, but putting it into use did not finish. The model you had is still in use, unchanged. You can ask again.</p>
     {% else %}
     <p>Learning did not finish, so nothing changed. You can simply try again.</p>
     {% endif %}
@@ -86,8 +88,9 @@
     <button class="btn primary" name="decision" value="approve">Approve and go live</button>
     <button class="btn danger-ghost" name="decision" value="reject">Reject</button>
   </form>
-  {% elif r.note and not r.note.startswith(("Airflow unreachable", "Airflow refused", "Airflow is not")) %}<p class="small muted">{{ r.note }}</p>{% endif %}
-  {% if r.airflow_run_id and r.status in ["queued", "training", "promoting", "failed"] %}<details class="tech"><summary>Technical details</summary><p class="small muted">Airflow run <span class="mono">{{ r.airflow_run_id }}</span> ({{ r.airflow_dag }})</p></details>{% endif %}
+  {% elif r.note and r.status != "failed" %}<p class="small muted">{{ r.note }}</p>{% endif %}
+  {% set raw = r.note if r.status == "failed" and r.note and not r.note.startswith(("Airflow unreachable", "Airflow refused", "Airflow is not")) else none %}
+  {% if (r.airflow_run_id and r.status in ["queued", "training", "promoting", "failed"]) or raw %}<details class="tech"><summary>Technical details</summary>{% if r.airflow_run_id %}<p class="small muted">Airflow run <span class="mono">{{ r.airflow_run_id }}</span> ({{ r.airflow_dag }})</p>{% endif %}{% if raw %}<p class="small muted mono">{{ raw }}</p>{% endif %}</details>{% endif %}
 {% endmacro %}
 <div{% if active %} hx-get="/ui/partials/retraining" hx-trigger="every 4s" hx-target="#retraining" hx-swap="innerHTML"{% endif %}>
 {% if flash %}<div class="alert-box ok" role="status"><span aria-hidden="true">✔</span> {{ flash }}</div>{% endif %}

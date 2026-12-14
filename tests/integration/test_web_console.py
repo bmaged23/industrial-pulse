@@ -126,6 +126,13 @@ def test_retraining_flow_in_the_console(web, monkeypatch):
     assert 'id="model-now" hx-swap-oob="true"' in box and f"about <b>{new:.1f} flights</b>" in box
     page = c.get("/ui/model").text  # no wait for the 10 s release check
     assert f"about <b>{new:.1f} flights</b>" in page and current_release(releases) in page
+    assert "Was live, not in use now" not in page  # the approved version is the live one
+    from industrial_pulse.registry.bundle import rollback
+
+    rollback(releases, "test")
+    state.watcher._next = 0.0
+    page = c.get("/ui/model").text  # rolled back: the old request is no longer called live
+    assert "Was live, not in use now" in page
     assert "Airflow is putting the new model live" in d.text
     assert calls[-1][0] == "ip_engineer_promotion"
 
@@ -347,3 +354,31 @@ def test_warning_score_note_explains_a_flat_line():
     was = [{"cycle": 1, "anomaly_score": 0.95}, {"cycle": 2, "anomaly_score": 0.1}]
     assert _score_note(was, 0.89, label)["cls"] == "warn"
     assert _score_note([], 0.89, label) is None
+
+
+def test_failed_go_live_says_so_plainly(web, monkeypatch):
+    """Approved, then the promotion run died: not 'learning did not finish', and no raw text."""
+    from industrial_pulse.mlops.gates import GateConfig
+
+    c, state, _, _, releases, _ = web
+    monkeypatch.setattr(
+        retrain,
+        "GateConfig",
+        lambda: GateConfig(
+            max_old_degradation=10, max_nasa_regression=10, max_recall_drop=1, max_latency_ratio=1e3
+        ),
+    )
+    _, hx = _sign_in(c)
+    c.post("/ui/model/retrain", data={"reason": "drift"}, headers=hx)
+    rid = c.get("/v1/retraining", headers={"X-API-Key": "test-key"}).json()["items"][0][
+        "request_id"
+    ]
+    retrain.build_and_gate(state.db, rid, releases)
+    c.post(f"/ui/model/retrain/{rid}/decision", data={"decision": "approve"}, headers=hx)
+    monkeypatch.setattr(retrain, "dag_run_state", lambda d, r: "failed")
+    monkeypatch.setattr(retrain, "_last_reconcile", 0.0)
+    frag = c.get("/ui/partials/retraining").text
+    assert "approved, but putting it into use did not finish" in frag
+    assert "Learning did not finish" not in frag
+    plain, tech = frag.split("Technical details", 1)
+    assert "Airflow promotion run" not in plain and "Airflow promotion run" in tech

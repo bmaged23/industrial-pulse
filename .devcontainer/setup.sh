@@ -2,7 +2,7 @@
 # Start IndustrialPulse in a GitHub Codespace from the published images, with a demo sign-in.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION="${IP_VERSION:-0.2.4}"
+VERSION="${IP_VERSION:-0.2.5}"
 
 random_hex() { od -An -N "$1" -tx1 /dev/urandom | tr -d ' \n'; }
 
