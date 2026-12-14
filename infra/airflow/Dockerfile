@@ -13,17 +13,24 @@ ARG UV_IMAGE=ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80
 FROM ${UV_IMAGE} AS uv
 
 FROM apache/airflow:3.0.6-python3.12
-COPY --from=uv /uv /usr/local/bin/uv
 COPY --chown=airflow:root pyproject.toml uv.lock README.md /opt/ip/
 COPY --chown=airflow:root src /opt/ip/src
 COPY --chown=airflow:root configs /app/configs
 COPY --chown=airflow:root airflow/dags /opt/airflow/dags
-# The image's default user cannot write to /opt: create the venv directory as root.
 USER root
-RUN mkdir -p /opt/ip-venv && chown airflow:root /opt/ip-venv && chmod 775 /opt/ip-venv
+# System security updates: the release scan blocks on any fixable high or critical finding.
+# Microsoft's ODBC driver is held, because upgrading it means accepting Microsoft's licence again.
+# The image's default user cannot write to /opt, so the venv directory is created here as root.
+RUN export DEBIAN_FRONTEND=noninteractive \
+ && if dpkg -s msodbcsql18 >/dev/null 2>&1; then apt-mark hold msodbcsql18; fi \
+ && apt-get update && apt-get upgrade -y \
+ && apt-get clean && rm -rf /var/lib/apt/lists/* \
+ && mkdir -p /opt/ip-venv && chown airflow:root /opt/ip-venv && chmod 775 /opt/ip-venv
 USER airflow
 WORKDIR /opt/ip
-RUN python -m venv /opt/ip-venv \
+# uv is mounted only for this step, so it is not part of the image.
+RUN --mount=from=uv,source=/uv,target=/usr/local/bin/uv \
+    python -m venv /opt/ip-venv \
  && UV_PROJECT_ENVIRONMENT=/opt/ip-venv UV_PYTHON_DOWNLOADS=never UV_LINK_MODE=copy \
     UV_COMPILE_BYTECODE=1 uv sync --locked --no-dev --no-editable --no-cache \
       --extra serve --extra mlops --extra xai --extra torch \

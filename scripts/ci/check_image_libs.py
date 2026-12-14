@@ -35,15 +35,18 @@ PROBE = (
 
 def main(image: str, python: str) -> int:
     lock = tomllib.loads((Path(__file__).resolve().parents[2] / "uv.lock").read_text())
-    locked = {p["name"]: p["version"] for p in lock["package"]}
+    locked: dict[str, set[str]] = {}  # a package can be locked twice (e.g. torch for macOS)
+    for p in lock["package"]:
+        locked.setdefault(p["name"], set()).add(p["version"])
     run = ["docker", "run", "--rm", "--entrypoint", python, image, "-c", PROBE]
     found = json.loads(subprocess.run(run, check=True, capture_output=True, text=True).stdout)
     bad = 0
     for name in LIBS:
-        want, got = locked.get(name), found.get(name)
-        same = want == got
+        want, got = locked.get(name, set()), found.get(name)
+        same = got in want
         bad += not same
-        print(f"{'ok ' if same else 'BAD'} {name:<13} lock {want!s:<12} image {got}")
+        shown = " or ".join(sorted(want)) or "-"
+        print(f"{'ok ' if same else 'BAD'} {name:<13} lock {shown:<22} image {got}")
     if bad:
         print(f"{image}: {bad} model libraries differ from uv.lock", file=sys.stderr)
     return 1 if bad else 0

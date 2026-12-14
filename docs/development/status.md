@@ -33,7 +33,7 @@ Simulated-data research prototype; RUL is in operating cycles. Last updated 2026
 
 ## Decisions
 
-- Python 3.12 (uv-managed), CPU PyTorch 2.8 wheel from the PyTorch CPU index; CUDA optional.
+- Python 3.12 (uv-managed), CPU PyTorch 2.10 wheel from the PyTorch CPU index; CUDA optional.
 - Validation endpoints: 5 seeded truncation cutoffs per complete validation engine (true RUL ≤ 200)
   to mirror the truncated official test; validation metrics use raw labels.
 - Tree-model early stopping (XGBoost/LightGBM) uses the validation engines, the same set used for

@@ -21,7 +21,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-torch = ["torch>=2.4,<2.9"]
+torch = ["torch>=2.10,<2.11"]
 xai = ["shap>=0.46,<0.50", "lime>=0.2.0.1,<0.3", "captum>=0.7,<0.9"]
 explain = ["shap>=0.46,<0.50", "captum>=0.7,<0.9"]
 mlops = ["mlflow-skinny>=2.17,<4", "dvc>=3.50,<4"]

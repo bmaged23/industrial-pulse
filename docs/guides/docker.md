@@ -14,13 +14,16 @@ Tags: `0.2.5` (newest, also `latest`), `0.2.4`, `0.2.3`, `0.2.2`, `0.2.1`, `0.2.
 Releases are published by GitHub Actions ([`.github/workflows/release.yml`](../../.github/workflows/release.yml)),
 not by hand. Pushing a version tag such as `v0.2.6` runs, in order:
 
-1. the same lint, type and test checks as CI, and a check that the docs and Codespaces name that version;
+1. the same lint, type and test checks as CI, and a check that the package, the docs and Codespaces
+   all name that version;
 2. a build of both images from source;
 3. a start-up smoke test of each image (the app serves the console; every Airflow DAG loads);
 4. a check that each image's model libraries (numpy, pandas, scikit-learn, LightGBM, PyTorch and others)
    are exactly the versions in `uv.lock` ([`scripts/ci/check_image_libs.py`](../../scripts/ci/check_image_libs.py)),
    because a model trained in the Airflow image is loaded by the app image;
-5. a vulnerability scan (Trivy), which stops the release on any fixable high or critical finding;
+5. a vulnerability scan (Trivy), which stops the release on any fixable high or critical finding. It
+   covers all of the app image, and all of the Airflow image except Apache Airflow's own bundled
+   packages: those are listed on every run and are fixed by upgrading Airflow;
 6. only then: both images pushed to Docker Hub (version tag and `latest`), and a GitHub release with their
    SBOMs.
 

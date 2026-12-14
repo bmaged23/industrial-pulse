@@ -3,8 +3,9 @@ name: Release
 # Pushing a version tag (vX.Y.Z) publishes a release. Nothing is published unless every step
 # before it passes: the CI checks, a build of both images from source, a start-up smoke test of
 # each image, a check that their model libraries are exactly the versions in uv.lock, and a
-# vulnerability scan. Then both images go to Docker Hub (version tag and `latest`) and a GitHub
-# release is created with their SBOMs.
+# vulnerability scan (all of the app image; all of the Airflow image except Apache Airflow's own
+# packages, which are listed on every run and fixed by upgrading Airflow). Then both images go to
+# Docker Hub (version tag and `latest`) and a GitHub release is created with their SBOMs.
 #
 # "Run workflow" (manual) is a dry run: everything except publishing, plus a Docker Hub sign-in
 # check when the token is set. Needs the repository secrets DOCKERHUB_USERNAME and DOCKERHUB_TOKEN
@@ -27,14 +28,17 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: The tag is the version the docs and Codespaces use
+      - name: The tag is the package version, and the version the docs and Codespaces use
         if: github.event_name == 'push'
         run: |
           v="${GITHUB_REF_NAME#v}"
+          grep -q "^version = \"$v\"$" pyproject.toml \
+            || { echo "::error::pyproject.toml version is not $v"; exit 1; }
           grep -q "IP_VERSION:-$v}" .devcontainer/setup.sh \
             || { echo "::error::.devcontainer/setup.sh does not default to $v"; exit 1; }
-          grep -q "currently $v)" docs/guides/docker-hub-overview.md \
-            || { echo "::error::docs/guides/docker-hub-overview.md does not name $v as newest"; exit 1; }
+          for f in docs/guides/docker-hub-overview.md docs/guides/docker-hub-overview-airflow.md; do
+            grep -q "currently $v)" "$f" || { echo "::error::$f does not name $v as newest"; exit 1; }
+          done
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
@@ -53,17 +57,21 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     strategy:
-      fail-fast: true
+      fail-fast: false # check both images fully, so one run shows every problem
       matrix:
         include:
           - name: industrial-pulse
             file: Dockerfile
             target: runtime
             python: /opt/venv/bin/python
+            upstream: ""
           - name: industrial-pulse-airflow
             file: infra/airflow/Dockerfile
             target: ""
             python: /opt/ip-venv/bin/python
+            # Apache Airflow's own Python packages: fixed by upgrading Airflow, so they are listed
+            # on every run but do not block. Everything else in this image is scanned and blocks.
+            upstream: /home/airflow/.local
     env:
       IMAGE: scan/${{ matrix.name }}:ci
       HAS_HUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN != '' }}
@@ -114,15 +122,48 @@ jobs:
           '
       - name: Model libraries are exactly the versions in uv.lock
         run: python3 scripts/ci/check_image_libs.py "$IMAGE" "${{ matrix.python }}"
-      - name: Vulnerability scan (fails on fixable HIGH/CRITICAL)
+      - name: Vulnerability scan (blocks on fixable HIGH/CRITICAL)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ${{ env.IMAGE }}
           scanners: vuln
           severity: HIGH,CRITICAL
           ignore-unfixed: true
+          skip-dirs: ${{ matrix.upstream }}
+          format: table
+          output: trivy-blocking.txt
           exit-code: "1"
           timeout: 15m0s
+      - name: Scan report
+        if: ${{ !cancelled() }}
+        env:
+          NAME: ${{ matrix.name }}
+        run: |
+          [ -f trivy-blocking.txt ] || { echo "The scan did not run."; exit 0; }
+          cat trivy-blocking.txt
+          { echo "### $NAME: vulnerability scan (blocks the release)"; echo '```'
+            if [ -s trivy-blocking.txt ]; then cat trivy-blocking.txt; else echo "No fixable high or critical findings."; fi
+            echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Apache Airflow's own packages (listed, not blocking)
+        if: ${{ !cancelled() && matrix.upstream != '' }}
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          format: table
+          output: trivy-upstream.txt
+          exit-code: "0"
+          timeout: 15m0s
+      - name: Airflow packages report
+        if: ${{ !cancelled() && matrix.upstream != '' }}
+        run: |
+          [ -f trivy-upstream.txt ] || exit 0
+          cat trivy-upstream.txt
+          { echo "### Whole Airflow image, including Apache Airflow's own packages (listed, not blocking)"
+            echo "Fixed by upgrading Airflow. Everything else in the image is covered by the blocking scan above."
+            echo '```'; cat trivy-upstream.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: SBOM (SPDX)
         uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
@@ -179,7 +220,9 @@ jobs:
             echo
             echo "Before publishing, both images passed the CI checks, a start-up smoke test, a check that"
             echo "their model libraries are exactly the versions in \`uv.lock\`, and a vulnerability scan"
-            echo "(no fixable high or critical findings). Their SBOMs (SPDX) are attached."
+            echo "with no fixable high or critical findings. The scan covers all of the app image, and the"
+            echo "Airflow image except Apache Airflow's own bundled packages, which are listed in the run"
+            echo "summary and fixed by upgrading Airflow. Both SBOMs (SPDX) are attached."
             echo
             echo "What changed: see the version table in [docs/guides/docker-hub-overview.md]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/guides/docker-hub-overview.md)."
           } > notes.md

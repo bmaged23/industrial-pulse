@@ -31,6 +31,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import and_, create_engine, delete, func, insert, select, text, update
 from sqlalchemy.exc import IntegrityError
 
+from industrial_pulse import __version__
 from industrial_pulse.api import security as sec
 from industrial_pulse.config import data_dir, project_root
 from industrial_pulse.metrics import PREDICTIONS as PRED
@@ -120,7 +121,7 @@ async def lifespan(app: FastAPI):
     state.db.dispose()
 
 
-app = FastAPI(title="IndustrialPulse API", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="IndustrialPulse API", version=__version__, lifespan=lifespan)
 
 
 UI_DOWN = """<!doctype html><html lang="en"><meta charset="utf-8">

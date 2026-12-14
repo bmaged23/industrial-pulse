@@ -33,6 +33,10 @@ LABEL org.opencontainers.image.title="industrial-pulse" \
       org.opencontainers.image.description="Predictive maintenance research prototype on NASA C-MAPSS (simulated data; not for aviation use)" \
       org.opencontainers.image.source="https://github.com/bmaged23/industrial-pulse" \
       org.opencontainers.image.licenses="MIT"
+# Debian security fixes released after the pinned base image: the release scan blocks on any
+# fixable high or critical finding.
+RUN export DEBIAN_FRONTEND=noninteractive \
+ && apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 RUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --create-home --shell /usr/sbin/nologin app
 ENV PATH=/opt/venv/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     INDUSTRIAL_PULSE_ROOT=/app INDUSTRIAL_PULSE_DATA=/data RELEASES_DIR=/artifacts/releases
