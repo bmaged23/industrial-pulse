@@ -14,8 +14,8 @@ Tags: `0.2.6` (newest, also `latest`), `0.2.5`, `0.2.4`, `0.2.3`, `0.2.2`, `0.2.
 Releases are published by GitHub Actions ([`.github/workflows/release.yml`](../../.github/workflows/release.yml)),
 not by hand. Pushing a version tag such as `v0.2.6` runs, in order:
 
-1. the same lint, type and test checks as CI, and a check that the package, the docs and Codespaces
-   all name that version;
+1. the same lint, type and test checks as CI, and a check that the package and the docs name that
+   version;
 2. a build of both images from source;
 3. a start-up smoke test of each image (the app serves the console; every Airflow DAG loads);
 4. a check that each image's model libraries (numpy, pandas, scikit-learn, LightGBM, PyTorch and others)

@@ -28,14 +28,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: The tag is the package version, and the version the docs and Codespaces use
+      - name: The tag is the package version, and the version the docs use
         if: github.event_name == 'push'
         run: |
           v="${GITHUB_REF_NAME#v}"
           grep -q "^version = \"$v\"$" pyproject.toml \
             || { echo "::error::pyproject.toml version is not $v"; exit 1; }
-          grep -q "IP_VERSION:-$v}" .devcontainer/setup.sh \
-            || { echo "::error::.devcontainer/setup.sh does not default to $v"; exit 1; }
           for f in docs/guides/docker-hub-overview.md docs/guides/docker-hub-overview-airflow.md; do
             grep -q "currently $v)" "$f" || { echo "::error::$f does not name $v as newest"; exit 1; }
           done

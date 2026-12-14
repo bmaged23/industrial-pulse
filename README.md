@@ -31,14 +31,6 @@ Built on NASA's **simulated** C-MAPSS data as a research prototype.
 |:---:|:---:|:---:|:---:|
 | cycles of error (RMSE) on the official test, by subset | events lost or stored twice in 5 failure tests | typical delay from sensor to stored result with Kafka, at 15 events/s | error on new engines after retraining |
 
-## Try it in your browser
-
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/bmaged23/industrial-pulse)
-
-This starts the whole system on a GitHub cloud computer, using your own free Codespaces hours. Nothing to
-install. The first start takes several minutes. When the terminal shows a username and password, open the
-**Ports** tab, open port 8000, add `/ui/` to the address, sign in, then press **Play** on the Simulator page.
-
 ## Demo
 
 A 2-minute recording of the real console, with no programming needed. An engineer gets a warning, opens the
@@ -184,7 +176,6 @@ migrations/             database schema changes
 data/                   data manifests and DVC pointers (the data itself is downloaded)
 dashboard/              older internal Streamlit view
 .github/workflows/      CI, security checks, benchmarks and the release pipeline
-.devcontainer/          GitHub Codespaces setup
 ```
 
 ## About me

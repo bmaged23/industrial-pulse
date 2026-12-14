@@ -417,7 +417,7 @@ def card_html(kind: str) -> str:
       <div class="stack"><b>Stack</b> · PyTorch Transformer · LightGBM · Integrated Gradients ·
         FastAPI + HTMX · Kafka · PostgreSQL · Redis · Airflow · MLflow · Prometheus + Grafana ·
         Docker Compose · GitHub Actions</div>
-      <div class="repo">Try it in a browser: <span>{REPO}</span></div>
+      <div class="repo">Source code: <span>{REPO}</span></div>
       </div></body></html>"""
     )
 
